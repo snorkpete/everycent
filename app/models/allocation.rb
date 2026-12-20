@@ -53,6 +53,17 @@ class Allocation < ApplicationRecord
 
   has_many :transactions
 
+  # Adds a spent_total column worked out in SQL, so a list of allocations gets
+  # spent in the same query instead of one SUM per allocation (see #spent).
+  # Don't call .count on it: Rails puts the whole select list inside COUNT().
+  scope :with_spent, lambda {
+    select(arel_table[Arel.star], <<~SQL.squish)
+      (SELECT COALESCE(SUM(transactions.withdrawal_amount - transactions.deposit_amount), 0)
+       FROM transactions
+       WHERE transactions.allocation_id = allocations.id) AS spent_total
+    SQL
+  }
+
   validates :allocation_class, inclusion: { in: ALLOCATION_CLASSES, message: 'is not a valid allocation class' }
 
   before_validation :default_allocation_class_from_category
@@ -148,37 +159,12 @@ class Allocation < ApplicationRecord
     end
   end
 
-  # Works out spent for a batch of allocations in one query and stores it on
-  # each record, so serializing a list doesn't run one SUM per allocation.
-  # Call it on whatever is about to be serialized; accepts an array or a relation
-  # and returns the loaded allocations.
-  def self.preload_spent(allocations)
-    allocations = allocations.to_a
-    ids = allocations.filter_map(&:id)
-    totals = if ids.empty?
-               {}
-             else
-               Transaction.where(allocation_id: ids)
-                          .group(:allocation_id)
-                          .sum(Arel.sql('withdrawal_amount - deposit_amount'))
-             end
-    allocations.each { |allocation| allocation.preloaded_spent = totals.fetch(allocation.id, 0) }
-  end
-
-  attr_writer :preloaded_spent
-
-  # Net of withdrawals minus deposits. Uses, in order: a total set by
-  # .preload_spent, the transactions if they're already loaded, or a SUM query.
+  # Net of withdrawals minus deposits. Uses the total from .with_spent when the
+  # allocation was loaded through it, otherwise runs a SUM for this allocation.
   def spent
-    return @preloaded_spent unless @preloaded_spent.nil?
-    return transactions.sum { |t| t.withdrawal_amount.to_i - t.deposit_amount.to_i } if transactions.loaded?
+    return spent_total if has_attribute?(:spent_total)
 
     transactions.sum('withdrawal_amount - deposit_amount')
-  end
-
-  def reload(*)
-    @preloaded_spent = nil
-    super
   end
 
   def remaining

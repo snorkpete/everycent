@@ -4,7 +4,7 @@
     :header="specialEvent?.id ? 'Edit Special Event' : 'Add Special Event'"
     :always-edit="true"
     :save-label="specialEvent?.id ? 'Save' : 'Add'"
-    :save-disabled="!formData.name"
+    :save-disabled="!formData.name || !formData.start_date"
     @update:visible="$emit('update:visible', $event)"
     @save="submit"
   >
@@ -55,10 +55,8 @@ function submit() {
   const data: Partial<SpecialEventData> = {
     name: formData.name,
     target_amount: formData.target_amount,
+    start_date: formData.start_date,
   };
-  if (formData.start_date) {
-    data.start_date = formData.start_date;
-  }
   if (props.specialEvent?.id) {
     data.id = props.specialEvent.id;
   }

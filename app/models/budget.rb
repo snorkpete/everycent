@@ -74,8 +74,9 @@ class Budget < ActiveRecord::Base
       end
 
       allocations.each do |allocation|
-        # A special event is a one-off occasion, so the copy starts outside it.
-        new_budget.allocations << allocation.dup.tap { |copy| copy.special_event_id = nil }
+        copied_allocation = allocation.dup
+        copied_allocation.special_event_id = nil
+        new_budget.allocations << copied_allocation
       end
 
       new_budget

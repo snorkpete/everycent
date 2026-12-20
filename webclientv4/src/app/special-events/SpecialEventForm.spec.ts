@@ -4,7 +4,7 @@ import { mount, VueWrapper } from '@vue/test-utils';
 import { setActivePinia, createPinia } from 'pinia';
 import PrimeVue from 'primevue/config';
 import SpecialEventForm from './SpecialEventForm.vue';
-import type { SpecialEventData } from './specialEvent.types';
+import type { SpecialEventData, SpecialEventFormData } from './specialEvent.types';
 
 import { DialogStub } from '../../test/stubs';
 
@@ -24,6 +24,16 @@ function createWrapper(
       stubs: { Dialog: DialogStub },
     },
   });
+}
+
+function formDataOf(wrapper: VueWrapper): SpecialEventFormData {
+  return (wrapper.vm as unknown as { formData: SpecialEventFormData }).formData;
+}
+
+function firstPayload(wrapper: VueWrapper, event: string): unknown {
+  const calls = wrapper.emitted(event) ?? [];
+  expect(calls.length).toBeGreaterThan(0);
+  return calls[0]?.[0];
 }
 
 describe('SpecialEventForm', () => {
@@ -73,17 +83,16 @@ describe('SpecialEventForm', () => {
 
       // The form fields are rendered inside the dialog stub
       // Simulate filling in data by triggering the internal state
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const vm = wrapper.vm as any;
-      vm.formData.name = 'Wedding';
-      vm.formData.target_amount = 100000;
-      vm.formData.start_date = '2026-06-15';
+      const formData = formDataOf(wrapper);
+      formData.name = 'Wedding';
+      formData.target_amount = 100000;
+      formData.start_date = '2026-06-15';
       await nextTick();
 
       await wrapper.find('[data-testid="save-btn"]').trigger('click');
 
       expect(wrapper.emitted('save')).toBeTruthy();
-      expect(wrapper.emitted('save')![0][0]).toEqual({
+      expect(firstPayload(wrapper, 'save')).toEqual({
         name: 'Wedding',
         target_amount: 100000,
         start_date: '2026-06-15',
@@ -92,29 +101,13 @@ describe('SpecialEventForm', () => {
 
     it('includes id when editing an existing event', async () => {
       const wrapper = createWrapper({
-        specialEvent: { id: 5, name: 'Birthday', target_amount: 50000 },
+        specialEvent: { id: 5, name: 'Birthday', target_amount: 50000, start_date: '2026-06-15' },
       });
 
       await wrapper.find('[data-testid="save-btn"]').trigger('click');
 
       expect(wrapper.emitted('save')).toBeTruthy();
-      expect(wrapper.emitted('save')![0][0]).toMatchObject({ id: 5 });
-    });
-
-    it('omits start_date when it is empty', async () => {
-      const wrapper = createWrapper({ specialEvent: null });
-
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const vm = wrapper.vm as any;
-      vm.formData.name = 'Quick Event';
-      vm.formData.target_amount = 5000;
-      vm.formData.start_date = '';
-      await nextTick();
-
-      await wrapper.find('[data-testid="save-btn"]').trigger('click');
-
-      const emitted = wrapper.emitted('save')![0][0] as Partial<SpecialEventData>;
-      expect(emitted).not.toHaveProperty('start_date');
+      expect(firstPayload(wrapper, 'save')).toMatchObject({ id: 5 });
     });
   });
 
@@ -126,9 +119,18 @@ describe('SpecialEventForm', () => {
       expect(saveBtn.attributes('disabled')).toBeDefined();
     });
 
-    it('is enabled when name is provided', async () => {
+    it('is disabled when the start date is empty', () => {
       const wrapper = createWrapper({
         specialEvent: { id: 1, name: 'Birthday', target_amount: 50000 },
+      });
+
+      const saveBtn = wrapper.find('[data-testid="save-btn"]');
+      expect(saveBtn.attributes('disabled')).toBeDefined();
+    });
+
+    it('is enabled when name and start date are provided', async () => {
+      const wrapper = createWrapper({
+        specialEvent: { id: 1, name: 'Birthday', target_amount: 50000, start_date: '2026-06-15' },
       });
 
       const saveBtn = wrapper.find('[data-testid="save-btn"]');
@@ -143,7 +145,7 @@ describe('SpecialEventForm', () => {
       await wrapper.find('[data-testid="cancel-btn"]').trigger('click');
 
       expect(wrapper.emitted('update:visible')).toBeTruthy();
-      expect(wrapper.emitted('update:visible')![0][0]).toBe(false);
+      expect(firstPayload(wrapper, 'update:visible')).toBe(false);
     });
   });
 
@@ -155,18 +157,17 @@ describe('SpecialEventForm', () => {
       });
 
       // Modify internal state
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const vm = wrapper.vm as any;
-      vm.formData.name = 'Changed';
+      const formData = formDataOf(wrapper);
+      formData.name = 'Changed';
       await nextTick();
 
       // Simulate opening the dialog
       await wrapper.setProps({ visible: true });
       await nextTick();
 
-      expect(vm.formData.name).toBe('Birthday');
-      expect(vm.formData.target_amount).toBe(50000);
-      expect(vm.formData.start_date).toBe('2026-01-01');
+      expect(formData.name).toBe('Birthday');
+      expect(formData.target_amount).toBe(50000);
+      expect(formData.start_date).toBe('2026-01-01');
     });
 
     it('resets to empty form when opening for a new event', async () => {
@@ -175,17 +176,16 @@ describe('SpecialEventForm', () => {
         specialEvent: null,
       });
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const vm = wrapper.vm as any;
-      vm.formData.name = 'Leftover';
+      const formData = formDataOf(wrapper);
+      formData.name = 'Leftover';
       await nextTick();
 
       await wrapper.setProps({ visible: true });
       await nextTick();
 
-      expect(vm.formData.name).toBe('');
-      expect(vm.formData.target_amount).toBe(0);
-      expect(vm.formData.start_date).toBe('');
+      expect(formData.name).toBe('');
+      expect(formData.target_amount).toBe(0);
+      expect(formData.start_date).toBe('');
     });
   });
 });

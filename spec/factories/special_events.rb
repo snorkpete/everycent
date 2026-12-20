@@ -24,5 +24,6 @@ FactoryBot.define do
     household
     name { Faker::Lorem.words(number: 2).join(' ').titleize }
     target_amount { 0 }
+    start_date { Date.new(2026, 6, 15) }
   end
 end 

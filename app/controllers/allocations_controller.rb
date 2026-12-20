@@ -7,9 +7,9 @@ class AllocationsController < ApplicationController
   end
 
   def index
-    @allocations = Allocation.preload_spent(
-      Allocation.where(budget_id: params[:budget_id]).includes(:bank_account, :allocation_category)
-    )
+    @allocations = Allocation.where(budget_id: params[:budget_id])
+                            .with_spent
+                            .includes(:bank_account, :allocation_category)
     respond_with(@allocations, AllocationSerializer)
   end
 end

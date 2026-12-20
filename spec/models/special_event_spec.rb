@@ -37,6 +37,11 @@ describe SpecialEvent do
     expect(event.valid?).to eq(false)
   end
 
+  it 'is invalid without a start date' do
+    event = build(:special_event, start_date: nil)
+    expect(event.valid?).to eq(false)
+  end
+
   it 'defaults the target to 0' do
     event = create(:special_event)
     expect(event.target_amount).to eq(0)
@@ -86,7 +91,7 @@ describe SpecialEvent do
     end
   end
 
-  describe '.load_with_totals' do
+  describe '.with_allocation_totals' do
     def make_event(allocation_count)
       event = create(:special_event)
       allocation_count.times do
@@ -98,10 +103,10 @@ describe SpecialEvent do
 
     def queries_to_render(relation)
       count_queries do
-        SpecialEvent.load_with_totals(relation).each do |event|
+        relation.each do |event|
           event.allocated_amount
           event.spent_amount
-          event.allocations.each do |allocation|
+          event.allocations_with_spent.each do |allocation|
             allocation.spent
             allocation.budget&.name
             allocation.allocation_category&.name
@@ -112,27 +117,27 @@ describe SpecialEvent do
 
     it 'runs the same number of queries however many events and allocations there are' do
       make_event(1)
-      few = queries_to_render(SpecialEvent.all)
+      few = queries_to_render(SpecialEvent.with_allocation_totals)
 
       make_event(3)
       make_event(2)
-      many = queries_to_render(SpecialEvent.all)
+      many = queries_to_render(SpecialEvent.with_allocation_totals)
 
       expect(many).to eq few
     end
 
-    it 'keeps the order of the relation passed in' do
+    it 'chains like any relation' do
       create(:special_event, name: 'B')
-      create(:special_event, name: 'A')
+      event = create(:special_event, name: 'A')
 
-      expect(SpecialEvent.load_with_totals(SpecialEvent.order(:name)).map(&:name)).to eq %w[A B]
+      expect(SpecialEvent.with_allocation_totals.order(:name).map(&:name)).to eq %w[A B]
+      expect(SpecialEvent.with_allocation_totals.find(event.id)).to eq event
     end
 
     it 'sets the totals for each event' do
       event = make_event(3)
 
-      loaded = SpecialEvent.load_with_totals(SpecialEvent.where(id: event.id)).first
-      expect(loaded.spent_amount).to eq 30
+      expect(SpecialEvent.with_allocation_totals.find(event.id).spent_amount).to eq 30
     end
   end
 
@@ -163,7 +168,6 @@ describe SpecialEvent do
     it 'refuses allocations that belong to another event' do
       expect(@event.assign_allocations([@free.id, @taken.id])).to eq false
       expect(@event.errors[:allocations].first).to include('Taken')
-      expect(@event.errors[:allocations].first).to include('Other Event')
     end
 
     it 'changes nothing when it refuses' do

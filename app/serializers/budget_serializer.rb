@@ -28,4 +28,8 @@ class BudgetSerializer < ActiveModel::Serializer
 
   has_many :incomes
   has_many :allocations
+
+  def allocations
+    object.allocations.with_spent
+  end
 end

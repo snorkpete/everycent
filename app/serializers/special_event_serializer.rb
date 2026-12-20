@@ -24,5 +24,5 @@ class SpecialEventSerializer < ActiveModel::Serializer
 
   attributes :id, :name, :target_amount, :allocated_amount, :spent_amount, :start_date
 
-  has_many :allocations, serializer: SpecialEventAllocationSerializer
+  has_many :allocations_with_spent, key: :allocations, serializer: SpecialEventAllocationSerializer
 end

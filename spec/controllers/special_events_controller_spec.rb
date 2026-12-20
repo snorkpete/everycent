@@ -105,7 +105,7 @@ RSpec.describe SpecialEventsController, type: :controller do
   describe '#create' do
     context "when not logged in" do
       it 'has an unauthorized response' do
-        post :create, params: { special_event: { name: 'New Event', target_amount: 1000 } }
+        post :create, params: { special_event: { name: 'New Event', target_amount: 1000, start_date: '2026-07-01' } }
         expect(response).to have_http_status(:unauthorized)
       end
     end
@@ -118,17 +118,22 @@ RSpec.describe SpecialEventsController, type: :controller do
 
       it 'creates a new special event' do
         expect {
-          post :create, params: { special_event: { name: 'New Event', target_amount: 1000 } }
+          post :create, params: { special_event: { name: 'New Event', target_amount: 1000, start_date: '2026-07-01' } }
         }.to change(SpecialEvent, :count).by(1)
       end
 
       it 'has a response of success' do
-        post :create, params: { special_event: { name: 'New Event', target_amount: 1000 } }
+        post :create, params: { special_event: { name: 'New Event', target_amount: 1000, start_date: '2026-07-01' } }
         expect(response).to be_successful
       end
 
-      it 'saves the target' do
+      it 'refuses an event without a start date' do
         post :create, params: { special_event: { name: 'New Event', target_amount: 1000 } }
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+
+      it 'saves the target' do
+        post :create, params: { special_event: { name: 'New Event', target_amount: 1000, start_date: '2026-07-01' } }
         expect(SpecialEvent.last.target_amount).to eq 1000
       end
     end
@@ -246,6 +251,16 @@ RSpec.describe SpecialEventsController, type: :controller do
 
         expect(response).to be_successful
         expect(@free.reload.special_event_id).to be_nil
+      end
+
+      it 'rejects the request, changing nothing, when allocation_ids is missing' do
+        @free.update!(special_event: @special_event)
+
+        # Rails answers ParameterMissing with a 400; controller specs see the raw error.
+        expect {
+          put :allocations, params: { id: @special_event.id, special_event: { name: 'ignored' } }
+        }.to raise_error(ActionController::ParameterMissing)
+        expect(@free.reload.special_event_id).to eq @special_event.id
       end
 
       it 'refuses allocations that belong to another event' do
