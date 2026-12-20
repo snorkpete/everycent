@@ -58,9 +58,9 @@ class Allocation < ApplicationRecord
   # Rails has no built-in way to preload a sum. Don't call .count on this:
   # Rails puts the whole select list inside COUNT().
   scope :with_spent, lambda {
-    spent = Transaction.where(Transaction.arel_table[:allocation_id].eq(arel_table[:id]))
+    spent = Transaction.where('transactions.allocation_id = allocations.id')
                        .select('COALESCE(SUM(withdrawal_amount - deposit_amount), 0)')
-    select(arel_table[Arel.star], spent.arel.as('spent_total'))
+    select('allocations.*', "(#{spent.to_sql}) AS spent_total")
   }
 
   validates :amount, numericality: { only_integer: true }
