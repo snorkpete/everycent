@@ -36,8 +36,8 @@ cross-budget grouping — hence a separate table.
 |---|---|
 | `id` | Primary key. |
 | `name` | Event label ("Summer Trip 2025"). Required. |
-| `target_amount` | What you mean to spend on the event, **typed in by the user**. Not derived from anything. Default 0, ≥ 0. (Was `budget_amount` before 2026-12.) |
-| `start_date` | **Ordering only** — events are listed by occurrence (descending), typically the first day of the vacation. No timespan semantics; nothing keys off it. |
+| `target_amount` | What you mean to spend on the event, **typed in by the user**. Not derived from anything. Default 0, ≥ 0. |
+| `start_date` | Required. **Ordering only** — events are listed by occurrence (descending), typically the first day of the vacation. No timespan semantics; nothing keys off it. |
 | `household_id` | Tenant scope. |
 | `created_at` / `updated_at` | Timestamps. |
 
@@ -53,23 +53,22 @@ The screens also show two differences: **Unallocated** = target − allocated (t
 "wiggle room": budgeted for the event but not yet assigned to allocations) and
 **Remaining** = target − spent.
 
-Allocated and spent are **derived on every read, never stored**. Until 2026-12
-the event stored `actual_amount`, a copy of spent that the frontend computed and
-saved when the event's allocations were saved; it went stale whenever an
-allocation's amount or transactions changed, so it was dropped. To answer "what
-did this event cost", use `spent_amount`.
+Allocated and spent are **derived on every read, never stored**. To answer
+"what did this event cost", use `spent_amount`.
 
-`SpecialEvent.load_with_totals(relation)` loads events with their allocations,
-each allocation's budget and category, and spent, in a fixed number of queries
-however many events and allocations there are (see
-[allocations](/tables/allocations.md), "Loading spent for a list").
+Both are added up from `allocations_with_spent` (the event's allocations loaded
+through `Allocation.with_spent`). The `with_allocation_totals` scope preloads
+that association with each allocation's budget and category, so listing events
+runs a fixed number of queries however many events and allocations there are.
+Change membership through `allocations`, not `allocations_with_spent`.
 
 ## One event per allocation
 
 `allocations.special_event_id` means an allocation belongs to **at most one**
 event. `SpecialEvent#assign_allocations` refuses (and changes nothing) if any
 requested allocation already belongs to another event, instead of silently
-moving it; the editor greys those out and names the other event. Deleting an
+moving it. The check runs before assigning because `allocation_ids=` saves
+immediately, before validations; the editor greys those out and names the other event. Deleting an
 event unlinks its allocations (`dependent: :nullify`). Copying a budget does
 **not** carry the link over (see [copy budget](/concepts/copy-budget.md)).
 
@@ -82,9 +81,8 @@ event unlinks its allocations (`dependent: :nullify`). Copying a budget does
 
 ## Consumption & settings
 
-`SpecialEvent.preloaded` eager-loads `allocations: [:budget, :allocation_category,
-:transactions]` — the natural access is "the event with all allocations, each with
-its budget, category, and actual transactions."
+`SpecialEvent.with_allocation_totals` is the natural access: the event with all
+its allocations, each with its budget, category and spent.
 
 The special-events UI filters allocations by budget + category (nothing shows
 until a budget is picked). `settings.default_allocation_category_id_for_special_events`

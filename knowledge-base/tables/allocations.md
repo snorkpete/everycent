@@ -98,16 +98,16 @@ These are foundational for any "how am I tracking against this line" question.
 
 ### Loading spent for a list
 
-Calling `spent` on one allocation runs a `SUM` query, so serializing a list that
-way is an N+1. (It used to be worse: the controllers also preloaded every
-transaction, but `transactions.sum('expr')` always goes to the database, so the
-preload was wasted *and* the N+1 remained. `includes` can't fix a SQL aggregate.)
+Calling `spent` on an allocation loaded the ordinary way runs a `SUM` query, so
+serializing a list that way is an N+1 (`includes(:transactions)` doesn't help: a
+SQL aggregate always goes to the database).
 
-`Allocation.preload_spent(allocations)` works out spent for a whole batch in
-**one grouped query** and stores it on each record; `spent` then uses that value.
-Without it, `spent` sums already-loaded transactions in Ruby, else falls back to
-the per-record `SUM`. Anything that serializes allocations in bulk (the budget
-page, the allocations list, special events) calls `preload_spent` first.
+The `with_spent` scope adds a `spent_total` column worked out by a subquery, so a
+list gets every allocation's spent in the same query; `spent` uses it when
+present. Anything that lists allocations (the budget page, the allocations list,
+special events via `allocations_with_spent`) loads them through it. **Don't call
+`.count` on a `with_spent` relation**: Rails puts the whole select list inside
+`COUNT()` and the query fails.
 
 ### Placeholder allocations
 

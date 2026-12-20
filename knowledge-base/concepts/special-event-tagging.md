@@ -65,8 +65,7 @@ An event's allocated and spent totals are derived by rolling up the
 **allocations bridged to the event** (`Σ allocation.amount`, `Σ allocation.spent`;
 see [special_events](/tables/special_events.md)). They are computed on every read,
 so adding an allocation, retagging a transaction, or editing an amount is
-reflected straight away. (Until 2026-12 a stored copy of spent was kept on the
-event and went stale on exactly those changes.)
+reflected straight away.
 
 Any real cash flow sitting on a NULL-allocation transaction is still missing from
 the rollup, because it never entered the allocation bridge in the first place.
