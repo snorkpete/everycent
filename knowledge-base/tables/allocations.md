@@ -39,7 +39,7 @@ The model declares `acts_as_tenant :household`.
 |---|---|
 | `id` | Primary key. |
 | `name` | Label. Free-form, but **carries structured meaning** — see [allocation naming conventions](/concepts/allocation-naming-conventions.md). |
-| `amount` | Budgeted figure, integer [minor units](/concepts/money-units.md). |
+| `amount` | Budgeted figure, integer [minor units](/concepts/money-units.md). Required, default 0. |
 | `budget_id` | The period this allocation belongs to. |
 | `allocation_category_id` | Grouping bucket (food, household, transportation, …). Also seeds `allocation_class` — see below. → `allocation_categories` (not yet documented). |
 | `allocation_class` | Four-way role classification. See below. |
