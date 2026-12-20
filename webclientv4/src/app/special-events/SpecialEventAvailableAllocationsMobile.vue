@@ -153,6 +153,15 @@ defineEmits<{
   color: var(--p-text-muted-color);
 }
 
+.taken-note a {
+  color: var(--p-primary-color);
+  text-decoration: none;
+}
+
+.taken-note a:hover {
+  text-decoration: underline;
+}
+
 .empty-state {
   padding: 1rem 0;
   text-align: center;

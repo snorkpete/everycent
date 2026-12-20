@@ -457,6 +457,15 @@ onMounted(async () => {
   color: var(--p-text-muted-color);
 }
 
+.taken-note a {
+  color: var(--p-primary-color);
+  text-decoration: none;
+}
+
+.taken-note a:hover {
+  text-decoration: underline;
+}
+
 .allocations-editor--mobile {
   padding: 0.5rem 0.75rem 0;
 }
