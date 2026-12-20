@@ -47,6 +47,15 @@ See `webclientv4/CLAUDE.md` for Vue 3 setup constraints and conventions.
 Reference implementations: store → `transactionStore.ts`, API → `bankAccountApi.ts`, component → `TransactionsPage.vue`.
 For detailed coding rules, see `webclientv4/docs/vue-coding-rules.md`.
 
+## Pull Requests
+
+**Any PR that changes what a user sees needs before/after screenshots** — this includes visual fixes and removals, not just new screens.
+
+- Put them in the PR description as a 3-column table: **the thing | before | after** (one row per screen or state; include mobile when the mobile layout changes).
+- Use fictional data only (this repo is public). Never screenshot a database with real household data, and don't use `db/seeds.rb` (it has real names). Seed a throwaway DB with invented data instead.
+- "Before" comes from master, "after" from the branch, against the same seeded data.
+- Commit the images on the PR branch under `docs/pr-screenshots/<topic>/` (e.g. `list-before.png`, `list-after.png`), and link them with raw GitHub URLs pinned to the commit SHA.
+
 ## Merging
 
 Invoke the **housekeeper skill** for any merge, land, or close-out operation. Don't DIY a merge even if the steps feel routine.
