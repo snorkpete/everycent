@@ -59,23 +59,14 @@ To capture such spend against an event, it has to be modelled as an
 allocation first (and that allocation linked to the event); the raw transaction
 alone can never carry the tag.
 
-## Why this makes the cached event totals fragile
+## Consequence for event totals
 
-`special_events.budget_amount` and `special_events.actual_amount` are a
-**frontend-computed cache, not authoritative** — the backend stores whatever the
-UI sends and has no logic to compute or validate them. This is tracked as **bug
-B8** in [special_events](/tables/special_events.md).
+An event's allocated and spent totals are derived by rolling up the
+**allocations bridged to the event** (`Σ allocation.amount`, `Σ allocation.spent`;
+see [special_events](/tables/special_events.md)). They are computed on every read,
+so adding an allocation, retagging a transaction, or editing an amount is
+reflected straight away. (Until 2026-12 a stored copy of spent was kept on the
+event and went stale on exactly those changes.)
 
-The tagging path is the *why* behind that drift. Both cached totals are derived
-by rolling up the **allocations bridged to the event** (`Σ allocation.amount` for
-plan, `Σ allocation.spent` for actual). Because that rollup is the only source of
-the numbers, **any change to which allocations belong to the event — or to their
-amounts or underlying transactions — silently invalidates the cached totals**
-until the event is re-saved and the frontend recomputes them. Add an event
-allocation, retag a transaction onto or off an event allocation, or edit an
-amount, and the stored `budget_amount`/`actual_amount` are stale with no signal.
-
-**To answer "what did this event cost," derive from the allocations** rather than
-trusting the stored pair — and remember that any real cash flow sitting on a
-NULL-allocation transaction is missing from *both* the cache and the derived
-rollup, because it never entered the allocation bridge in the first place.
+Any real cash flow sitting on a NULL-allocation transaction is still missing from
+the rollup, because it never entered the allocation bridge in the first place.

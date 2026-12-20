@@ -45,7 +45,7 @@ The model declares `acts_as_tenant :household`.
 | `allocation_class` | Four-way role classification. See below. |
 | `is_fixed_amount` | **Live.** Marks allocations whose amount is externally fixed and cannot be tweaked (e.g. health insurance at 300) vs. variable ones (e.g. groceries). Powers a UI feature: filter to variable allocations and collapse/sum the fixed ones during budget setup. Default `false`. |
 | `is_cumulative` | **Incomplete feature** — see [incomplete features](/tracking/incomplete-features.md) (I1). Exists but drives no behavior. Default `false`. |
-| `special_event_id` | Optional link to a special event (FK present). To be documented at the `special_events` table. |
+| `special_event_id` | Optional link to a [special event](/tables/special_events.md) (FK present). An allocation belongs to at most one event; not carried over by [copy budget](/concepts/copy-budget.md). |
 | `comment` | Free text. |
 | `household_id` | Tenant scope. |
 | `allocation_type` | **DEAD** — see [dead schema](/tracking/dead-schema.md) (D4). Referenced nowhere in the model. |
@@ -96,9 +96,18 @@ Defined on the model:
 
 These are foundational for any "how am I tracking against this line" question.
 
-> **Performance note:** `spent` sums in Ruby, not SQL, because summing in the DB
-> triggers an N+1 (and `includes` does not resolve it). Flagged with a TODO in
-> the model. See [bugs](/tracking/bugs.md) (B4).
+### Loading spent for a list
+
+Calling `spent` on one allocation runs a `SUM` query, so serializing a list that
+way is an N+1. (It used to be worse: the controllers also preloaded every
+transaction, but `transactions.sum('expr')` always goes to the database, so the
+preload was wasted *and* the N+1 remained. `includes` can't fix a SQL aggregate.)
+
+`Allocation.preload_spent(allocations)` works out spent for a whole batch in
+**one grouped query** and stores it on each record; `spent` then uses that value.
+Without it, `spent` sums already-loaded transactions in Ruby, else falls back to
+the per-record `SUM`. Anything that serializes allocations in bulk (the budget
+page, the allocations list, special events) calls `preload_spent` first.
 
 ### Placeholder allocations
 

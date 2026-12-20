@@ -50,9 +50,9 @@ This is the trap to avoid: **an envelope's actual balance is
   / `remaining` (explicitly marked "part of the old user interface"). See
   [refactor candidates](/tracking/refactor-candidates.md) (R4).
 
-`current_balance` / `spent` sum **in Ruby**, sharing the same N+1-in-SQL
-workaround as `Allocation#spent` — one shared root cause. See
-[bugs](/tracking/bugs.md) (B4).
+`current_balance` / `spent` sum **in Ruby** over transactions the sink-fund
+controller preloads, so a sink-fund page costs one transactions query rather
+than one per allocation.
 
 ## Membership
 

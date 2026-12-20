@@ -68,7 +68,7 @@ Domain words with compressed definitions, loaded at session start. Follow the li
 
 **sink-fund-allocation** — One obligation/envelope within a sink fund. Real balance is current_balance = Σ(deposit − withdrawal); persists across budget periods unlike regular allocations. · [tables/sink_fund_allocations.md](tables/sink_fund_allocations.md)
 
-**special-event** — Named event with budgeted and actual amounts; primarily a retrospective cost-analysis tool. (The amounts are a frontend-maintained cache — see bugs B8.) · [tables/special_events.md](tables/special_events.md)
+**special-event** — Named occasion grouping allocations across budgets, with a typed-in target; allocated and spent totals are derived from its allocations. Primarily a retrospective cost-analysis tool. · [tables/special_events.md](tables/special_events.md)
 
 **transaction** — Individual money movement with a withdrawal or deposit amount; belongs to a bank account, optionally links an allocation OR a sink-fund allocation (mutually exclusive). · [tables/transactions.md](tables/transactions.md)
 

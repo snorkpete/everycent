@@ -2,12 +2,12 @@
 type: table
 title: special_events
 term: special-event
-definition: "Named event with budgeted and actual amounts; primarily a retrospective cost-analysis tool. (The amounts are a frontend-maintained cache — see bugs B8.)"
+definition: "Named occasion grouping allocations across budgets, with a typed-in target; allocated and spent totals are derived from its allocations. Primarily a retrospective cost-analysis tool."
 lexicon: true
 description: >-
   A discrete non-recurring spending occasion (vacation, birthday, Christmas) that
-  groups allocations across multiple budgets. Stored budget_amount/actual_amount
-  are a frontend-maintained cache; the truth is the allocation rollup.
+  groups allocations across multiple budgets. Only the target is stored; allocated
+  and spent are derived from the allocations on every read.
 resource: everycent:table:special_events
 tags: [table, events, cross-budget]
 timestamp: 2026-06-17T00:00:00Z
@@ -36,33 +36,42 @@ cross-budget grouping — hence a separate table.
 |---|---|
 | `id` | Primary key. |
 | `name` | Event label ("Summer Trip 2025"). Required. |
-| `budget_amount` | Planned total. **Frontend-maintained cache — see below.** Default 0, ≥ 0. |
-| `actual_amount` | Actual total. **Frontend-maintained cache — see below.** Default 0, ≥ 0. |
-| `start_date` | **Ordering only** — events are listed by occurrence (descending), typically the first day of the vacation. No timespan semantics; nothing keys off it. (Omitted from the model's stale annotation but present in the schema.) |
+| `target_amount` | What you mean to spend on the event, **typed in by the user**. Not derived from anything. Default 0, ≥ 0. (Was `budget_amount` before 2026-12.) |
+| `start_date` | **Ordering only** — events are listed by occurrence (descending), typically the first day of the vacation. No timespan semantics; nothing keys off it. |
 | `household_id` | Tenant scope. |
 | `created_at` / `updated_at` | Timestamps. |
 
-## budget_amount / actual_amount are a cache, not ground truth
+## Three figures: target, allocated, spent
 
-These two columns were meant as a **performance optimization** to avoid
-recomputing event totals. But they are **computed on the frontend and stored
-verbatim** by the backend, which has **no logic to compute or validate them** (the
-model is logic-free).
+| Figure | Source |
+|---|---|
+| **Target** | `target_amount`, typed in. |
+| **Allocated** | `SpecialEvent#allocated_amount` = Σ `allocation.amount` over the event's allocations. |
+| **Spent** | `SpecialEvent#spent_amount` = Σ `allocation.spent` (net; can be negative when refunds exceed spending). |
 
-Flow: in the special-events UI you pick allocations across budgets; the frontend
-already computes allocated + spent totals for display, then ships those totals in
-the POST/PUT; the backend stores them; they are overwritten wholesale on each
-event re-save.
+The screens also show two differences: **Unallocated** = target − allocated (the
+"wiggle room": budgeted for the event but not yet assigned to allocations) and
+**Remaining** = target − spent.
 
-**Authoritative source of truth is the derived rollup**, not these columns:
-`Σ allocation.amount` (plan) and `Σ allocation.spent` (actual). The stored pair
-**can drift** — it only refreshes when the *event* is re-saved, so if an
-allocation's amount or transactions change without re-saving the event, the cache
-goes stale. **To answer "what did this event cost," derive from the
-allocations; treat the stored totals as a possibly-stale display cache.** See
-[bugs](/tracking/bugs.md) (B8); for *why* the totals are fragile — they derive
-entirely from the allocation bridge — see
-[special-event tagging](/concepts/special-event-tagging.md).
+Allocated and spent are **derived on every read, never stored**. Until 2026-12
+the event stored `actual_amount`, a copy of spent that the frontend computed and
+saved when the event's allocations were saved; it went stale whenever an
+allocation's amount or transactions changed, so it was dropped. To answer "what
+did this event cost", use `spent_amount`.
+
+`SpecialEvent.load_with_totals(relation)` loads events with their allocations,
+each allocation's budget and category, and spent, in a fixed number of queries
+however many events and allocations there are (see
+[allocations](/tables/allocations.md), "Loading spent for a list").
+
+## One event per allocation
+
+`allocations.special_event_id` means an allocation belongs to **at most one**
+event. `SpecialEvent#assign_allocations` refuses (and changes nothing) if any
+requested allocation already belongs to another event, instead of silently
+moving it; the editor greys those out and names the other event. Deleting an
+event unlinks its allocations (`dependent: :nullify`). Copying a budget does
+**not** carry the link over (see [copy budget](/concepts/copy-budget.md)).
 
 > Provenance: the special-events implementation came entirely out of an early
 > AI-assisted experiment (Cursor, Nov 2025) — a first run at AI-first "vibe coding"

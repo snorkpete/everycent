@@ -18,7 +18,7 @@ units (cents).** A stored value of `30000` means 300.00 in the display currency.
 
 This applies to every `amount` and every `*_amount` column across the schema —
 `allocations.amount`, `incomes.amount`, `transactions.withdrawal_amount`,
-`transactions.deposit_amount`, `special_events.budget_amount`, and so on.
+`transactions.deposit_amount`, `special_events.target_amount`, and so on.
 
 ## Why this matters for an agent
 
