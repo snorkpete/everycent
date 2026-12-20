@@ -121,7 +121,8 @@ export const useImportStore = defineStore('import', () => {
   }
 
   async function fetchPreview() {
-    if (!selectedBudget.value) {
+    const budgetId = selectedBudget.value?.id;
+    if (budgetId == null) {
       error.value = 'No budget selected';
       throw new Error('No budget selected');
     }
@@ -142,7 +143,7 @@ export const useImportStore = defineStore('import', () => {
     error.value = null;
 
     try {
-      const payload = buildPreviewPayload(selectedBudget.value.id!, matched);
+      const payload = buildPreviewPayload(budgetId, matched);
       const response = await importApi.preview(payload);
       previewAccounts.value = response.bank_accounts;
       phase.value = 'preview';
@@ -163,7 +164,8 @@ export const useImportStore = defineStore('import', () => {
   }
 
   async function saveImport() {
-    if (!selectedBudget.value) {
+    const budgetId = selectedBudget.value?.id;
+    if (budgetId == null) {
       error.value = 'No budget selected';
       throw new Error('No budget selected');
     }
@@ -173,7 +175,7 @@ export const useImportStore = defineStore('import', () => {
 
     try {
       const payload = {
-        budget_id: selectedBudget.value.id!,
+        budget_id: budgetId,
         bank_accounts: previewAccounts.value.map((account) => ({
           bank_account_id: account.bank_account_id,
           iban:
