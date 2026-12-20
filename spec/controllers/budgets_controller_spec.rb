@@ -181,6 +181,52 @@ describe BudgetsController do
         expect(@budget.allocations.size).to eq 1
       end
     end
+
+    it "saves the weekly pacing flag on an allocation" do
+      @params["allocations"][1]["is_cumulative"] = true
+      put :update, params: @params
+      expect(@second_allocation.reload.is_cumulative).to eq true
+    end
+  end
+
+  describe "#weekly" do
+    before :each do
+      @user = create(:user, household: @household)
+      auth_request(@user)
+
+      @budget = create(:budget, start_date: Date.new(2019, 12, 25))
+      @category = create(:allocation_category, name: 'Food')
+      @groceries = create(:allocation, budget: @budget, allocation_category: @category,
+                                       name: 'Groceries', amount: 6200, is_cumulative: true)
+      create(:allocation, budget: @budget, name: 'Rent', is_cumulative: false)
+      create(:transaction, allocation: @groceries, transaction_date: Date.new(2019, 12, 26),
+                           withdrawal_amount: 300, deposit_amount: 0)
+      create(:transaction, allocation: @groceries, transaction_date: Date.new(2019, 12, 30),
+                           withdrawal_amount: 500, deposit_amount: 100)
+    end
+
+    def weekly_json
+      get :weekly
+      JSON.parse(response.body)
+    end
+
+    it "returns the current budget with its Saturday-to-Friday weeks" do
+      body = weekly_json
+      expect(body["id"]).to eq @budget.id
+      expect(body["weeks"].first).to eq("start_date" => "2019-12-25", "end_date" => "2019-12-27", "days" => 3)
+      expect(body["weeks"].size).to eq 5
+    end
+
+    it "returns only allocations flagged for weekly pacing" do
+      expect(weekly_json["allocations"].map { |a| a["name"] }).to eq ["Groceries"]
+    end
+
+    it "returns each allocation's amount, category and spend per week" do
+      allocation = weekly_json["allocations"].first
+      expect(allocation["amount"]).to eq 6200
+      expect(allocation["allocation_category_id"]).to eq @category.id
+      expect(allocation["spent_by_week"]).to eq [300, 400, 0, 0, 0]
+    end
   end
 
   describe "#copy" do
