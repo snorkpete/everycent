@@ -14,6 +14,7 @@ and [vocabulary.md](vocabulary.md) for the always-loaded domain lexicon.
 * [concepts/](concepts/index.md) - cross-table behavior invisible in the schema (close/checkpointing, placeholders, brought-forward, import, NLQ chat)
 * [tracking/](tracking/index.md) - maintenance state: bugs (B), dead schema (D), incomplete features (I), refactor candidates (R), open questions (Q)
 * [legacy/trinidad-banking-model.md](legacy/trinidad-banking-model.md) - deprecated pre-current-household schema, explained once
+* [legacy/webclientv3-removal.md](legacy/webclientv3-removal.md) - why the Angular app's source was removed, where it lives now, and how deploys keep `public/v3`
 
 Each area's `index.md` is its on-demand listing — generated from the files'
 `description` frontmatter by `rake kb:index`. Load the relevant area's index
