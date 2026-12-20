@@ -99,12 +99,13 @@ If the user decides no update is needed this deploy, skip the commit and continu
 ## Step 5 — Build assets
 
 ```bash
-cd webclientv4 && npm run build
+(cd webclientv4 && npm run build -- --emptyOutDir)
+git checkout -- public/v3
 ```
 
 This compiles TypeScript + bundles the app to `public/`. If the build fails, stop and surface the error — do not proceed.
 
-`public/v3/` holds the last Angular build; its source was removed (tag `webclientv3-final`). Vue's `emptyOutDir` is off, so the build won't clear it.
+`--emptyOutDir` clears `public/` first so stale hashed bundles from earlier builds don't pile up. That also wipes `public/v3/` (the last Angular build; its source was removed, see tag `webclientv3-final`), so the `git checkout` restores it from the repo. Run the checkout even if the build fails, so `public/v3/` is never left deleted.
 
 ## Step 6 — Commit built assets
 
