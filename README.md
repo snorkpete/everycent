@@ -45,7 +45,7 @@ As a result, the frontend static assets must be prepared separately.
 
 This is done by:
   * first ensuring you have a clean working directory (i.e. all changes committed)
-  * then, running `ng run build` in the `webclientv3` folder to create the static assets in `/public`
+  * then, running `npm run build` in the `webclientv4` folder to create the static assets in `/public` (the Angular v3 assets in `public/v3` are prebuilt; their source lives at tag `webclientv3-final`)
   * then building the v1 assets by running `gulp` in the `webclient` folder
   * copy `webclient/index.html` and `webclient/fonts` to `public/v1`
   * then, and then committing the build result using `git add . && git commit -m "build of static assets"`
