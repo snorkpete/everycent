@@ -26,8 +26,8 @@ const sampleEvent: SpecialEventData = {
 const sampleEventWithAllocations: SpecialEventData = {
   ...sampleEvent,
   allocations: [
-    { id: 10, name: 'Gifts', amount: 300, spent: 250 },
-    { id: 11, name: 'Food', amount: 200, spent: 170 },
+    { id: 10, name: 'Gifts', amount: 300, spent: 250, budget_name: 'Mar 2026' },
+    { id: 11, name: 'Food', amount: 200, spent: 170, budget_name: 'Mar 2026' },
   ],
 };
 

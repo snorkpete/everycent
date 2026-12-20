@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { nextTick, reactive } from 'vue';
-import { flushPromises, mount, VueWrapper } from '@vue/test-utils';
+import { flushPromises, mount, RouterLinkStub, VueWrapper } from '@vue/test-utils';
 import { setActivePinia, createPinia } from 'pinia';
 import PrimeVue from 'primevue/config';
 import SpecialEventAllocationsEditor from './SpecialEventAllocationsEditor.vue';
@@ -171,6 +171,7 @@ function createWrapper(): VueWrapper {
   return mount(SpecialEventAllocationsEditor, {
     global: {
       plugins: [PrimeVue, createPinia()],
+      stubs: { 'router-link': RouterLinkStub },
     },
   });
 }
@@ -485,6 +486,29 @@ describe('SpecialEventAllocationsEditor', () => {
       expect(table.text()).toContain('DJ');
     });
 
+    it('shows the selected budget for an added allocation', async () => {
+      // The allocations API doesn't send budget_name
+      const { budget_name: _unused, ...dj } = testBudgetAllocations[2];
+      mockGetAllocations.mockResolvedValue([dj]);
+      const wrapper = createWrapper();
+      await flushPromises();
+      const vm = wrapper.vm as unknown as {
+        selectedBudgetId: number | null;
+        onBudgetChange: () => Promise<void>;
+      };
+      vm.selectedBudgetId = 100;
+      await vm.onBudgetChange();
+      await flushPromises();
+
+      await wrapper.find('[data-testid="add-btn-12"]').trigger('click');
+      await nextTick();
+
+      const djRow = wrapper
+        .findAll('[data-testid="current-allocations-table"] tr')
+        .find((row) => row.text().includes('DJ'));
+      expect(djRow?.text()).toContain('March 2026');
+    });
+
     it('disables the add button for already assigned allocations', async () => {
       const wrapper = createWrapper();
       await flushPromises();
@@ -588,6 +612,15 @@ describe('SpecialEventAllocationsEditor', () => {
       await selectBudget(wrapper);
 
       expect(wrapper.find('[data-testid="taken-note-14"]').text()).toContain('another event');
+    });
+
+    it('links to the other event so the allocation can be removed there', async () => {
+      const wrapper = createWrapper();
+      await flushPromises();
+      await selectBudget(wrapper);
+
+      const link = wrapper.find('[data-testid="taken-note-14"]').findComponent(RouterLinkStub);
+      expect(link.props('to')).toBe(`/special-events/${otherEvent.id}`);
     });
 
     it('does not flag allocations that belong to this event', async () => {

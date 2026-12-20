@@ -27,37 +27,27 @@ describe('eventTransactionsDialogAllocations', () => {
     ]);
   });
 
-  it('uses just the name when the budget name is missing', () => {
-    const event = buildSpecialEvent({
-      allocations: [
-        buildSpecialEventAllocation({ id: 1, name: 'Flights', budget_name: undefined }),
-      ],
-    });
-
-    expect(eventTransactionsDialogAllocations(event)[0].label).toBe('Flights');
-  });
-
   it('copes with a missing name and budget start dates', () => {
     const event = buildSpecialEvent({
       allocations: [
         buildSpecialEventAllocation({
           id: 1,
           name: undefined,
-          budget_name: undefined,
+          budget_name: 'Mar 2026',
           budget_start_date: undefined,
         }),
         buildSpecialEventAllocation({
           id: 2,
           name: 'Hotel',
-          budget_name: undefined,
+          budget_name: 'Apr 2026',
           budget_start_date: undefined,
         }),
       ],
     });
 
     expect(eventTransactionsDialogAllocations(event)).toEqual([
-      { id: 1, name: '', label: '' },
-      { id: 2, name: 'Hotel', label: 'Hotel' },
+      { id: 1, name: '', label: ' · Mar 2026' },
+      { id: 2, name: 'Hotel', label: 'Hotel · Apr 2026' },
     ]);
   });
 

@@ -131,7 +131,10 @@
                     v-if="takenByOtherEvent(row)"
                     class="taken-note"
                     :data-testid="`taken-note-${row.id}`"
-                    >in {{ takenByOtherEvent(row) }}</span
+                    >in
+                    <router-link :to="`/special-events/${takenByOtherEvent(row)?.id}`">{{
+                      takenByOtherEvent(row)?.name
+                    }}</router-link></span
                   >
                 </span>
               </template>
@@ -192,7 +195,8 @@ import SpecialEventAvailableAllocationsMobile from './SpecialEventAvailableAlloc
 import SpecialEventSummary from './SpecialEventSummary.vue';
 import { budgetApi } from '../budgets/budgetApi';
 import { allocationCategoryApi } from '../allocation-categories/allocationCategoryApi';
-import type { SpecialEventAllocationData } from './specialEvent.types';
+import type { OtherEvent, SpecialEventAllocationData } from './specialEvent.types';
+import { total } from '../shared/util/total';
 import type { BudgetData } from '../budgets/budget.types';
 import type { AllocationCategoryData } from '../allocation-categories/allocationCategory.types';
 import type { AllocationData } from '../transactions/transaction.types';
@@ -212,13 +216,8 @@ const currentAllocations = ref<SpecialEventAllocationData[]>([]);
 const selectedBudgetId = ref<number | null>(null);
 const selectedCategoryId = ref<number | null>(null);
 
-const totalSpent = computed(() =>
-  currentAllocations.value.reduce((sum, a) => sum + (a.spent ?? 0), 0),
-);
-
-const totalAllocated = computed(() =>
-  currentAllocations.value.reduce((sum, a) => sum + (a.amount ?? 0), 0),
-);
+const totalSpent = computed(() => total(currentAllocations.value, 'spent'));
+const totalAllocated = computed(() => total(currentAllocations.value, 'amount'));
 
 const eventNamesById = computed(
   () => new Map(store.specialEvents.map((event) => [event.id, event.name ?? 'another event'])),
@@ -226,12 +225,13 @@ const eventNamesById = computed(
 
 /**
  * An allocation can belong to only one event (the server refuses to move it).
- * Returns the other event's name when the allocation is already in one.
+ * Returns the other event when the allocation is already in one, so the
+ * screen can link to it.
  */
-function takenByOtherEvent(allocation: AllocationData): string | undefined {
+function takenByOtherEvent(allocation: AllocationData): OtherEvent | undefined {
   const eventId = allocation.special_event_id;
   if (eventId == null || eventId === Number(route.params.id)) return undefined;
-  return eventNamesById.value.get(eventId) ?? 'another event';
+  return { id: eventId, name: eventNamesById.value.get(eventId) ?? 'another event' };
 }
 
 const groupedAllocations = computed(() => {
@@ -281,9 +281,10 @@ function addAllocation(allocation: AllocationData) {
       {
         id: allocation.id,
         name: allocation.name,
-        amount: allocation.amount,
+        amount: allocation.amount ?? 0,
         spent: allocation.spent,
-        budget_name: allocation.budget_name,
+        // The allocations API has no budget_name; the allocation is in the selected budget.
+        budget_name: budgets.value.find((budget) => budget.id === allocation.budget_id)?.name ?? '',
         allocation_category_name: allocation.allocation_category?.name,
         allocation_category_id: allocation.allocation_category_id,
       },

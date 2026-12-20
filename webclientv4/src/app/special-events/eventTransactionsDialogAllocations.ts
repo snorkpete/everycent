@@ -16,7 +16,7 @@ export function eventTransactionsDialogAllocations(
       return {
         id: allocation.id,
         name,
-        label: allocation.budget_name ? `${name} · ${allocation.budget_name}` : name,
+        label: `${name} · ${allocation.budget_name}`,
       };
     });
 }

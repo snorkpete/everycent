@@ -35,7 +35,10 @@
             <span class="card-name">
               {{ row.name }}
               <span v-if="takenBy(row)" class="taken-note" :data-testid="`taken-note-${row.id}`"
-                >in {{ takenBy(row) }}</span
+                >in
+                <router-link :to="`/special-events/${takenBy(row)?.id}`">{{
+                  takenBy(row)?.name
+                }}</router-link></span
               >
             </span>
             <EcMoneyDisplay :model-value="row.spent ?? 0" highlight-mode="none" />
@@ -68,6 +71,7 @@ import EcMoneyDisplay from '../shared/form/money-field/EcMoneyDisplay.vue';
 import type { BudgetData } from '../budgets/budget.types';
 import type { AllocationCategoryData } from '../allocation-categories/allocationCategory.types';
 import type { AllocationData } from '../transactions/transaction.types';
+import type { OtherEvent } from './specialEvent.types';
 
 defineProps<{
   budgets: BudgetData[];
@@ -77,7 +81,7 @@ defineProps<{
   groupedAllocations: (AllocationData & { _isCategoryHeader?: boolean })[];
   isAssigned: (allocation: AllocationData) => boolean;
   /** Name of the other event the allocation already belongs to, if any. */
-  takenBy: (allocation: AllocationData) => string | undefined;
+  takenBy: (allocation: AllocationData) => OtherEvent | undefined;
 }>();
 
 defineEmits<{

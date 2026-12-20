@@ -1,10 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { mount, type VueWrapper } from '@vue/test-utils';
+import { mount, RouterLinkStub, type VueWrapper } from '@vue/test-utils';
 import PrimeVue from 'primevue/config';
 import SpecialEventAvailableAllocationsMobile from './SpecialEventAvailableAllocationsMobile.vue';
 import type { AllocationData } from '../transactions/transaction.types';
 import type { BudgetData } from '../budgets/budget.types';
 import type { AllocationCategoryData } from '../allocation-categories/allocationCategory.types';
+import type { OtherEvent } from './specialEvent.types';
 
 const budgets: BudgetData[] = [
   { id: 1, name: 'Aug 2024' } as BudgetData,
@@ -41,7 +42,7 @@ function createWrapper(
     selectedBudgetId?: number | null;
     selectedCategoryId?: number | null;
     isAssigned?: (a: AllocationData) => boolean;
-    takenBy?: (a: AllocationData) => string | undefined;
+    takenBy?: (a: AllocationData) => OtherEvent | undefined;
   } = {},
 ): VueWrapper {
   return mount(SpecialEventAvailableAllocationsMobile, {
@@ -58,7 +59,7 @@ function createWrapper(
       isAssigned: overrides.isAssigned ?? (() => false),
       takenBy: overrides.takenBy ?? (() => undefined),
     },
-    global: { plugins: [PrimeVue] },
+    global: { plugins: [PrimeVue], stubs: { 'router-link': RouterLinkStub } },
   });
 }
 
@@ -128,7 +129,7 @@ describe('SpecialEventAvailableAllocationsMobile', () => {
 
     it('disables the button and names the event when the allocation is in another event', () => {
       const wrapper = createWrapper({
-        takenBy: (a) => (a.id === 100 ? 'Summer Trip' : undefined),
+        takenBy: (a) => (a.id === 100 ? { id: 7, name: 'Summer Trip' } : undefined),
       });
 
       expect(wrapper.find('[data-testid="add-btn-100"]').attributes('data-p-disabled')).toBe(
@@ -136,6 +137,16 @@ describe('SpecialEventAvailableAllocationsMobile', () => {
       );
       expect(wrapper.find('[data-testid="taken-note-100"]').text()).toContain('Summer Trip');
       expect(wrapper.find('[data-testid="taken-note-101"]').exists()).toBe(false);
+    });
+
+    it('links to the other event so the allocation can be removed there', () => {
+      const wrapper = createWrapper({
+        takenBy: (a) => (a.id === 100 ? { id: 7, name: 'Summer Trip' } : undefined),
+      });
+
+      const link = wrapper.find('[data-testid="taken-note-100"]').findComponent(RouterLinkStub);
+      expect(link.props('to')).toBe('/special-events/7');
+      expect(link.text()).toBe('Summer Trip');
     });
 
     it('has a tooltip', () => {
