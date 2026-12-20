@@ -232,6 +232,18 @@ describe('importStore', () => {
       expect(store.phase).toBe('parsed');
     });
 
+    it('gives the parser each account that has an account number, with its name', async () => {
+      const { parseCamt053Zip } = await import('../transactions/importers/camt053Parser');
+      const store = setupStoreForParse();
+      store.bankAccounts.push({ id: 11, name: 'House', account_type: 'asset' });
+
+      await store.parseFile(new File(['fake'], 'test.zip', { type: 'application/zip' }));
+
+      expect(vi.mocked(parseCamt053Zip).mock.calls[0][0].bankAccounts).toEqual([
+        { id: 10, accountNo: 'NL01ABNA1234567890', accountType: 'normal', name: 'Checking' },
+      ]);
+    });
+
     it('sets loading true during parse and false after', async () => {
       const { parseCamt053Zip } = await import('../transactions/importers/camt053Parser');
       let loadingDuringCall = false;

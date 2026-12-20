@@ -12,9 +12,16 @@ export interface CamtParseResult {
   accounts: CamtAccountResult[];
 }
 
+export interface CamtBankAccount {
+  id: number;
+  accountNo: string;
+  accountType: string;
+  name: string;
+}
+
 export interface CamtParserInput {
   file: File;
-  bankAccounts: { id: number; accountNo: string; accountType: string }[];
+  bankAccounts: CamtBankAccount[];
   startDate: string;
   endDate: string;
 }
@@ -51,15 +58,14 @@ export async function parseCamt053Zip(input: CamtParserInput): Promise<CamtParse
 
 export function parseCamt053Xml(
   xmlStrings: string[],
-  bankAccounts: { id: number; accountNo: string; accountType: string }[],
+  bankAccounts: CamtBankAccount[],
   startDate: string,
   endDate: string,
 ): CamtParseResult {
-  const accountMap = new Map<
+  const statementsByIban = new Map<
     string,
-    { bankAccountId: number | undefined; accountType: string | undefined }
+    { account: CamtBankAccount | undefined; entriesByRef: Map<string, RawEntry> }
   >();
-  const entriesByIban = new Map<string, Map<string, RawEntry>>();
 
   for (const xml of xmlStrings) {
     const doc = new DOMParser().parseFromString(xml, 'text/xml');
@@ -69,21 +75,11 @@ export function parseCamt053Xml(
       const stmt = statements[s];
       const iban = getTextContent(stmt, 'Acct>Id>IBAN') ?? '';
 
-      if (!accountMap.has(iban)) {
-        const normalizedIban = iban.replace(/\s/g, '');
-        const matched = bankAccounts.find(
-          (ba) => ba.accountNo.replace(/\s/g, '') === normalizedIban,
-        );
-        accountMap.set(iban, {
-          bankAccountId: matched?.id,
-          accountType: matched?.accountType,
-        });
-      }
-
-      if (!entriesByIban.has(iban)) {
-        entriesByIban.set(iban, new Map());
-      }
-      const ibanEntries = entriesByIban.get(iban)!;
+      const statement = statementsByIban.get(iban) ?? {
+        account: findAccountByIban(bankAccounts, iban),
+        entriesByRef: new Map<string, RawEntry>(),
+      };
+      statementsByIban.set(iban, statement);
 
       const entries = stmt.getElementsByTagName('Ntry');
       for (let e = 0; e < entries.length; e++) {
@@ -91,14 +87,14 @@ export function parseCamt053Xml(
         const bankRef = getTextContent(ntry, 'AcctSvcrRef') ?? '';
 
         // Deduplicate by AcctSvcrRef
-        if (ibanEntries.has(bankRef)) continue;
+        if (statement.entriesByRef.has(bankRef)) continue;
 
         const amountStr = getTextContent(ntry, 'Amt') ?? '0';
         const cdtDbtInd = getTextContent(ntry, 'CdtDbtInd') ?? '';
         const valueDate = getDirectChildTextContent(ntry, 'ValDt', 'Dt') ?? '';
-        const description = extractDescription(ntry);
+        const description = extractDescription(ntry, cdtDbtInd, bankAccounts);
 
-        ibanEntries.set(bankRef, {
+        statement.entriesByRef.set(bankRef, {
           iban,
           bankRef,
           amount: amountToCents(amountStr),
@@ -114,19 +110,18 @@ export function parseCamt053Xml(
   const end = new Date(endDate + 'T23:59:59');
 
   const accounts: CamtAccountResult[] = [];
-  for (const [iban, entryMap] of entriesByIban) {
-    const meta = accountMap.get(iban)!;
-    const status = meta.accountType === 'credit_card' ? 'unpaid' : 'paid';
+  for (const [iban, { account, entriesByRef }] of statementsByIban) {
+    const status = account?.accountType === 'credit_card' ? 'unpaid' : 'paid';
 
     const transactions: TransactionData[] = [];
-    for (const entry of entryMap.values()) {
+    for (const entry of entriesByRef.values()) {
       const isDebit = entry.cdtDbtInd === 'DBIT';
       const txDate = new Date(entry.valueDate + 'T12:00:00');
       const outsidePeriod = txDate < start || txDate > end;
 
       const transaction: TransactionData = {
         bank_ref: entry.bankRef,
-        bank_account_id: meta.bankAccountId,
+        bank_account_id: account?.id,
         transaction_date: entry.valueDate,
         withdrawal_amount: isDebit ? entry.amount : 0,
         deposit_amount: isDebit ? 0 : entry.amount,
@@ -144,12 +139,22 @@ export function parseCamt053Xml(
 
     accounts.push({
       iban,
-      bankAccountId: meta.bankAccountId,
+      bankAccountId: account?.id,
       transactions,
     });
   }
 
   return { accounts };
+}
+
+// -- Account matching ---------------------------------------------------------
+
+function findAccountByIban(
+  bankAccounts: CamtBankAccount[],
+  iban: string,
+): CamtBankAccount | undefined {
+  const normalizedIban = iban.replace(/\s/g, '');
+  return bankAccounts.find((ba) => ba.accountNo.replace(/\s/g, '') === normalizedIban);
 }
 
 // -- Amount conversion --------------------------------------------------------
@@ -161,7 +166,14 @@ function amountToCents(amountStr: string): number {
 
 // -- Description extraction ---------------------------------------------------
 
-function extractDescription(ntry: Element): string {
+function extractDescription(
+  ntry: Element,
+  cdtDbtInd: string,
+  bankAccounts: CamtBankAccount[],
+): string {
+  const transferDescription = extractOwnAccountTransferDescription(ntry, cdtDbtInd, bankAccounts);
+  if (transferDescription) return transferDescription;
+
   const addtlNtryInf = getTextContent(ntry, 'AddtlNtryInf') ?? '';
 
   // BEA/GEA card payment pattern
@@ -186,6 +198,27 @@ function extractDescription(ntry: Element): string {
 
   // Best effort: full AddtlNtryInf trimmed
   return addtlNtryInf.trim();
+}
+
+// The bank names the other side of a transfer inconsistently: its own nickname for the
+// receiving account, but the holder's name for the sender. So when the other account is
+// one of ours, name it by its Everycent name instead.
+function extractOwnAccountTransferDescription(
+  ntry: Element,
+  cdtDbtInd: string,
+  bankAccounts: CamtBankAccount[],
+): string | undefined {
+  const isDebit = cdtDbtInd === 'DBIT';
+  const counterpartyIban = getTextContent(ntry, isDebit ? 'CdtrAcct>Id>IBAN' : 'DbtrAcct>Id>IBAN');
+  if (!counterpartyIban) return undefined;
+
+  const counterparty = findAccountByIban(bankAccounts, counterpartyIban);
+  if (!counterparty) return undefined;
+
+  const direction = isDebit ? 'to' : 'from';
+  const remittanceInfo = getTextContent(ntry, 'RmtInf>Ustrd');
+  const description = `Transfer ${direction} ${counterparty.name}`;
+  return remittanceInfo ? `${description} - ${remittanceInfo}` : description;
 }
 
 function extractBeaGeaDescription(info: string): string {
