@@ -89,7 +89,7 @@ describe BudgetsController do
 
       @params = {"id"=>@budget.id.to_s, "name"=>"Jan 04 - Feb 03, 2015", "start_date"=>"2015-01-04", "end_date"=>"2015-02-03",
                  "incomes"=>[
-                   {"id"=>@income.id.to_s, "name"=>"Kion's Salary", "amount"=>15700, "budget_id"=>@budget.id,
+                   {"id"=>@income.id.to_s, "name"=>"Primary Salary", "amount"=>15700, "budget_id"=>@budget.id,
                     "bank_account_id"=>@bank_account.id,
                     }
                   ],
@@ -106,10 +106,10 @@ describe BudgetsController do
       @two_params ={"id"=>@budget.id.to_s, "name"=>"Jan 04 - Feb 03, 2015",
                     "start_date"=>"2015-01-04", "end_date"=>"2015-02-03",
                     "incomes"=>[{
-                        "id"=>@income.id.to_s, "name"=>"Kion's Salary", "amount"=>15700, "budget_id"=>@budget.id,
+                        "id"=>@income.id.to_s, "name"=>"Primary Salary", "amount"=>15700, "budget_id"=>@budget.id,
                         "bank_account_id"=>@bank_account.id,
                       }, {
-                        "id"=>"", "name"=>"Pat's Salary", "amount"=>22000, "budget_id"=>@budget.id,
+                        "id"=>"", "name"=>"Second Salary", "amount"=>22000, "budget_id"=>@budget.id,
                         "bank_account_id"=>""
 
                     }],
@@ -126,10 +126,10 @@ describe BudgetsController do
       @deleted_params = {"id"=>@budget.id.to_s, "name"=>"Jan 04 - Feb 03, 2015",
                          "start_date"=>"2015-01-04", "end_date"=>"2015-02-03",
                          "incomes"=>[
-                           {"id"=>@income.id.to_s, "name"=>"Kion's Salary", "amount"=>15700, "budget_id"=>@budget.id,
+                           {"id"=>@income.id.to_s, "name"=>"Primary Salary", "amount"=>15700, "budget_id"=>@budget.id,
                             "bank_account_id"=>@bank_account.id
                            },
-                           {"id"=>"", "name"=>"Pat's Salary", "amount"=>22000, "budget_id"=>@budget.id,
+                           {"id"=>"", "name"=>"Second Salary", "amount"=>22000, "budget_id"=>@budget.id,
                             "bank_account_id"=>"",
                             },
                             {"id"=>"", "name"=>"deleted", "amount"=>30000, "budget_id"=>@budget.id, "bank_account_id"=>"",
@@ -154,7 +154,7 @@ describe BudgetsController do
 
     it "updates the attributes of the first income" do
       put :update, params: @params
-      expect(@budget.incomes[0].name).to eq "Kion's Salary"
+      expect(@budget.incomes[0].name).to eq "Primary Salary"
     end
 
     context "when an income is deleted" do
