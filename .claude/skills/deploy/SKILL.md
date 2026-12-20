@@ -98,25 +98,14 @@ If the user decides no update is needed this deploy, skip the commit and continu
 
 ## Step 5 — Build assets
 
-### Angular (optional)
-
-Ask the user: **"Do you need an Angular rebuild as well? (usually no)"**
-
-If yes, build Angular first (it outputs to `public/v3/`):
-
 ```bash
-cd webclientv3 && npm run build
+(cd webclientv4 && npm run build -- --emptyOutDir)
+git checkout -- public/v3
 ```
 
-### Vue (always)
+This compiles TypeScript + bundles the app to `public/`. If the build fails, stop and surface the error — do not proceed.
 
-```bash
-cd webclientv4 && npm run build
-```
-
-This compiles TypeScript + bundles the app to `public/`. If either build fails, stop and surface the error — do not proceed.
-
-**Build order matters:** Angular first, then Vue. Vue's `emptyOutDir` is off, so it won't clear `public/v3/`.
+`--emptyOutDir` clears `public/` first so stale hashed bundles from earlier builds don't pile up. That also wipes `public/v3/` (the last Angular build; its source was removed, see tag `webclientv3-final`), so the `git checkout` restores it from the repo. Run the checkout even if the build fails, so `public/v3/` is never left deleted.
 
 ## Step 6 — Commit built assets
 
