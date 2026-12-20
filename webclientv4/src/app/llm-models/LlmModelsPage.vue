@@ -1,12 +1,12 @@
 <template>
   <EcPageLayout page-name="llm-models">
-    <EcItemList :items="store.models" key-field="id">
+    <EcItemList :items="store.models">
       <template #item="{ item: model }">
         <span class="model-label" :data-testid="`model-label-${model.id}`">
-          {{ modelDisplayLabel(model as LlmModelData) }}
+          {{ modelDisplayLabel(model) }}
         </span>
         <span class="model-url" :data-testid="`model-url-${model.id}`">
-          {{ (model as LlmModelData).url }}
+          {{ model.url }}
         </span>
         <span
           class="model-status"
@@ -21,7 +21,7 @@
           size="small"
           severity="secondary"
           :data-testid="`edit-btn-${model.id}`"
-          @click="editModel(model as LlmModelData)"
+          @click="editModel(model)"
         />
         <Button
           v-tooltip="'Delete this model'"
@@ -29,7 +29,7 @@
           size="small"
           severity="danger"
           :data-testid="`delete-btn-${model.id}`"
-          @click="confirmDelete(model as LlmModelData)"
+          @click="confirmDelete(model)"
         />
       </template>
       <template #page-actions>

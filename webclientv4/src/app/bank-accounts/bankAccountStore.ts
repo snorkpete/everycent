@@ -14,7 +14,7 @@ export const useBankAccountStore = defineStore('bankAccounts', () => {
     error.value = null;
     try {
       const accounts = await bankAccountApi.getAll();
-      accounts.sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''));
+      accounts.sort((a, b) => a.name.localeCompare(b.name));
       bankAccounts.value = accounts;
     } catch (e: unknown) {
       error.value = e instanceof Error ? e.message : 'Failed to load bank accounts';

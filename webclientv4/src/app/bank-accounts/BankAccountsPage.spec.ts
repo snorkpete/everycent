@@ -194,7 +194,7 @@ describe('BankAccountsPage', () => {
 
       const dialog = wrapper.findComponent({ name: 'BankAccountEditDialog' });
       expect(dialog.props('visible')).toBe(true);
-      expect(dialog.props('bankAccount')).toEqual({});
+      expect(dialog.props('bankAccount')).toEqual({ name: '' });
     });
 
     it('opens the dialog in edit mode', async () => {

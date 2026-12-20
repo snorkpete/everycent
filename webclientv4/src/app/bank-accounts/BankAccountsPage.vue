@@ -1,6 +1,6 @@
 <template>
   <EcPageLayout page-name="bank-accounts">
-    <EcItemList :items="visibleAccounts" key-field="id">
+    <EcItemList :items="visibleAccounts">
       <template #item="{ item: account }">
         <span class="account-info">
           <a
@@ -8,7 +8,7 @@
             :class="{ 'account-name--closed': account.status === 'closed' }"
             href="#"
             :data-testid="`account-link-${account.id}`"
-            @click.prevent="viewAccount(account as BankAccountData)"
+            @click.prevent="viewAccount(account)"
             >{{ account.name }}</a
           >
           <i
@@ -31,15 +31,13 @@
           />
         </span>
         <span class="account-meta">
-          <span
-            v-if="(account as BankAccountData).institution?.name"
-            class="institution-name"
-            >{{ (account as BankAccountData).institution?.name }}</span
-          >
+          <span v-if="account.institution?.name" class="institution-name">{{
+            account.institution?.name
+          }}</span>
           <Tag
             v-if="account.account_category"
-            :value="categoryLabel(account.account_category as string)"
-            :severity="categorySeverity(account.account_category as string)"
+            :value="categoryLabel(account.account_category)"
+            :severity="categorySeverity(account.account_category)"
             class="category-tag"
           />
         </span>
@@ -47,7 +45,7 @@
           label="View"
           size="small"
           :data-testid="`view-btn-${account.id}`"
-          @click="viewAccount(account as BankAccountData)"
+          @click="viewAccount(account)"
         />
       </template>
       <template #controls>
@@ -97,7 +95,7 @@ const notifications = useNotifications();
 
 const showClosed = ref(false);
 const dialogVisible = ref(false);
-const selectedAccount = ref<BankAccountData>({});
+const selectedAccount = ref<BankAccountData>({ name: '' });
 const dialogEditMode = ref(false);
 
 const visibleAccounts = computed(() =>
@@ -121,7 +119,7 @@ function viewAccount(account: BankAccountData) {
 }
 
 function addAccount() {
-  selectedAccount.value = {};
+  selectedAccount.value = { name: '' };
   dialogEditMode.value = true;
   dialogVisible.value = true;
 }

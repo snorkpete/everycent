@@ -4,6 +4,7 @@ import { useTransactionStore } from './transactionStore';
 import { transactionApi } from './transactionApi';
 import { budgetApi } from '../budgets/budgetApi';
 import { bankAccountApi } from '../bank-accounts/bankAccountApi';
+import { buildBankAccount } from '../../test/factories/bankAccountFactory';
 
 vi.mock('./transactionApi', () => ({
   transactionApi: {
@@ -217,7 +218,7 @@ describe('transactionStore', () => {
       vi.mocked(transactionApi.getAll).mockResolvedValueOnce([]);
 
       const store = useTransactionStore();
-      store.bankAccounts = [{ id: 2 }];
+      store.bankAccounts = [buildBankAccount({ id: 2 })];
       store.budgets = [{ id: 3 }];
       await store.fetch({ budgetId: 3, bankAccountId: 2 });
       await store.fetch({ budgetId: 3, bankAccountId: 2 });

@@ -101,7 +101,7 @@ export const useImportStore = defineStore('import', () => {
                   id: ba.id,
                   accountNo: ba.account_no,
                   accountType: ba.account_type ?? '',
-                  name: ba.name ?? '',
+                  name: ba.name,
                 },
               ]
             : [],

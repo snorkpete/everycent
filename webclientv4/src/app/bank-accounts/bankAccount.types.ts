@@ -2,7 +2,7 @@ import type { InstitutionData } from '../institutions/institution.types';
 
 export interface BankAccountData {
   id?: number;
-  name?: string;
+  name: string;
   account_type?: string;
   account_type_description?: string;
   account_category?: string;
