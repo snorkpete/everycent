@@ -67,7 +67,7 @@
     "tslint": "~6.1.0",
     "typescript": "4.6.4",
     "wallaby-webpack": "^3.9.10",
-    "webpack-bundle-analyzer": "3.3.2"
+    "webpack-bundle-analyzer": "5.4.3"
   },
   "config": {
     "commitizen": {
