@@ -75,6 +75,8 @@ class Budget < ActiveRecord::Base
 
       allocations.each do |allocation|
         copied_allocation = allocation.dup
+        # A special event is a one-off, so its allocations belong to one budget
+        # only. Copies start without the link.
         copied_allocation.special_event_id = nil
         new_budget.allocations << copied_allocation
       end

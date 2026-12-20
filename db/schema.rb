@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -29,7 +29,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_120000) do
     t.integer "allocation_category_id"
     t.string "allocation_class", default: "want", null: false
     t.string "allocation_type"
-    t.integer "amount"
+    t.integer "amount", default: 0, null: false
     t.integer "bank_account_id"
     t.integer "budget_id"
     t.string "comment"

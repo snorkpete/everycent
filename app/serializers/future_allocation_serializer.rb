@@ -4,7 +4,7 @@
 #
 #  id                     :integer          not null, primary key
 #  name                   :string
-#  amount                 :integer
+#  amount                 :integer          default(0), not null
 #  budget_id              :integer
 #  allocation_category_id :integer
 #  allocation_type        :string

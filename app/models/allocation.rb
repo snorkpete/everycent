@@ -5,7 +5,7 @@
 #  id                     :integer          not null, primary key
 #  allocation_class       :string           default("want"), not null
 #  allocation_type        :string
-#  amount                 :integer
+#  amount                 :integer          default(0), not null
 #  comment                :string
 #  is_cumulative          :boolean          default(FALSE)
 #  is_fixed_amount        :boolean          default(FALSE)
@@ -53,17 +53,17 @@ class Allocation < ApplicationRecord
 
   has_many :transactions
 
-  # Adds a spent_total column worked out in SQL, so a list of allocations gets
+  # Adds a spent_total column (a subquery), so a list of allocations gets
   # spent in the same query instead of one SUM per allocation (see #spent).
-  # Don't call .count on it: Rails puts the whole select list inside COUNT().
+  # Rails has no built-in way to preload a sum. Don't call .count on this:
+  # Rails puts the whole select list inside COUNT().
   scope :with_spent, lambda {
-    select(arel_table[Arel.star], <<~SQL.squish)
-      (SELECT COALESCE(SUM(transactions.withdrawal_amount - transactions.deposit_amount), 0)
-       FROM transactions
-       WHERE transactions.allocation_id = allocations.id) AS spent_total
-    SQL
+    spent = Transaction.where(Transaction.arel_table[:allocation_id].eq(arel_table[:id]))
+                       .select('COALESCE(SUM(withdrawal_amount - deposit_amount), 0)')
+    select(arel_table[Arel.star], spent.arel.as('spent_total'))
   }
 
+  validates :amount, numericality: { only_integer: true }
   validates :allocation_class, inclusion: { in: ALLOCATION_CLASSES, message: 'is not a valid allocation class' }
 
   before_validation :default_allocation_class_from_category

@@ -40,7 +40,7 @@ class SpecialEvent < ApplicationRecord
   # Total budgeted on the event's allocations. Compare with target_amount (the
   # figure typed in for the event) to see how much is not yet allocated.
   def allocated_amount
-    allocations_with_spent.sum { |allocation| allocation.amount.to_i }
+    allocations_with_spent.sum(&:amount)
   end
 
   # Net spent on the event's allocations. Negative when refunds exceed spending.

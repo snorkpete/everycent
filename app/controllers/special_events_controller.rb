@@ -37,6 +37,8 @@ class SpecialEventsController < ApplicationController
 
   def allocations
     if @special_event.assign_allocations(allocations_params.fetch(:allocation_ids))
+      # Read the event again so the response has the new totals: they come from
+      # a database query, so the event already in memory doesn't see the change.
       respond_with(SpecialEvent.with_allocation_totals.find(@special_event.id), SpecialEventSerializer)
     else
       render json: @special_event.errors, status: :unprocessable_entity

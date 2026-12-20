@@ -5,7 +5,7 @@
 #  id                     :integer          not null, primary key
 #  allocation_class       :string           default("want"), not null
 #  allocation_type        :string
-#  amount                 :integer
+#  amount                 :integer          default(0), not null
 #  comment                :string
 #  is_cumulative          :boolean          default(FALSE)
 #  is_fixed_amount        :boolean          default(FALSE)
@@ -41,6 +41,20 @@ RSpec.describe Allocation, :type => :model do
   before do
     @household = create(:household)
     ActsAsTenant.current_tenant = @household
+  end
+
+  describe 'amount validation' do
+    it 'is invalid without an amount' do
+      expect(build(:allocation, amount: nil)).not_to be_valid
+    end
+
+    it 'is invalid with a fractional amount' do
+      expect(build(:allocation, amount: 1.5)).not_to be_valid
+    end
+
+    it 'defaults to 0 when not given' do
+      expect(Allocation.new.amount).to eq 0
+    end
   end
 
   describe 'allocation_class validation' do

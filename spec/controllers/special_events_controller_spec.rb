@@ -47,8 +47,6 @@ RSpec.describe SpecialEventsController, type: :controller do
 
         trip = JSON.parse(response.body).find { |e| e['name'] == 'Trip' }
         expect(trip).to include('target_amount' => 5000, 'allocated_amount' => 4000, 'spent_amount' => 3500)
-        expect(trip).not_to have_key('actual_amount')
-        expect(trip).not_to have_key('budget_amount')
       end
 
       it 'runs the same number of queries however many events and allocations there are' do

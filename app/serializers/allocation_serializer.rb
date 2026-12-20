@@ -5,7 +5,7 @@
 #  id                     :integer          not null, primary key
 #  allocation_class       :string           default("want"), not null
 #  allocation_type        :string
-#  amount                 :integer
+#  amount                 :integer          default(0), not null
 #  comment                :string
 #  is_cumulative          :boolean          default(FALSE)
 #  is_fixed_amount        :boolean          default(FALSE)
