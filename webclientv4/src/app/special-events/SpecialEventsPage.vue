@@ -25,6 +25,7 @@
       @view="viewEvent"
       @edit="editEvent"
       @delete="confirmDelete"
+      @transactions="showTransactions"
     />
 
     <div v-else class="scroll-content">
@@ -41,19 +42,35 @@
             {{ formatDate(data.start_date) }}
           </template>
         </Column>
-        <Column field="budget_amount" header="Budget" style="text-align: right">
+        <Column field="target_amount" header="Target" class="col-money">
           <template #body="{ data }">
-            <EcMoneyDisplay :model-value="data.budget_amount ?? 0" highlight-mode="none" />
+            <EcMoneyDisplay :model-value="data.target_amount ?? 0" highlight-mode="none" />
           </template>
         </Column>
-        <Column field="actual_amount" header="Actual" style="text-align: right">
+        <Column field="allocated_amount" header="Allocated" class="col-money">
           <template #body="{ data }">
-            <EcMoneyDisplay :model-value="data.actual_amount ?? 0" highlight-mode="none" />
+            <EcMoneyDisplay :model-value="data.allocated_amount ?? 0" highlight-mode="none" />
           </template>
         </Column>
-        <Column header="Difference" style="text-align: right">
+        <Column field="spent_amount" header="Spent" class="col-money">
           <template #body="{ data }">
-            <EcMoneyDisplay :model-value="calculateDifference(data)" highlight-mode="balance" />
+            <span class="spent-cell">
+              <EcShowTransactionsButton
+                v-if="data.allocations?.length"
+                :data-testid="`show-transactions-btn-${data.id}`"
+                @click="showTransactions(data)"
+              />
+              <EcMoneyDisplay :model-value="data.spent_amount ?? 0" highlight-mode="none" />
+            </span>
+          </template>
+        </Column>
+        <Column header="Remaining" class="col-money">
+          <template #body="{ data }">
+            <EcMoneyDisplay
+              :data-testid="`remaining-${data.id}`"
+              :model-value="calculateRemaining(data)"
+              highlight-mode="balance"
+            />
           </template>
         </Column>
         <Column header="Actions" style="width: 120px; text-align: center">
@@ -88,6 +105,15 @@
       @save="onSubmit"
     />
 
+    <AllocationTransactionsDialog
+      :visible="dialogVisible"
+      :allocation-id="0"
+      :allocation-name="dialogEventName"
+      :allocations="dialogAllocations"
+      :fetch-transactions="budgetApi.getTransactionsForAllocation"
+      @update:visible="dialogVisible = $event"
+    />
+
     <ConfirmDialog />
   </EcPageLayout>
 </template>
@@ -109,6 +135,11 @@ import { formatDate } from '../shared/util/formatDate';
 import EcMoneyDisplay from '../shared/form/money-field/EcMoneyDisplay.vue';
 import SpecialEventForm from './SpecialEventForm.vue';
 import SpecialEventsListMobile from './SpecialEventsListMobile.vue';
+import EcShowTransactionsButton from '../shared/EcShowTransactionsButton.vue';
+import AllocationTransactionsDialog from '../shared/AllocationTransactionsDialog.vue';
+import { budgetApi } from '../budgets/budgetApi';
+import { eventTransactionsDialogAllocations } from './eventTransactionsDialogAllocations';
+import type { TransactionsDialogAllocation } from '../shared/allocationTransactions.types';
 import type { SpecialEventData } from './specialEvent.types';
 
 const router = useRouter();
@@ -120,6 +151,9 @@ const { isMobile } = useResponsive();
 
 const formVisible = ref(false);
 const selectedEvent = ref<SpecialEventData | null>(null);
+const dialogVisible = ref(false);
+const dialogEventName = ref('');
+const dialogAllocations = ref<TransactionsDialogAllocation[]>([]);
 
 onMounted(() => {
   headingStore.setHeading('Special Events');
@@ -181,8 +215,14 @@ async function onSubmit(data: Partial<SpecialEventData>) {
   }
 }
 
-function calculateDifference(event: SpecialEventData): number {
-  return (event.budget_amount ?? 0) - (event.actual_amount ?? 0);
+function calculateRemaining(event: SpecialEventData): number {
+  return (event.target_amount ?? 0) - (event.spent_amount ?? 0);
+}
+
+function showTransactions(event: SpecialEventData) {
+  dialogEventName.value = event.name ?? '';
+  dialogAllocations.value = eventTransactionsDialogAllocations(event);
+  dialogVisible.value = true;
 }
 </script>
 
@@ -201,5 +241,21 @@ function calculateDifference(event: SpecialEventData): number {
 
 .event-link:hover {
   text-decoration: underline;
+}
+
+.spent-cell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
+.spent-cell :deep(.p-button) {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.spent-cell:hover :deep(.p-button) {
+  opacity: 1;
 }
 </style>

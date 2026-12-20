@@ -32,7 +32,12 @@
         </li>
         <li v-else class="allocation-card" data-testid="available-allocation-card">
           <div class="card-main">
-            <span class="card-name">{{ row.name }}</span>
+            <span class="card-name">
+              {{ row.name }}
+              <span v-if="takenBy(row)" class="taken-note" :data-testid="`taken-note-${row.id}`"
+                >in {{ takenBy(row) }}</span
+              >
+            </span>
             <EcMoneyDisplay :model-value="row.spent ?? 0" highlight-mode="none" />
             <Button
               v-tooltip="'Add this allocation to the special event'"
@@ -41,7 +46,7 @@
               rounded
               size="small"
               :data-testid="`add-btn-${row.id}`"
-              :disabled="isAssigned(row)"
+              :disabled="isAssigned(row) || !!takenBy(row)"
               @click="$emit('add', row)"
             />
           </div>
@@ -71,6 +76,8 @@ defineProps<{
   selectedCategoryId: number | null;
   groupedAllocations: (AllocationData & { _isCategoryHeader?: boolean })[];
   isAssigned: (allocation: AllocationData) => boolean;
+  /** Name of the other event the allocation already belongs to, if any. */
+  takenBy: (allocation: AllocationData) => string | undefined;
 }>();
 
 defineEmits<{
@@ -134,6 +141,12 @@ defineEmits<{
   flex: 1;
   min-width: 0;
   font-size: 0.9rem;
+}
+
+.taken-note {
+  margin-left: 0.25rem;
+  font-size: 0.8rem;
+  color: var(--p-text-muted-color);
 }
 
 .empty-state {

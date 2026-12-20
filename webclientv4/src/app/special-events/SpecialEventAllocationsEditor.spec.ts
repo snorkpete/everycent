@@ -61,10 +61,13 @@ const testAllocations: SpecialEventAllocationData[] = [
 const testEvent: SpecialEventData = {
   id: 5,
   name: 'Company Retreat',
-  budget_amount: 200000,
-  actual_amount: 125000,
+  target_amount: 200000,
+  allocated_amount: 150000,
+  spent_amount: 125000,
   allocations: testAllocations,
 };
+
+const otherEvent: SpecialEventData = { id: 7, name: 'Summer Trip' };
 
 const testBudgets: BudgetData[] = [
   { id: 100, name: 'March 2026', start_date: '2026-03-01' },
@@ -118,10 +121,23 @@ const testBudgetAllocations: AllocationData[] = [
     allocation_category: undefined,
     budget_name: 'March 2026',
   },
+  {
+    id: 14,
+    name: 'Flights',
+    amount: 90000,
+    spent: 90000,
+    budget_id: 100,
+    allocation_category_id: 1,
+    allocation_category: { id: 1, name: 'Entertainment' },
+    budget_name: 'March 2026',
+    special_event_id: 7,
+  },
 ];
 
 // --- Mock special event store ---
 const mockStore = reactive({
+  specialEvents: [testEvent, otherEvent] as SpecialEventData[],
+  fetchAll: vi.fn().mockResolvedValue(undefined),
   currentSpecialEvent: testEvent as SpecialEventData | null,
   loading: false,
   error: null as string | null,
@@ -164,6 +180,8 @@ describe('SpecialEventAllocationsEditor', () => {
     setActivePinia(createPinia());
     vi.clearAllMocks();
     mockStore.currentSpecialEvent = testEvent;
+    mockStore.specialEvents = [testEvent, otherEvent];
+    mockStore.fetchAll.mockResolvedValue(undefined);
     mockStore.loading = false;
     mockStore.error = null;
     mockStore.fetchOne.mockResolvedValue(undefined);
@@ -528,8 +546,100 @@ describe('SpecialEventAllocationsEditor', () => {
     });
   });
 
+  describe('allocations in another event', () => {
+    async function selectBudget(wrapper: VueWrapper) {
+      const vm = wrapper.vm as unknown as {
+        selectedBudgetId: number | null;
+        onBudgetChange: () => Promise<void>;
+      };
+      vm.selectedBudgetId = 100;
+      await vm.onBudgetChange();
+      await flushPromises();
+      await nextTick();
+    }
+
+    it('loads the special events list to name the other events', async () => {
+      createWrapper();
+      await flushPromises();
+
+      expect(mockStore.fetchAll).toHaveBeenCalled();
+    });
+
+    it('disables the add button for an allocation in another event', async () => {
+      const wrapper = createWrapper();
+      await flushPromises();
+      await selectBudget(wrapper);
+
+      expect(wrapper.find('[data-testid="add-btn-14"]').attributes('disabled')).toBeDefined();
+    });
+
+    it('says which event the allocation is in', async () => {
+      const wrapper = createWrapper();
+      await flushPromises();
+      await selectBudget(wrapper);
+
+      expect(wrapper.find('[data-testid="taken-note-14"]').text()).toContain('Summer Trip');
+    });
+
+    it('falls back to a generic name when the other event is not in the list', async () => {
+      mockStore.specialEvents = [testEvent];
+      const wrapper = createWrapper();
+      await flushPromises();
+      await selectBudget(wrapper);
+
+      expect(wrapper.find('[data-testid="taken-note-14"]').text()).toContain('another event');
+    });
+
+    it('does not flag allocations that belong to this event', async () => {
+      const wrapper = createWrapper();
+      await flushPromises();
+      mockGetAllocations.mockResolvedValue([{ ...testBudgetAllocations[2], special_event_id: 5 }]);
+      await selectBudget(wrapper);
+
+      expect(wrapper.find('[data-testid="taken-note-12"]').exists()).toBe(false);
+      expect(wrapper.find('[data-testid="add-btn-12"]').attributes('disabled')).toBeUndefined();
+    });
+
+    it('still loads the page when the events list fails to load', async () => {
+      mockStore.fetchAll.mockRejectedValue(new Error('down'));
+      const wrapper = createWrapper();
+      await flushPromises();
+
+      expect(wrapper.find('[data-testid="current-allocations-table"]').text()).toContain('Venue');
+    });
+  });
+
+  describe('event header', () => {
+    it('shows the target with allocated and spent from the current selection', async () => {
+      const wrapper = createWrapper();
+      await flushPromises();
+
+      const summary = wrapper.findComponent({ name: 'SpecialEventSummary' });
+      expect(summary.props()).toMatchObject({ target: 200000, allocated: 150000, spent: 125000 });
+    });
+
+    it('updates allocated and spent as allocations are removed', async () => {
+      const wrapper = createWrapper();
+      await flushPromises();
+
+      await wrapper.find('[data-testid="remove-btn-10"]').trigger('click');
+      await nextTick();
+
+      const summary = wrapper.findComponent({ name: 'SpecialEventSummary' });
+      expect(summary.props()).toMatchObject({ allocated: 50000, spent: 45000 });
+    });
+
+    it('right-aligns the money columns, headers included', async () => {
+      const wrapper = createWrapper();
+      await flushPromises();
+
+      const moneyHeaders = wrapper.findAll('th.col-money').map((th) => th.text());
+      expect(moneyHeaders).toEqual(['Amount', 'Spent', 'Budgeted', 'Spent']);
+    });
+  });
+
   describe('save', () => {
-    it('calls updateAllocations with allocation_ids and calculated actual_amount', async () => {
+    it('calls updateAllocations with just the allocation ids', async () => {
       const wrapper = createWrapper();
       await flushPromises();
 
@@ -538,7 +648,6 @@ describe('SpecialEventAllocationsEditor', () => {
 
       expect(mockStore.updateAllocations).toHaveBeenCalledWith(5, {
         allocation_ids: [10, 11],
-        actual_amount: 125000, // 80000 + 45000
       });
     });
 
@@ -596,7 +705,7 @@ describe('SpecialEventAllocationsEditor', () => {
       expect(mockPush).not.toHaveBeenCalled();
     });
 
-    it('recalculates actual_amount after adding and removing allocations', async () => {
+    it('saves the allocations as changed by adding and removing', async () => {
       const wrapper = createWrapper();
       await flushPromises();
 
@@ -621,10 +730,8 @@ describe('SpecialEventAllocationsEditor', () => {
       await wrapper.find('[data-testid="save-btn"]').trigger('click');
       await flushPromises();
 
-      // Remaining: Catering(45000) + DJ(25000) = 70000
       expect(mockStore.updateAllocations).toHaveBeenCalledWith(5, {
         allocation_ids: [11, 12],
-        actual_amount: 70000,
       });
     });
 

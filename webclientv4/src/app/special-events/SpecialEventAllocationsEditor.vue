@@ -19,15 +19,11 @@
 
     <div v-if="store.currentSpecialEvent" class="header-card" data-testid="event-header">
       <h2 class="event-name">{{ store.currentSpecialEvent.name }}</h2>
-      <div class="event-summary">
-        <span
-          >Budgeted:
-          <EcMoneyDisplay
-            :model-value="store.currentSpecialEvent.budget_amount ?? 0"
-            highlight-mode="none"
-        /></span>
-        <span>Actual: <EcMoneyDisplay :model-value="totalSpent" highlight-mode="none" /></span>
-      </div>
+      <SpecialEventSummary
+        :target="store.currentSpecialEvent.target_amount ?? 0"
+        :allocated="totalAllocated"
+        :spent="totalSpent"
+      />
     </div>
 
     <div class="panels">
@@ -44,6 +40,7 @@
           :selected-category-id="selectedCategoryId"
           :grouped-allocations="groupedAllocations"
           :is-assigned="isAllocationAssigned"
+          :taken-by="takenByOtherEvent"
           @update:selected-budget-id="
             selectedBudgetId = $event;
             onBudgetChange();
@@ -67,22 +64,12 @@
             <Column field="name" header="Allocation" />
             <Column field="budget_name" header="Budget" />
             <Column field="allocation_category_name" header="Category" />
-            <Column
-              field="amount"
-              header="Amount"
-              header-style="text-align: right"
-              style="text-align: right"
-            >
+            <Column field="amount" header="Amount" class="col-money">
               <template #body="{ data }">
                 <EcMoneyDisplay :model-value="data.amount ?? 0" highlight-mode="none" />
               </template>
             </Column>
-            <Column
-              field="spent"
-              header="Spent"
-              header-style="text-align: right"
-              style="text-align: right"
-            >
+            <Column field="spent" header="Spent" class="col-money">
               <template #body="{ data }">
                 <EcMoneyDisplay :model-value="data.spent ?? 0" highlight-mode="none" />
               </template>
@@ -138,10 +125,18 @@
             <Column header="Name">
               <template #body="{ data: row }">
                 <span v-if="row._isCategoryHeader" class="category-header">{{ row.name }}</span>
-                <span v-else>{{ row.name }}</span>
+                <span v-else>
+                  {{ row.name }}
+                  <span
+                    v-if="takenByOtherEvent(row)"
+                    class="taken-note"
+                    :data-testid="`taken-note-${row.id}`"
+                    >in {{ takenByOtherEvent(row) }}</span
+                  >
+                </span>
               </template>
             </Column>
-            <Column header="Budgeted" header-style="text-align: right" style="text-align: right">
+            <Column header="Budgeted" class="col-money">
               <template #body="{ data: row }">
                 <EcMoneyDisplay
                   v-if="!row._isCategoryHeader"
@@ -150,7 +145,7 @@
                 />
               </template>
             </Column>
-            <Column header="Spent" header-style="text-align: right" style="text-align: right">
+            <Column header="Spent" class="col-money">
               <template #body="{ data: row }">
                 <EcMoneyDisplay
                   v-if="!row._isCategoryHeader"
@@ -168,7 +163,7 @@
                   text
                   rounded
                   :data-testid="`add-btn-${row.id}`"
-                  :disabled="isAllocationAssigned(row)"
+                  :disabled="isAllocationAssigned(row) || !!takenByOtherEvent(row)"
                   @click="addAllocation(row)"
                 />
               </template>
@@ -194,6 +189,7 @@ import { useResponsive } from '../shared/composables/useResponsive';
 import EcMoneyDisplay from '../shared/form/money-field/EcMoneyDisplay.vue';
 import SpecialEventCurrentAllocationsMobile from './SpecialEventCurrentAllocationsMobile.vue';
 import SpecialEventAvailableAllocationsMobile from './SpecialEventAvailableAllocationsMobile.vue';
+import SpecialEventSummary from './SpecialEventSummary.vue';
 import { budgetApi } from '../budgets/budgetApi';
 import { allocationCategoryApi } from '../allocation-categories/allocationCategoryApi';
 import type { SpecialEventAllocationData } from './specialEvent.types';
@@ -219,6 +215,24 @@ const selectedCategoryId = ref<number | null>(null);
 const totalSpent = computed(() =>
   currentAllocations.value.reduce((sum, a) => sum + (a.spent ?? 0), 0),
 );
+
+const totalAllocated = computed(() =>
+  currentAllocations.value.reduce((sum, a) => sum + (a.amount ?? 0), 0),
+);
+
+const eventNamesById = computed(
+  () => new Map(store.specialEvents.map((event) => [event.id, event.name ?? 'another event'])),
+);
+
+/**
+ * An allocation can belong to only one event (the server refuses to move it).
+ * Returns the other event's name when the allocation is already in one.
+ */
+function takenByOtherEvent(allocation: AllocationData): string | undefined {
+  const eventId = allocation.special_event_id;
+  if (eventId == null || eventId === Number(route.params.id)) return undefined;
+  return eventNamesById.value.get(eventId) ?? 'another event';
+}
 
 const groupedAllocations = computed(() => {
   const filtered = selectedCategoryId.value
@@ -290,10 +304,7 @@ async function save() {
     .filter((id): id is number => id != null);
 
   try {
-    await store.updateAllocations(eventId, {
-      allocation_ids: allocationIds,
-      actual_amount: totalSpent.value,
-    });
+    await store.updateAllocations(eventId, { allocation_ids: allocationIds });
     notifications.success('Special event allocations updated');
     router.push({ name: 'special-event-detail', params: { id: eventId } });
   } catch {
@@ -343,10 +354,12 @@ onMounted(async () => {
   headingStore.setHeading('Edit Allocations');
   const eventId = Number(route.params.id);
 
-  // Load budgets and categories in parallel
+  // Load budgets and categories in parallel; the events list only names other
+  // events in the "already in" note, so a failure there must not block the page.
   const [budgetList, categoryList] = await Promise.all([
     budgetApi.getAll(),
     allocationCategoryApi.getAll(),
+    store.fetchAll().catch(() => undefined),
   ]);
   budgets.value = budgetList;
   allocationCategories.value = categoryList;
@@ -402,12 +415,6 @@ onMounted(async () => {
   margin: 0 0 0.5rem;
 }
 
-.event-summary {
-  display: flex;
-  gap: 1.5rem;
-  color: var(--p-text-muted-color);
-}
-
 .panels {
   flex: 1;
   display: flex;
@@ -441,6 +448,12 @@ onMounted(async () => {
 
 .category-header {
   font-weight: bold;
+}
+
+.taken-note {
+  margin-left: 0.5rem;
+  font-size: 0.85em;
+  color: var(--p-text-muted-color);
 }
 
 .allocations-editor--mobile {

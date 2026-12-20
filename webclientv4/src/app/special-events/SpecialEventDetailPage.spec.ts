@@ -53,8 +53,9 @@ vi.mock('vue-router', () => ({
 const eventWithAllocations: SpecialEventData = buildSpecialEvent({
   id: 1,
   name: 'Birthday Party',
-  budget_amount: 50000,
-  actual_amount: 30000,
+  target_amount: 50000,
+  allocated_amount: 45000,
+  spent_amount: 30000,
   start_date: '2026-06-15',
   allocations: [
     buildSpecialEventAllocation({
@@ -144,41 +145,27 @@ describe('SpecialEventDetailPage', () => {
       expect(header.text()).toContain('Birthday Party');
     });
 
-    it('displays the budget amount', () => {
+    it("shows the event's figures in the shared summary", () => {
       const wrapper = createWrapper();
 
-      const header = wrapper.find('[data-testid="event-header"]');
-      expect(header.text()).toContain('500.00');
-    });
-
-    it('displays the actual amount', () => {
-      const wrapper = createWrapper();
-
-      const header = wrapper.find('[data-testid="event-header"]');
-      expect(header.text()).toContain('300.00');
-    });
-
-    it('displays the start date', () => {
-      const wrapper = createWrapper();
-
-      const header = wrapper.find('[data-testid="event-header"]');
-      expect(header.text()).toContain('15-06-2026');
-    });
-
-    it('hides start date when not set', async () => {
-      mockStore.currentSpecialEvent = {
-        ...eventWithAllocations,
-        start_date: undefined,
-      };
-      const wrapper = createWrapper();
-      await nextTick();
-
-      const header = wrapper.find('[data-testid="event-header"]');
-      expect(header.text()).not.toContain('Start:');
+      const summary = wrapper.findComponent({ name: 'SpecialEventSummary' });
+      expect(summary.props()).toMatchObject({
+        target: 50000,
+        allocated: 45000,
+        spent: 30000,
+        startDate: '2026-06-15',
+      });
     });
   });
 
   describe('allocations table', () => {
+    it('right-aligns the money columns, headers included', () => {
+      const wrapper = createWrapper();
+
+      const moneyHeaders = wrapper.findAll('th.col-money').map((th) => th.text());
+      expect(moneyHeaders).toEqual(['Amount', 'Spent']);
+    });
+
     it('renders allocation names', () => {
       const wrapper = createWrapper();
 
@@ -416,7 +403,6 @@ describe('SpecialEventDetailPage', () => {
       const mobile = wrapper.findComponent({ name: 'SpecialEventDetailMobile' });
       const rows = mobile.props('allocations') as { key: string }[];
       expect(rows.map((row) => row.key)).toEqual(['20-21', '22']);
-      expect(mobile.props('totalSpent')).toBe(37000);
     });
   });
 
@@ -508,7 +494,7 @@ describe('SpecialEventDetailPage', () => {
       await wrapper.find('[data-testid="edit-btn"]').trigger('click');
 
       const form = wrapper.findComponent({ name: 'SpecialEventForm' });
-      const updatedData = { id: 1, name: 'Updated Birthday', budget_amount: 60000 };
+      const updatedData = { id: 1, name: 'Updated Birthday', target_amount: 60000 };
       await form.vm.$emit('save', updatedData);
       await flushPromises();
 

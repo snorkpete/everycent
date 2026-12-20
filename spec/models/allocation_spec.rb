@@ -286,6 +286,62 @@ RSpec.describe Allocation, :type => :model do
       create(:transaction, allocation_id: @allocation.id, withdrawal_amount: 0, deposit_amount: 200)
       expect(@allocation.spent).to eq 400
     end
+
+    it "sums already-loaded transactions without querying" do
+      allocation = Allocation.includes(:transactions).find(@allocation.id)
+
+      expect(count_queries { allocation.spent }).to eq 0
+      expect(allocation.spent).to eq 600
+    end
+
+    it "uses the preloaded total when one has been set" do
+      Allocation.preload_spent([@allocation])
+
+      expect(count_queries { @allocation.spent }).to eq 0
+      expect(@allocation.spent).to eq 600
+    end
+
+    it "drops the preloaded total on reload" do
+      Allocation.preload_spent([@allocation])
+      create(:transaction, allocation_id: @allocation.id, withdrawal_amount: 50, deposit_amount: 0)
+
+      expect(@allocation.reload.spent).to eq 650
+    end
+  end
+
+  describe ".preload_spent" do
+    before :each do
+      @budget = create(:budget)
+      @groceries = create(:allocation, budget: @budget, name: "Groceries")
+      @fuel = create(:allocation, budget: @budget, name: "Fuel")
+      @unused = create(:allocation, budget: @budget, name: "Unused")
+      create(:transaction, allocation_id: @groceries.id, withdrawal_amount: 500, deposit_amount: 0)
+      create(:transaction, allocation_id: @groceries.id, withdrawal_amount: 0, deposit_amount: 100)
+      create(:transaction, allocation_id: @fuel.id, withdrawal_amount: 250, deposit_amount: 0)
+    end
+
+    it "sets spent on every allocation" do
+      Allocation.preload_spent([@groceries, @fuel, @unused])
+
+      expect([@groceries.spent, @fuel.spent, @unused.spent]).to eq [400, 250, 0]
+    end
+
+    it "runs a single query however many allocations there are" do
+      allocations = [@groceries, @fuel, @unused]
+
+      expect(count_queries { Allocation.preload_spent(allocations) }).to eq 1
+    end
+
+    it "runs no query for an empty list" do
+      expect(count_queries { Allocation.preload_spent([]) }).to eq 0
+    end
+
+    it "accepts a relation and returns the loaded allocations" do
+      result = Allocation.preload_spent(Allocation.where(budget: @budget).order(:name))
+
+      expect(result.map(&:name)).to eq %w[Fuel Groceries Unused]
+      expect(count_queries { result.map(&:spent) }).to eq 0
+    end
   end
 
   describe ".mass_update" do

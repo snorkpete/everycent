@@ -18,18 +18,29 @@
 
       <div v-if="expandedId === event.id" class="card-detail" data-testid="card-detail" @click.stop>
         <div class="detail-grid">
-          <span class="detail-item" data-testid="detail-budget">
-            <span class="detail-label">Budget</span>
-            <EcMoneyDisplay :model-value="event.budget_amount ?? 0" highlight-mode="none" />
+          <span class="detail-item" data-testid="detail-target">
+            <span class="detail-label">Target</span>
+            <EcMoneyDisplay :model-value="event.target_amount ?? 0" highlight-mode="none" />
           </span>
-          <span class="detail-item" data-testid="detail-actual">
-            <span class="detail-label">Actual</span>
-            <EcMoneyDisplay :model-value="event.actual_amount ?? 0" highlight-mode="none" />
+          <span class="detail-item" data-testid="detail-allocated">
+            <span class="detail-label">Allocated</span>
+            <EcMoneyDisplay :model-value="event.allocated_amount ?? 0" highlight-mode="none" />
           </span>
-          <span class="detail-item detail-item--full" data-testid="detail-difference">
-            <span class="detail-label">Difference</span>
+          <span class="detail-item" data-testid="detail-spent">
+            <span class="detail-label">Spent</span>
+            <span class="spent-value">
+              <EcMoneyDisplay :model-value="event.spent_amount ?? 0" highlight-mode="none" />
+              <EcShowTransactionsButton
+                v-if="event.allocations?.length"
+                :data-testid="`show-transactions-btn-${event.id}`"
+                @click="$emit('transactions', event)"
+              />
+            </span>
+          </span>
+          <span class="detail-item" data-testid="detail-remaining">
+            <span class="detail-label">Remaining</span>
             <EcMoneyDisplay
-              :model-value="(event.budget_amount ?? 0) - (event.actual_amount ?? 0)"
+              :model-value="(event.target_amount ?? 0) - (event.spent_amount ?? 0)"
               highlight-mode="balance"
             />
           </span>
@@ -70,6 +81,7 @@ import { ref } from 'vue';
 import Button from 'primevue/button';
 import EcMoneyDisplay from '../shared/form/money-field/EcMoneyDisplay.vue';
 import { formatDate } from '../shared/util/formatDate';
+import EcShowTransactionsButton from '../shared/EcShowTransactionsButton.vue';
 import type { SpecialEventData } from './specialEvent.types';
 
 defineProps<{
@@ -80,6 +92,7 @@ defineEmits<{
   view: [event: SpecialEventData];
   edit: [event: SpecialEventData];
   delete: [event: SpecialEventData];
+  transactions: [event: SpecialEventData];
 }>();
 
 const expandedId = ref<number | null>(null);
@@ -147,8 +160,10 @@ function toggleExpanded(id: number | undefined) {
   gap: 0.125rem;
 }
 
-.detail-item--full {
-  grid-column: 1 / -1;
+.spent-value {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
 }
 
 .detail-label {

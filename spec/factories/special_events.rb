@@ -3,10 +3,9 @@
 # Table name: special_events
 #
 #  id            :bigint           not null, primary key
-#  actual_amount :integer          default(0), not null
-#  budget_amount :integer          default(0), not null
 #  name          :string
 #  start_date    :date
+#  target_amount :integer          default(0), not null
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
 #  household_id  :bigint           not null
@@ -24,7 +23,6 @@ FactoryBot.define do
   factory :special_event do
     household
     name { Faker::Lorem.words(number: 2).join(' ').titleize }
-    budget_amount { 0 }
-    actual_amount { 0 }
+    target_amount { 0 }
   end
 end 

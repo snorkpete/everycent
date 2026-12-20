@@ -148,15 +148,37 @@ class Allocation < ApplicationRecord
     end
   end
 
+  # Works out spent for a batch of allocations in one query and stores it on
+  # each record, so serializing a list doesn't run one SUM per allocation.
+  # Call it on whatever is about to be serialized; accepts an array or a relation
+  # and returns the loaded allocations.
+  def self.preload_spent(allocations)
+    allocations = allocations.to_a
+    ids = allocations.filter_map(&:id)
+    totals = if ids.empty?
+               {}
+             else
+               Transaction.where(allocation_id: ids)
+                          .group(:allocation_id)
+                          .sum(Arel.sql('withdrawal_amount - deposit_amount'))
+             end
+    allocations.each { |allocation| allocation.preloaded_spent = totals.fetch(allocation.id, 0) }
+  end
+
+  attr_writer :preloaded_spent
+
+  # Net of withdrawals minus deposits. Uses, in order: a total set by
+  # .preload_spent, the transactions if they're already loaded, or a SUM query.
   def spent
-    # TODO: to follow up on why summing in the db causes n+1 queries
+    return @preloaded_spent unless @preloaded_spent.nil?
+    return transactions.sum { |t| t.withdrawal_amount.to_i - t.deposit_amount.to_i } if transactions.loaded?
+
     transactions.sum('withdrawal_amount - deposit_amount')
-    #
-    # Need to sum in Ruby because summing in the db causes N+1 query issue,
-    # and :includes does not resolve it
-    # transactions.to_a.sum do |transaction|
-    #   transaction.withdrawal_amount - transaction.deposit_amount
-    # end
+  end
+
+  def reload(*)
+    @preloaded_spent = nil
+    super
   end
 
   def remaining

@@ -6,7 +6,9 @@ import PrimeVue from 'primevue/config';
 import SpecialEventsPage from './SpecialEventsPage.vue';
 import { specialEventApi } from './specialEventApi';
 import { useHeadingStore } from '../toolbar/headingStore';
-import { buildSpecialEvent } from '../../test/factories';
+import { buildSpecialEvent, buildSpecialEventAllocation } from '../../test/factories';
+import { DialogStub } from '../../test/stubs';
+import AllocationTransactionsDialog from '../shared/AllocationTransactionsDialog.vue';
 
 vi.mock('./specialEventApi', () => ({
   specialEventApi: {
@@ -18,6 +20,18 @@ vi.mock('./specialEventApi', () => ({
     updateAllocations: vi.fn(),
   },
 }));
+
+vi.mock('../budgets/budgetApi', () => ({
+  budgetApi: {
+    getTransactionsForAllocation: vi.fn().mockResolvedValue([]),
+  },
+}));
+
+const mockIsMobile = vi.hoisted(() => ({ value: false }));
+vi.mock('../shared/composables/useResponsive', async () => {
+  const { computed } = await import('vue');
+  return { useResponsive: () => ({ isMobile: computed(() => mockIsMobile.value) }) };
+});
 
 const mockNotifyError = vi.fn();
 const mockNotifySuccess = vi.fn();
@@ -48,17 +62,24 @@ vi.mock('primevue/useconfirm', () => ({
 const event1 = buildSpecialEvent({
   id: 1,
   name: 'Birthday Party',
-  budget_amount: 50000,
-  actual_amount: 30000,
+  target_amount: 50000,
+  allocated_amount: 45000,
+  spent_amount: 30000,
   start_date: '2026-06-15',
+  allocations: [
+    buildSpecialEventAllocation({ id: 11, name: 'Cake', budget_name: 'Jun 2026' }),
+    buildSpecialEventAllocation({ id: 12, name: 'Venue', budget_name: 'Jun 2026' }),
+  ],
 });
 
 const event2 = buildSpecialEvent({
   id: 2,
   name: 'Wedding',
-  budget_amount: 200000,
-  actual_amount: 250000,
+  target_amount: 200000,
+  allocated_amount: 180000,
+  spent_amount: 250000,
   start_date: '2026-12-01',
+  allocations: [],
 });
 
 const FormStub = {
@@ -80,6 +101,7 @@ function createWrapper(pinia: Pinia): VueWrapper {
       stubs: {
         SpecialEventForm: FormStub,
         ConfirmDialog: ConfirmDialogStub,
+        Dialog: DialogStub,
       },
     },
   });
@@ -93,6 +115,7 @@ describe('SpecialEventsPage', () => {
     setActivePinia(pinia);
     vi.clearAllMocks();
     lastConfirmCall = {};
+    mockIsMobile.value = false;
     vi.mocked(specialEventApi.getAll).mockResolvedValue([event1, event2]);
     vi.mocked(specialEventApi.create).mockResolvedValue(event1);
     vi.mocked(specialEventApi.update).mockResolvedValue(event1);
@@ -125,28 +148,91 @@ describe('SpecialEventsPage', () => {
       expect(wrapper.text()).toContain('Wedding');
     });
 
-    it('renders formatted budget amounts', async () => {
+    it('renders the target, allocated and spent totals', async () => {
       const wrapper = createWrapper(pinia);
       await flushPromises();
 
-      expect(wrapper.text()).toContain('500.00');
-      expect(wrapper.text()).toContain('2,000.00');
+      const firstRow = wrapper.findAll('[data-testid="events-table"] tbody tr')[0];
+      expect(firstRow.text()).toContain('500.00');
+      expect(firstRow.text()).toContain('450.00');
+      expect(firstRow.text()).toContain('300.00');
     });
 
-    it('renders formatted actual amounts', async () => {
+    it('renders remaining as target minus spent', async () => {
       const wrapper = createWrapper(pinia);
       await flushPromises();
 
-      expect(wrapper.text()).toContain('300.00');
-      expect(wrapper.text()).toContain('2,500.00');
+      // event1: 50000 - 30000 = 20000; event2: 200000 - 250000 = -50000
+      expect(wrapper.find('[data-testid="remaining-1"]').text()).toContain('200.00');
+      expect(wrapper.find('[data-testid="remaining-2"]').text()).toContain('-500.00');
     });
 
-    it('renders calculated difference', async () => {
+    it('labels the money columns Target, Allocated, Spent and Remaining', async () => {
       const wrapper = createWrapper(pinia);
       await flushPromises();
 
-      // event1: 50000 - 30000 = 20000 = 200.00
-      expect(wrapper.text()).toContain('200.00');
+      const headers = wrapper.findAll('th').map((th) => th.text());
+      expect(headers).toEqual(
+        expect.arrayContaining(['Target', 'Allocated', 'Spent', 'Remaining']),
+      );
+    });
+
+    it('right-aligns the money columns, headers included', async () => {
+      const wrapper = createWrapper(pinia);
+      await flushPromises();
+
+      const moneyHeaders = wrapper.findAll('th.col-money').map((th) => th.text());
+      expect(moneyHeaders).toEqual(['Target', 'Allocated', 'Spent', 'Remaining']);
+    });
+  });
+
+  describe('show transactions button', () => {
+    it('is shown only for events that have allocations', async () => {
+      const wrapper = createWrapper(pinia);
+      await flushPromises();
+
+      expect(wrapper.find('[data-testid="show-transactions-btn-1"]').exists()).toBe(true);
+      expect(wrapper.find('[data-testid="show-transactions-btn-2"]').exists()).toBe(false);
+    });
+
+    it("opens the transactions dialog with all of the event's allocations", async () => {
+      const wrapper = createWrapper(pinia);
+      await flushPromises();
+
+      await wrapper.find('[data-testid="show-transactions-btn-1"]').trigger('click');
+
+      const dialog = wrapper.findComponent(AllocationTransactionsDialog);
+      expect(dialog.props('visible')).toBe(true);
+      expect(dialog.props('allocationName')).toBe('Birthday Party');
+      expect(dialog.props('allocations')).toEqual([
+        { id: 11, name: 'Cake', label: 'Cake · Jun 2026' },
+        { id: 12, name: 'Venue', label: 'Venue · Jun 2026' },
+      ]);
+    });
+
+    it("opens the dialog when the mobile list asks for an event's transactions", async () => {
+      mockIsMobile.value = true;
+      const wrapper = createWrapper(pinia);
+      await flushPromises();
+
+      await wrapper
+        .findComponent({ name: 'SpecialEventsListMobile' })
+        .vm.$emit('transactions', event1);
+
+      const dialog = wrapper.findComponent(AllocationTransactionsDialog);
+      expect(dialog.props('visible')).toBe(true);
+      expect(dialog.props('allocations')).toHaveLength(2);
+    });
+
+    it('closes the dialog when it asks to', async () => {
+      const wrapper = createWrapper(pinia);
+      await flushPromises();
+      await wrapper.find('[data-testid="show-transactions-btn-1"]').trigger('click');
+
+      const dialog = wrapper.findComponent(AllocationTransactionsDialog);
+      await dialog.vm.$emit('update:visible', false);
+
+      expect(dialog.props('visible')).toBe(false);
     });
   });
 
@@ -262,7 +348,7 @@ describe('SpecialEventsPage', () => {
       await wrapper.find('[data-testid="add-btn"]').trigger('click');
 
       const form = wrapper.findComponent({ name: 'SpecialEventForm' });
-      const newEventData = { name: 'New Event', budget_amount: 10000 };
+      const newEventData = { name: 'New Event', target_amount: 10000 };
       await form.vm.$emit('save', newEventData);
       await flushPromises();
 
@@ -279,13 +365,13 @@ describe('SpecialEventsPage', () => {
       await wrapper.find('[data-testid="edit-btn-1"]').trigger('click');
 
       const form = wrapper.findComponent({ name: 'SpecialEventForm' });
-      const updatedData = { id: 1, name: 'Updated Birthday', budget_amount: 60000 };
+      const updatedData = { id: 1, name: 'Updated Birthday', target_amount: 60000 };
       await form.vm.$emit('save', updatedData);
       await flushPromises();
 
       expect(specialEventApi.update).toHaveBeenCalledWith(1, {
         name: 'Updated Birthday',
-        budget_amount: 60000,
+        target_amount: 60000,
       });
       expect(specialEventApi.getAll).toHaveBeenCalledTimes(2); // once on mount, once after update
       expect(mockNotifySuccess).toHaveBeenCalledWith('Special event updated');

@@ -15,6 +15,7 @@ class BudgetsController < ApplicationController
   end
 
   def show
+    Allocation.preload_spent(@budget.allocations)
     respond_with(@budget, BudgetSerializer)
   end
 
@@ -101,9 +102,7 @@ class BudgetsController < ApplicationController
 
     def preloaded
       Budget.includes({ incomes: :bank_account },
-                      { allocations: [:bank_account,
-                                      :allocation_category,
-                                      :transactions] })
+                      { allocations: [:bank_account, :allocation_category] })
     end
 
     def budget_params

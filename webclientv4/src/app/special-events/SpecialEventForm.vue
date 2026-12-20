@@ -9,7 +9,7 @@
     @save="submit"
   >
     <EcTextField v-model="formData.name" label="Name" :edit-mode="true" />
-    <EcMoneyField v-model="formData.budget_amount" label="Budget Amount" :edit-mode="true" />
+    <EcMoneyField v-model="formData.target_amount" label="Target" :edit-mode="true" />
     <EcDateField v-model="formData.start_date" label="Start Date" :edit-mode="true" />
   </EcFormDialog>
 </template>
@@ -35,7 +35,7 @@ const emit = defineEmits<{
 function toFormData(event: SpecialEventData | null): SpecialEventFormData {
   return {
     name: event?.name ?? '',
-    budget_amount: event?.budget_amount ?? 0,
+    target_amount: event?.target_amount ?? 0,
     start_date: event?.start_date ?? '',
   };
 }
@@ -54,7 +54,7 @@ watch(
 function submit() {
   const data: Partial<SpecialEventData> = {
     name: formData.name,
-    budget_amount: formData.budget_amount,
+    target_amount: formData.target_amount,
   };
   if (formData.start_date) {
     data.start_date = formData.start_date;

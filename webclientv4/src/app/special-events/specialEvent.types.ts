@@ -19,20 +19,23 @@ export interface SpecialEventAllocationData {
 export interface SpecialEventData {
   id?: number;
   name?: string;
-  budget_amount?: number;
-  actual_amount?: number;
+  /** The figure typed in for the event: what you mean to spend on it. */
+  target_amount?: number;
+  /** Server-computed: total budgeted on the event's allocations. */
+  allocated_amount?: number;
+  /** Server-computed: net spent on the event's allocations. */
+  spent_amount?: number;
   start_date?: string;
   allocations?: SpecialEventAllocationData[];
 }
 
 export interface UpdateAllocationsPayload {
   allocation_ids: number[];
-  actual_amount: number;
 }
 
 export interface SpecialEventFormData {
   name: string;
-  budget_amount: number;
+  target_amount: number;
   start_date: string;
 }
 

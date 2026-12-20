@@ -56,7 +56,7 @@ describe('specialEventApi', () => {
 
   describe('create', () => {
     it('posts to /special_events with wrapped payload', async () => {
-      const data = { name: 'New Event', budget_amount: 50000 };
+      const data = { name: 'New Event', target_amount: 50000 };
       vi.mocked(apiGateway.post).mockResolvedValue({ data: { id: 1, ...data } });
 
       await specialEventApi.create(data);
@@ -67,7 +67,7 @@ describe('specialEventApi', () => {
     });
 
     it('returns the response data', async () => {
-      const data = { name: 'New Event', budget_amount: 50000 };
+      const data = { name: 'New Event', target_amount: 50000 };
       const created = { id: 1, ...data };
       vi.mocked(apiGateway.post).mockResolvedValue({ data: created });
 
@@ -120,7 +120,7 @@ describe('specialEventApi', () => {
 
   describe('updateAllocations', () => {
     it('puts to /special_events/:id/allocations with wrapped payload', async () => {
-      const data = { allocation_ids: [10, 20, 30], actual_amount: 15000 };
+      const data = { allocation_ids: [10, 20, 30] };
       vi.mocked(apiGateway.put).mockResolvedValue({ data: { id: 2 } });
 
       await specialEventApi.updateAllocations(2, data);
@@ -131,8 +131,8 @@ describe('specialEventApi', () => {
     });
 
     it('returns the response data', async () => {
-      const data = { allocation_ids: [10, 20], actual_amount: 12000 };
-      const updated = { id: 2, name: 'Holiday', actual_amount: 12000 };
+      const data = { allocation_ids: [10, 20] };
+      const updated = { id: 2, name: 'Holiday' };
       vi.mocked(apiGateway.put).mockResolvedValue({ data: updated });
 
       const result = await specialEventApi.updateAllocations(2, data);

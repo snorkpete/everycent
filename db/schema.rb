@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_29_162043) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -300,12 +300,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_29_162043) do
   end
 
   create_table "special_events", force: :cascade do |t|
-    t.integer "actual_amount", default: 0, null: false
-    t.integer "budget_amount", default: 0, null: false
     t.datetime "created_at", null: false
     t.bigint "household_id", null: false
     t.string "name"
     t.date "start_date"
+    t.integer "target_amount", default: 0, null: false
     t.datetime "updated_at", null: false
     t.index ["household_id"], name: "index_special_events_on_household_id"
   end

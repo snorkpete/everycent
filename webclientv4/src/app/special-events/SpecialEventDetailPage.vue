@@ -10,7 +10,7 @@
         @click="goBack"
       />
       <Button
-        v-tooltip="'Edit this special event\'s name, budget, and date'"
+        v-tooltip="'Edit this special event\'s name, target, and date'"
         :label="isMobile ? undefined : 'Edit Details'"
         :icon="isMobile ? 'pi pi-pencil' : undefined"
         data-testid="edit-btn"
@@ -44,26 +44,17 @@
       />
     </template>
 
-    <SpecialEventDetailMobile
-      v-if="isMobile"
-      :event="event"
-      :allocations="rows"
-      :total-spent="totalSpent"
-    />
+    <SpecialEventDetailMobile v-if="isMobile" :event="event" :allocations="rows" />
 
     <div v-else class="scroll-content">
       <div class="header-card" data-testid="event-header">
         <h2 class="event-name">{{ event?.name }}</h2>
-        <div class="event-summary">
-          <span
-            >Budgeted:
-            <EcMoneyDisplay :model-value="event?.budget_amount ?? 0" highlight-mode="none"
-          /></span>
-          <span
-            >Actual: <EcMoneyDisplay :model-value="event?.actual_amount ?? 0" highlight-mode="none"
-          /></span>
-          <span v-if="event?.start_date">Start: {{ formatDate(event.start_date) }}</span>
-        </div>
+        <SpecialEventSummary
+          :target="event?.target_amount ?? 0"
+          :allocated="event?.allocated_amount ?? 0"
+          :spent="event?.spent_amount ?? 0"
+          :start-date="event?.start_date"
+        />
       </div>
 
       <DataTable :value="rows" data-key="key" data-testid="allocations-table">
@@ -79,12 +70,12 @@
           </template>
         </Column>
         <Column field="allocation_category_name" header="Category" />
-        <Column field="amount" header="Amount" style="text-align: right">
+        <Column field="amount" header="Amount" class="col-money">
           <template #body="{ data }">
             <EcMoneyDisplay :model-value="data.amount ?? 0" highlight-mode="none" />
           </template>
         </Column>
-        <Column field="spent" header="Spent" style="text-align: right">
+        <Column field="spent" header="Spent" class="col-money">
           <template #body="{ data }">
             <span class="spent-cell">
               <EcShowTransactionsButton
@@ -130,7 +121,7 @@ import { useHeadingStore } from '../toolbar/headingStore';
 import { useSpecialEventStore } from './specialEventStore';
 import { useNotifications } from '../notifications/useNotifications';
 import { useResponsive } from '../shared/composables/useResponsive';
-import { formatDate } from '../shared/util/formatDate';
+import SpecialEventSummary from './SpecialEventSummary.vue';
 import EcMoneyDisplay from '../shared/form/money-field/EcMoneyDisplay.vue';
 import SpecialEventForm from './SpecialEventForm.vue';
 import SpecialEventDetailMobile from './SpecialEventDetailMobile.vue';
@@ -224,15 +215,8 @@ async function onSubmit(data: Partial<SpecialEventData>) {
 }
 
 .event-name {
-  margin: 0 0 0.25rem;
+  margin: 0 0 0.5rem;
   font-size: 1.25rem;
-}
-
-.event-summary {
-  display: flex;
-  gap: 1.5rem;
-  color: var(--p-surface-600);
-  font-size: 0.9rem;
 }
 
 .budget-name-cell {

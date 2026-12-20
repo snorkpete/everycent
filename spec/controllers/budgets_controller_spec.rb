@@ -41,6 +41,38 @@ describe BudgetsController do
     end
   end
 
+  describe '#show' do
+    before :each do
+      @budget = create(:budget, start_date: '2015-01-01')
+      @user = create(:user, household: @household)
+      auth_request(@user)
+    end
+
+    def add_allocation(spent:)
+      allocation = create(:allocation, budget: @budget)
+      create(:transaction, allocation_id: allocation.id, withdrawal_amount: spent, deposit_amount: 0)
+      allocation
+    end
+
+    it 'returns what was spent on each allocation' do
+      add_allocation(spent: 300)
+
+      get :show, params: { id: @budget.id }
+
+      expect(JSON.parse(response.body)['allocations'].first['spent']).to eq 300
+    end
+
+    it 'runs the same number of queries however many allocations there are' do
+      add_allocation(spent: 1)
+      few = count_queries { get :show, params: { id: @budget.id } }
+
+      3.times { add_allocation(spent: 1) }
+      many = count_queries { get :show, params: { id: @budget.id } }
+
+      expect(many).to eq few
+    end
+  end
+
   describe "update" do
     before :each do
       @user = create(:user, household: @household)

@@ -41,7 +41,7 @@ describe('SpecialEventForm', () => {
 
     it('shows "Edit Special Event" when a specialEvent with id is provided', () => {
       const wrapper = createWrapper({
-        specialEvent: { id: 1, name: 'Birthday', budget_amount: 50000 },
+        specialEvent: { id: 1, name: 'Birthday', target_amount: 50000 },
       });
 
       const dialog = wrapper.findComponent({ name: 'Dialog' });
@@ -59,7 +59,7 @@ describe('SpecialEventForm', () => {
 
     it('shows "Save" when editing an existing event', () => {
       const wrapper = createWrapper({
-        specialEvent: { id: 1, name: 'Birthday', budget_amount: 50000 },
+        specialEvent: { id: 1, name: 'Birthday', target_amount: 50000 },
       });
 
       const saveBtn = wrapper.find('[data-testid="save-btn"]');
@@ -76,7 +76,7 @@ describe('SpecialEventForm', () => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const vm = wrapper.vm as any;
       vm.formData.name = 'Wedding';
-      vm.formData.budget_amount = 100000;
+      vm.formData.target_amount = 100000;
       vm.formData.start_date = '2026-06-15';
       await nextTick();
 
@@ -85,14 +85,14 @@ describe('SpecialEventForm', () => {
       expect(wrapper.emitted('save')).toBeTruthy();
       expect(wrapper.emitted('save')![0][0]).toEqual({
         name: 'Wedding',
-        budget_amount: 100000,
+        target_amount: 100000,
         start_date: '2026-06-15',
       });
     });
 
     it('includes id when editing an existing event', async () => {
       const wrapper = createWrapper({
-        specialEvent: { id: 5, name: 'Birthday', budget_amount: 50000 },
+        specialEvent: { id: 5, name: 'Birthday', target_amount: 50000 },
       });
 
       await wrapper.find('[data-testid="save-btn"]').trigger('click');
@@ -107,7 +107,7 @@ describe('SpecialEventForm', () => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const vm = wrapper.vm as any;
       vm.formData.name = 'Quick Event';
-      vm.formData.budget_amount = 5000;
+      vm.formData.target_amount = 5000;
       vm.formData.start_date = '';
       await nextTick();
 
@@ -128,7 +128,7 @@ describe('SpecialEventForm', () => {
 
     it('is enabled when name is provided', async () => {
       const wrapper = createWrapper({
-        specialEvent: { id: 1, name: 'Birthday', budget_amount: 50000 },
+        specialEvent: { id: 1, name: 'Birthday', target_amount: 50000 },
       });
 
       const saveBtn = wrapper.find('[data-testid="save-btn"]');
@@ -151,7 +151,7 @@ describe('SpecialEventForm', () => {
     it('resets form data when dialog becomes visible', async () => {
       const wrapper = createWrapper({
         visible: false,
-        specialEvent: { id: 1, name: 'Birthday', budget_amount: 50000, start_date: '2026-01-01' },
+        specialEvent: { id: 1, name: 'Birthday', target_amount: 50000, start_date: '2026-01-01' },
       });
 
       // Modify internal state
@@ -165,7 +165,7 @@ describe('SpecialEventForm', () => {
       await nextTick();
 
       expect(vm.formData.name).toBe('Birthday');
-      expect(vm.formData.budget_amount).toBe(50000);
+      expect(vm.formData.target_amount).toBe(50000);
       expect(vm.formData.start_date).toBe('2026-01-01');
     });
 
@@ -184,7 +184,7 @@ describe('SpecialEventForm', () => {
       await nextTick();
 
       expect(vm.formData.name).toBe('');
-      expect(vm.formData.budget_amount).toBe(0);
+      expect(vm.formData.target_amount).toBe(0);
       expect(vm.formData.start_date).toBe('');
     });
   });

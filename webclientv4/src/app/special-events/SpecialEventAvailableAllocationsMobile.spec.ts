@@ -41,6 +41,7 @@ function createWrapper(
     selectedBudgetId?: number | null;
     selectedCategoryId?: number | null;
     isAssigned?: (a: AllocationData) => boolean;
+    takenBy?: (a: AllocationData) => string | undefined;
   } = {},
 ): VueWrapper {
   return mount(SpecialEventAvailableAllocationsMobile, {
@@ -55,6 +56,7 @@ function createWrapper(
         : null) as number | null,
       groupedAllocations: overrides.groupedAllocations ?? groupedWithHeader,
       isAssigned: overrides.isAssigned ?? (() => false),
+      takenBy: overrides.takenBy ?? (() => undefined),
     },
     global: { plugins: [PrimeVue] },
   });
@@ -122,6 +124,18 @@ describe('SpecialEventAvailableAllocationsMobile', () => {
 
       const btn = wrapper.find('[data-testid="add-btn-100"]');
       expect(btn.attributes('data-p-disabled')).toBe('true');
+    });
+
+    it('disables the button and names the event when the allocation is in another event', () => {
+      const wrapper = createWrapper({
+        takenBy: (a) => (a.id === 100 ? 'Summer Trip' : undefined),
+      });
+
+      expect(wrapper.find('[data-testid="add-btn-100"]').attributes('data-p-disabled')).toBe(
+        'true',
+      );
+      expect(wrapper.find('[data-testid="taken-note-100"]').text()).toContain('Summer Trip');
+      expect(wrapper.find('[data-testid="taken-note-101"]').exists()).toBe(false);
     });
 
     it('has a tooltip', () => {

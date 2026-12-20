@@ -11,7 +11,7 @@ class SpecialEventsController < ApplicationController
   respond_to :json
 
   def index
-    @special_events = SpecialEvent.all.order(Arel.sql('start_date DESC NULLS LAST'))
+    @special_events = SpecialEvent.load_with_totals(SpecialEvent.order(Arel.sql('start_date DESC NULLS LAST')))
     respond_with(@special_events, SpecialEventSerializer)
   end
 
@@ -26,8 +26,11 @@ class SpecialEventsController < ApplicationController
   end
 
   def update
-    @special_event.update(special_event_params)
-    respond_with(@special_event, SpecialEventSerializer)
+    if @special_event.update(special_event_params)
+      render json: reload_with_totals(@special_event), serializer: SpecialEventSerializer
+    else
+      respond_with(@special_event, SpecialEventSerializer)
+    end
   end
 
   def destroy
@@ -36,8 +39,8 @@ class SpecialEventsController < ApplicationController
   end
 
   def allocations
-    if @special_event.update(allocations_params)
-      respond_with(@special_event, SpecialEventSerializer)
+    if @special_event.assign_allocations(allocation_ids_param)
+      render json: reload_with_totals(@special_event), serializer: SpecialEventSerializer
     else
       render json: @special_event.errors, status: :unprocessable_entity
     end
@@ -46,14 +49,19 @@ class SpecialEventsController < ApplicationController
   private
 
   def set_special_event
-    @special_event = SpecialEvent.preloaded.find(params[:id])
+    @special_event = reload_with_totals(params[:id])
+  end
+
+  def reload_with_totals(id)
+    SpecialEvent.load_with_totals(SpecialEvent.where(id: id)).first ||
+      raise(ActiveRecord::RecordNotFound)
   end
 
   def special_event_params
-    params.fetch(:special_event, {}).permit(:name, :budget_amount, :actual_amount, :start_date)
+    params.fetch(:special_event, {}).permit(:name, :target_amount, :start_date)
   end
 
-  def allocations_params
-    params.require(:special_event).permit(:actual_amount, allocation_ids: [])
+  def allocation_ids_param
+    params.require(:special_event).permit(allocation_ids: []).fetch(:allocation_ids, [])
   end
 end
