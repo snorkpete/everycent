@@ -2,24 +2,12 @@
   <div class="detail-mobile">
     <div class="header-card" data-testid="event-header">
       <h2 class="event-name">{{ event?.name }}</h2>
-      <div class="summary-grid">
-        <span class="summary-item" data-testid="summary-budget">
-          <span class="summary-label">Budget</span>
-          <EcMoneyDisplay :model-value="event?.budget_amount ?? 0" highlight-mode="none" />
-        </span>
-        <span class="summary-item" data-testid="summary-actual">
-          <span class="summary-label">Actual</span>
-          <EcMoneyDisplay :model-value="event?.actual_amount ?? 0" highlight-mode="none" />
-        </span>
-        <span v-if="event?.start_date" class="summary-item" data-testid="summary-date">
-          <span class="summary-label">Start</span>
-          <span>{{ formatDate(event.start_date) }}</span>
-        </span>
-        <span class="summary-item" data-testid="summary-spent">
-          <span class="summary-label">Spent</span>
-          <EcMoneyDisplay :model-value="totalSpent" highlight-mode="none" />
-        </span>
-      </div>
+      <SpecialEventSummary
+        :target="event?.target_amount ?? 0"
+        :allocated="event?.allocated_amount ?? 0"
+        :spent="event?.spent_amount ?? 0"
+        :start-date="event?.start_date"
+      />
     </div>
 
     <ul v-if="allocations.length > 0" class="cards-list">
@@ -94,7 +82,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import EcMoneyDisplay from '../shared/form/money-field/EcMoneyDisplay.vue';
-import { formatDate } from '../shared/util/formatDate';
+import SpecialEventSummary from './SpecialEventSummary.vue';
 import EcShowTransactionsButton from '../shared/EcShowTransactionsButton.vue';
 import AllocationTransactionsDialog from '../shared/AllocationTransactionsDialog.vue';
 import { budgetApi } from '../budgets/budgetApi';
@@ -104,7 +92,6 @@ import type { SpecialEventData, SpecialEventAllocationRow } from './specialEvent
 defineProps<{
   event: SpecialEventData | null;
   allocations: SpecialEventAllocationRow[];
-  totalSpent: number;
 }>();
 
 const expandedKey = ref<string | null>(null);
@@ -148,25 +135,6 @@ function toggleExpanded(key: string) {
 .event-name {
   margin: 0 0 0.5rem;
   font-size: 1.1rem;
-}
-
-.summary-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-}
-
-.summary-item {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-}
-
-.summary-label {
-  font-size: 0.75rem;
-  color: var(--p-text-muted-color);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
 }
 
 .cards-list {

@@ -18,16 +18,16 @@ vi.mock('./specialEventApi', () => ({
 const sampleEvent: SpecialEventData = {
   id: 1,
   name: 'Christmas 2026',
-  budget_amount: 500,
-  actual_amount: 420,
+  target_amount: 500,
+  spent_amount: 420,
   start_date: '2026-12-25',
 };
 
 const sampleEventWithAllocations: SpecialEventData = {
   ...sampleEvent,
   allocations: [
-    { id: 10, name: 'Gifts', amount: 300, spent: 250 },
-    { id: 11, name: 'Food', amount: 200, spent: 170 },
+    { id: 10, name: 'Gifts', amount: 300, spent: 250, budget_name: 'Mar 2026' },
+    { id: 11, name: 'Food', amount: 200, spent: 170, budget_name: 'Mar 2026' },
   ],
 };
 
@@ -152,7 +152,7 @@ describe('specialEventStore', () => {
 
   describe('create', () => {
     it('creates a special event and refreshes the list', async () => {
-      const newEvent = { name: 'Birthday Party', budget_amount: 200 };
+      const newEvent = { name: 'Birthday Party', target_amount: 200 };
       vi.mocked(specialEventApi.create).mockResolvedValue({ id: 2, ...newEvent });
       vi.mocked(specialEventApi.getAll).mockResolvedValue([sampleEvent, { id: 2, ...newEvent }]);
 
@@ -302,7 +302,7 @@ describe('specialEventStore', () => {
       vi.mocked(specialEventApi.updateAllocations).mockResolvedValue(sampleEventWithAllocations);
 
       const store = useSpecialEventStore();
-      const data = { allocation_ids: [10, 11], actual_amount: 420 };
+      const data = { allocation_ids: [10, 11] };
       await store.updateAllocations(1, data);
 
       expect(specialEventApi.updateAllocations).toHaveBeenCalledWith(1, data);
@@ -317,7 +317,7 @@ describe('specialEventStore', () => {
       });
 
       const store = useSpecialEventStore();
-      await store.updateAllocations(1, { allocation_ids: [], actual_amount: 0 });
+      await store.updateAllocations(1, { allocation_ids: [] });
 
       expect(loadingDuringCall).toBe(true);
       expect(store.loading).toBe(false);
@@ -327,9 +327,9 @@ describe('specialEventStore', () => {
       vi.mocked(specialEventApi.updateAllocations).mockRejectedValue(new Error('Allocation error'));
 
       const store = useSpecialEventStore();
-      await expect(
-        store.updateAllocations(1, { allocation_ids: [], actual_amount: 0 }),
-      ).rejects.toThrow('Allocation error');
+      await expect(store.updateAllocations(1, { allocation_ids: [] })).rejects.toThrow(
+        'Allocation error',
+      );
 
       expect(store.error).toBe('Allocation error');
       expect(store.loading).toBe(false);
@@ -339,7 +339,7 @@ describe('specialEventStore', () => {
       vi.mocked(specialEventApi.updateAllocations).mockRejectedValue('unexpected');
 
       const store = useSpecialEventStore();
-      await store.updateAllocations(1, { allocation_ids: [], actual_amount: 0 }).catch(() => {});
+      await store.updateAllocations(1, { allocation_ids: [] }).catch(() => {});
 
       expect(store.error).toBe('Failed to update special event allocations');
     });

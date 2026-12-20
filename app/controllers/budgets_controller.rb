@@ -100,10 +100,7 @@ class BudgetsController < ApplicationController
     end
 
     def preloaded
-      Budget.includes({ incomes: :bank_account },
-                      { allocations: [:bank_account,
-                                      :allocation_category,
-                                      :transactions] })
+      Budget.includes(incomes: :bank_account)
     end
 
     def budget_params

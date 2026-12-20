@@ -11,7 +11,7 @@ class SpecialEventsController < ApplicationController
   respond_to :json
 
   def index
-    @special_events = SpecialEvent.all.order(Arel.sql('start_date DESC NULLS LAST'))
+    @special_events = SpecialEvent.with_allocation_totals.order(start_date: :desc)
     respond_with(@special_events, SpecialEventSerializer)
   end
 
@@ -36,8 +36,10 @@ class SpecialEventsController < ApplicationController
   end
 
   def allocations
-    if @special_event.update(allocations_params)
-      respond_with(@special_event, SpecialEventSerializer)
+    if @special_event.assign_allocations(allocations_params.fetch(:allocation_ids))
+      # Read the event again so the response has the new totals: they come from
+      # a database query, so the event already in memory doesn't see the change.
+      respond_with(SpecialEvent.with_allocation_totals.find(@special_event.id), SpecialEventSerializer)
     else
       render json: @special_event.errors, status: :unprocessable_entity
     end
@@ -46,14 +48,14 @@ class SpecialEventsController < ApplicationController
   private
 
   def set_special_event
-    @special_event = SpecialEvent.preloaded.find(params[:id])
+    @special_event = SpecialEvent.with_allocation_totals.find(params[:id])
   end
 
   def special_event_params
-    params.fetch(:special_event, {}).permit(:name, :budget_amount, :actual_amount, :start_date)
+    params.fetch(:special_event, {}).permit(:name, :target_amount, :start_date)
   end
 
   def allocations_params
-    params.require(:special_event).permit(:actual_amount, allocation_ids: [])
+    params.require(:special_event).permit(allocation_ids: [])
   end
 end

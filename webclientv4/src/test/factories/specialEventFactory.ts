@@ -41,8 +41,9 @@ export function buildSpecialEvent(overrides?: Partial<SpecialEventData>): Specia
   return {
     id: 1,
     name: 'Birthday Party',
-    budget_amount: 50000,
-    actual_amount: 0,
+    target_amount: 50000,
+    allocated_amount: 0,
+    spent_amount: 0,
     start_date: '2026-06-15',
     allocations: [],
     ...overrides,

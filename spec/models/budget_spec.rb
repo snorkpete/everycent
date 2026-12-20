@@ -121,6 +121,16 @@ describe Budget, :type => :model do
       expect(@new_budget.allocations.second.name).to eq "Debt"
     end
 
+    it "does not carry an allocation's special event over to the copy" do
+      event = create(:special_event)
+      @savings.update!(special_event: event)
+
+      copy = @budget.copy
+
+      expect(copy.allocations.map(&:special_event_id)).to all(be_nil)
+      expect(@savings.reload.special_event_id).to eq event.id
+    end
+
     it "rolls back all records when allocation duplication fails" do
       allow_any_instance_of(Allocation).to receive(:save).and_raise(RuntimeError, "simulated failure")
       original_budget_count = Budget.count

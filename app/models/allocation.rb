@@ -5,7 +5,7 @@
 #  id                     :integer          not null, primary key
 #  allocation_class       :string           default("want"), not null
 #  allocation_type        :string
-#  amount                 :integer
+#  amount                 :integer          default(0), not null
 #  comment                :string
 #  is_cumulative          :boolean          default(FALSE)
 #  is_fixed_amount        :boolean          default(FALSE)
@@ -53,6 +53,17 @@ class Allocation < ApplicationRecord
 
   has_many :transactions
 
+  # Adds a spent_total column (a subquery), so a list of allocations gets
+  # spent in the same query instead of one SUM per allocation (see #spent).
+  # Rails has no built-in way to preload a sum. Don't call .count on this:
+  # Rails puts the whole select list inside COUNT().
+  scope :with_spent, lambda {
+    spent = Transaction.where('transactions.allocation_id = allocations.id')
+                       .select('COALESCE(SUM(withdrawal_amount - deposit_amount), 0)')
+    select('allocations.*', "(#{spent.to_sql}) AS spent_total")
+  }
+
+  validates :amount, numericality: { only_integer: true }
   validates :allocation_class, inclusion: { in: ALLOCATION_CLASSES, message: 'is not a valid allocation class' }
 
   before_validation :default_allocation_class_from_category
@@ -148,15 +159,12 @@ class Allocation < ApplicationRecord
     end
   end
 
+  # Net of withdrawals minus deposits. Uses the total from .with_spent when the
+  # allocation was loaded through it, otherwise runs a SUM for this allocation.
   def spent
-    # TODO: to follow up on why summing in the db causes n+1 queries
+    return spent_total if has_attribute?(:spent_total)
+
     transactions.sum('withdrawal_amount - deposit_amount')
-    #
-    # Need to sum in Ruby because summing in the db causes N+1 query issue,
-    # and :includes does not resolve it
-    # transactions.to_a.sum do |transaction|
-    #   transaction.withdrawal_amount - transaction.deposit_amount
-    # end
   end
 
   def remaining

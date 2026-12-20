@@ -6,6 +6,9 @@ Personal finance app for zero-based budgeting. Rails 7.1 API + Vue 3 frontend (w
 ## ⚠️ Public Repo — No PII in Tracked Files
 This repository is **public**. Never write real personal or financial data into any tracked file — real names, home address, emails, financial figures/balances, account or fund labels, real merchant/biller names, or other household identifiers. **`.domus/` (tasks, ideas, docs, `tasks.jsonl`) is tracked and public — treat everything there as world-readable.** Use fictional/generic placeholders in code, comments, specs, and docs; keep real values outside the repo (`~/code/…`) or in gitignored / DB-backed config. When illustrating by example, invent data — don't paste the household's actual data. (A 2026-06 audit found real PII had leaked into payee code + `.domus/`; cleanup is tracked at `~/code/everycent-payee-pii-cleanup.md`.)
 
+## Before Making Changes
+Read `CODE_REVIEW.md` and use it as your guide for how changes are made in this repo. Check your work against it before committing or opening a PR.
+
 ## Backend Conventions
 - All models use `acts_as_tenant :household` for data scoping
 - JSON keys use snake_case matching Ruby names. Use model names for nested collections (e.g. `bank_accounts`, not `accounts`)
@@ -46,6 +49,15 @@ When doing browser testing, read `~/.claude/docs/browser-testing-protocol.md` fi
 See `webclientv4/CLAUDE.md` for Vue 3 setup constraints and conventions.
 Reference implementations: store → `transactionStore.ts`, API → `bankAccountApi.ts`, component → `TransactionsPage.vue`.
 For detailed coding rules, see `webclientv4/docs/vue-coding-rules.md`.
+
+## Pull Requests
+
+**Any PR that changes what a user sees needs before/after screenshots** — this includes visual fixes and removals, not just new screens.
+
+- Put them in the PR description as a 3-column table: **the thing | before | after** (one row per screen or state; include mobile when the mobile layout changes).
+- Use fictional data only (this repo is public). Never screenshot a database with real household data, and don't use `db/seeds.rb` (it has real names). Seed a throwaway DB with invented data instead.
+- "Before" comes from master, "after" from the branch, against the same seeded data.
+- Commit the images on the PR branch under `docs/pr-screenshots/<topic>/` (e.g. `list-before.png`, `list-after.png`), and link them with raw GitHub URLs pinned to the commit SHA.
 
 ## Merging
 

@@ -18,7 +18,7 @@ export interface AllocationData {
   comment?: string;
   allocation_category?: AllocationCategoryData;
   bank_account?: BankAccountData;
-  special_event_id?: number;
+  special_event_id?: number | null;
   // SpecialEventAllocationSerializer only — not present in AllocationSerializer
   budget_name?: string;
   allocation_category_name?: string;

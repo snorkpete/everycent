@@ -20,6 +20,18 @@ body {
   text-align: right;
 }
 
+/* Money columns in a PrimeVue DataTable (<Column class="col-money">): right-align
+   body, footer and header. Scoped under .p-datatable to outrank PrimeVue's own
+   `.p-datatable-tbody > tr > td { text-align: start }`; the header label sits in a
+   flex container, so it needs justify-content rather than text-align. */
+.p-datatable .col-money {
+  text-align: right;
+}
+
+.p-datatable .col-money .p-datatable-column-header-content {
+  justify-content: flex-end;
+}
+
 .ec-deleted {
   opacity: 0.4;
   text-decoration: line-through;

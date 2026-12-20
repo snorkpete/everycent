@@ -5,11 +5,11 @@ import type { BudgetData } from '../budgets/budget.types';
 export interface SpecialEventAllocationData {
   id?: number;
   name?: string;
-  amount?: number;
+  amount: number;
   budget_id?: number;
   spent?: number;
   allocation_category_id?: number;
-  budget_name?: string;
+  budget_name: string;
   budget_start_date?: string;
   allocation_category_name?: string;
   allocation_category?: AllocationCategoryData;
@@ -19,20 +19,29 @@ export interface SpecialEventAllocationData {
 export interface SpecialEventData {
   id?: number;
   name?: string;
-  budget_amount?: number;
-  actual_amount?: number;
+  /** The figure typed in for the event: what you mean to spend on it. */
+  target_amount?: number;
+  /** Server-computed: total budgeted on the event's allocations. */
+  allocated_amount?: number;
+  /** Server-computed: net spent on the event's allocations. */
+  spent_amount?: number;
   start_date?: string;
   allocations?: SpecialEventAllocationData[];
 }
 
+/** The event an allocation already belongs to, when it isn't the one being edited. */
+export interface OtherEvent {
+  id: number;
+  name: string;
+}
+
 export interface UpdateAllocationsPayload {
   allocation_ids: number[];
-  actual_amount: number;
 }
 
 export interface SpecialEventFormData {
   name: string;
-  budget_amount: number;
+  target_amount: number;
   start_date: string;
 }
 

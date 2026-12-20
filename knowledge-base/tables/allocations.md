@@ -39,13 +39,13 @@ The model declares `acts_as_tenant :household`.
 |---|---|
 | `id` | Primary key. |
 | `name` | Label. Free-form, but **carries structured meaning** — see [allocation naming conventions](/concepts/allocation-naming-conventions.md). |
-| `amount` | Budgeted figure, integer [minor units](/concepts/money-units.md). |
+| `amount` | Budgeted figure, integer [minor units](/concepts/money-units.md). Required, default 0. |
 | `budget_id` | The period this allocation belongs to. |
 | `allocation_category_id` | Grouping bucket (food, household, transportation, …). Also seeds `allocation_class` — see below. → `allocation_categories` (not yet documented). |
 | `allocation_class` | Four-way role classification. See below. |
 | `is_fixed_amount` | **Live.** Marks allocations whose amount is externally fixed and cannot be tweaked (e.g. health insurance at 300) vs. variable ones (e.g. groceries). Powers a UI feature: filter to variable allocations and collapse/sum the fixed ones during budget setup. Default `false`. |
 | `is_cumulative` | **Incomplete feature** — see [incomplete features](/tracking/incomplete-features.md) (I1). Exists but drives no behavior. Default `false`. |
-| `special_event_id` | Optional link to a special event (FK present). To be documented at the `special_events` table. |
+| `special_event_id` | Optional link to a [special event](/tables/special_events.md) (FK present). An allocation belongs to at most one event; not carried over by [copy budget](/concepts/copy-budget.md). |
 | `comment` | Free text. |
 | `household_id` | Tenant scope. |
 | `allocation_type` | **DEAD** — see [dead schema](/tracking/dead-schema.md) (D4). Referenced nowhere in the model. |
@@ -96,9 +96,18 @@ Defined on the model:
 
 These are foundational for any "how am I tracking against this line" question.
 
-> **Performance note:** `spent` sums in Ruby, not SQL, because summing in the DB
-> triggers an N+1 (and `includes` does not resolve it). Flagged with a TODO in
-> the model. See [bugs](/tracking/bugs.md) (B4).
+### Loading spent for a list
+
+Calling `spent` on an allocation loaded the ordinary way runs a `SUM` query, so
+serializing a list that way is an N+1 (`includes(:transactions)` doesn't help: a
+SQL aggregate always goes to the database).
+
+The `with_spent` scope adds a `spent_total` column worked out by a subquery, so a
+list gets every allocation's spent in the same query; `spent` uses it when
+present. Anything that lists allocations (the budget page, the allocations list,
+special events via `allocations_with_spent`) loads them through it. **Don't call
+`.count` on a `with_spent` relation**: Rails puts the whole select list inside
+`COUNT()` and the query fails.
 
 ### Placeholder allocations
 

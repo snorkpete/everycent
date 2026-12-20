@@ -58,8 +58,9 @@ const mergedAllocation = buildSpecialEventAllocationRow({
 const event = buildSpecialEvent({
   id: 1,
   name: 'UK Stonehenge 2024',
-  budget_amount: 300000,
-  actual_amount: 286313,
+  target_amount: 300000,
+  allocated_amount: 250000,
+  spent_amount: 286313,
   start_date: '2024-08-01',
 });
 
@@ -67,14 +68,12 @@ function createWrapper(
   overrides: {
     event?: typeof event | null;
     allocations?: SpecialEventAllocationRow[];
-    totalSpent?: number;
   } = {},
 ): VueWrapper {
   return mount(SpecialEventDetailMobile, {
     props: {
       event: overrides.event ?? event,
       allocations: overrides.allocations ?? [allocation1, allocation2],
-      totalSpent: overrides.totalSpent ?? 43000,
     },
     global: { plugins: [PrimeVue], stubs: { Dialog: DialogStub } },
   });
@@ -88,18 +87,16 @@ describe('SpecialEventDetailMobile', () => {
       expect(wrapper.find('.event-name').text()).toBe('UK Stonehenge 2024');
     });
 
-    it('displays budget amount', () => {
+    it("shows the event's figures in the shared summary", () => {
       const wrapper = createWrapper();
 
-      const budget = wrapper.find('[data-testid="summary-budget"]');
-      expect(budget.text()).toContain('3,000.00');
-    });
-
-    it('displays actual amount', () => {
-      const wrapper = createWrapper();
-
-      const actual = wrapper.find('[data-testid="summary-actual"]');
-      expect(actual.text()).toContain('2,863.13');
+      const summary = wrapper.findComponent({ name: 'SpecialEventSummary' });
+      expect(summary.props()).toMatchObject({
+        target: 300000,
+        allocated: 250000,
+        spent: 286313,
+        startDate: '2024-08-01',
+      });
     });
 
     it('displays start date', () => {
@@ -114,13 +111,6 @@ describe('SpecialEventDetailMobile', () => {
       const wrapper = createWrapper({ event: noDateEvent });
 
       expect(wrapper.find('[data-testid="summary-date"]').exists()).toBe(false);
-    });
-
-    it('displays total spent', () => {
-      const wrapper = createWrapper();
-
-      const spent = wrapper.find('[data-testid="summary-spent"]');
-      expect(spent.text()).toContain('430.00');
     });
   });
 
@@ -193,7 +183,7 @@ describe('SpecialEventDetailMobile', () => {
     });
 
     it('opens the dialog with every allocation of a merged row', async () => {
-      const wrapper = createWrapper({ allocations: [mergedAllocation], totalSpent: 12000 });
+      const wrapper = createWrapper({ allocations: [mergedAllocation] });
 
       await wrapper.find(SHOW_TRANSACTIONS_BTN).trigger('click');
 
@@ -264,7 +254,7 @@ describe('SpecialEventDetailMobile', () => {
     });
 
     it('shows the full list of budget names for a merged row', async () => {
-      const wrapper = createWrapper({ allocations: [mergedAllocation], totalSpent: 12000 });
+      const wrapper = createWrapper({ allocations: [mergedAllocation] });
 
       await wrapper.find(ALLOCATION_CARD).trigger('click');
 
@@ -298,7 +288,7 @@ describe('SpecialEventDetailMobile', () => {
 
   describe('empty state', () => {
     it('shows empty message when no allocations', () => {
-      const wrapper = createWrapper({ allocations: [], totalSpent: 0 });
+      const wrapper = createWrapper({ allocations: [] });
 
       expect(wrapper.find('.detail-mobile > [data-testid="empty-state"]').exists()).toBe(true);
       expect(wrapper.text()).toContain('No allocations yet');

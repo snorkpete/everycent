@@ -2,29 +2,32 @@ import { describe, it, expect } from 'vitest';
 import { mount, type VueWrapper } from '@vue/test-utils';
 import PrimeVue from 'primevue/config';
 import SpecialEventsListMobile from './SpecialEventsListMobile.vue';
-import { buildSpecialEvent } from '../../test/factories';
+import { buildSpecialEvent, buildSpecialEventAllocation } from '../../test/factories';
 
 const event1 = buildSpecialEvent({
   id: 1,
   name: 'Birthday Party',
-  budget_amount: 50000,
-  actual_amount: 30000,
+  target_amount: 50000,
+  allocated_amount: 45000,
+  spent_amount: 30000,
+  allocations: [buildSpecialEventAllocation({ id: 11 })],
   start_date: '2026-06-15',
 });
 
 const event2 = buildSpecialEvent({
   id: 2,
   name: 'Wedding',
-  budget_amount: 200000,
-  actual_amount: 250000,
+  target_amount: 200000,
+  allocated_amount: 180000,
+  spent_amount: 250000,
+  allocations: [],
   start_date: '2026-12-01',
 });
 
 const eventWithoutDate = buildSpecialEvent({
   id: 3,
   name: 'No Date Event',
-  budget_amount: 10000,
-  actual_amount: 0,
+  target_amount: 10000,
   start_date: undefined,
 });
 
@@ -117,28 +120,51 @@ describe('SpecialEventsListMobile', () => {
   });
 
   describe('expanded detail', () => {
-    it('displays budget amount', async () => {
+    it('displays the target', async () => {
       const wrapper = createWrapper();
       await wrapper.find('[data-testid="event-card"]').trigger('click');
 
-      const budget = wrapper.find('[data-testid="detail-budget"]');
-      expect(budget.text()).toContain('500.00');
+      expect(wrapper.find('[data-testid="detail-target"]').text()).toContain('500.00');
     });
 
-    it('displays actual amount', async () => {
+    it('displays the allocated total', async () => {
       const wrapper = createWrapper();
       await wrapper.find('[data-testid="event-card"]').trigger('click');
 
-      const actual = wrapper.find('[data-testid="detail-actual"]');
-      expect(actual.text()).toContain('300.00');
+      expect(wrapper.find('[data-testid="detail-allocated"]').text()).toContain('450.00');
     });
 
-    it('displays calculated difference', async () => {
+    it('displays the spent total', async () => {
       const wrapper = createWrapper();
       await wrapper.find('[data-testid="event-card"]').trigger('click');
 
-      const difference = wrapper.find('[data-testid="detail-difference"]');
-      expect(difference.text()).toContain('200.00');
+      expect(wrapper.find('[data-testid="detail-spent"]').text()).toContain('300.00');
+    });
+
+    it('displays remaining as target minus spent', async () => {
+      const wrapper = createWrapper();
+      await wrapper.find('[data-testid="event-card"]').trigger('click');
+
+      expect(wrapper.find('[data-testid="detail-remaining"]').text()).toContain('200.00');
+    });
+  });
+
+  describe('show transactions button', () => {
+    it('emits transactions with the event when clicked', async () => {
+      const wrapper = createWrapper();
+      await wrapper.find('[data-testid="event-card"]').trigger('click');
+
+      await wrapper.find('[data-testid="show-transactions-btn-1"]').trigger('click');
+
+      expect(wrapper.emitted('transactions')).toEqual([[event1]]);
+      expect(wrapper.find('[data-testid="card-detail"]').exists()).toBe(true);
+    });
+
+    it('is hidden for an event with no allocations', async () => {
+      const wrapper = createWrapper();
+      await wrapper.findAll('[data-testid="event-card"]')[1].trigger('click');
+
+      expect(wrapper.find('[data-testid="show-transactions-btn-2"]').exists()).toBe(false);
     });
   });
 

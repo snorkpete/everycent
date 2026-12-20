@@ -28,4 +28,6 @@ Copy is the reason the 0.01 keep-alive hack exists — seasonal allocations need
 
 - Creates a new budget with start_date one month ahead of the source.
 - Copies all incomes and allocations from the source budget.
+- Copied allocations are **not** linked to the source allocation's special event:
+  an event is a one-off occasion, so the new month's copy starts outside it.
 - The new budget is created in `open` status.

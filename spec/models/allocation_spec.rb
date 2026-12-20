@@ -5,7 +5,7 @@
 #  id                     :integer          not null, primary key
 #  allocation_class       :string           default("want"), not null
 #  allocation_type        :string
-#  amount                 :integer
+#  amount                 :integer          default(0), not null
 #  comment                :string
 #  is_cumulative          :boolean          default(FALSE)
 #  is_fixed_amount        :boolean          default(FALSE)
@@ -41,6 +41,20 @@ RSpec.describe Allocation, :type => :model do
   before do
     @household = create(:household)
     ActsAsTenant.current_tenant = @household
+  end
+
+  describe 'amount validation' do
+    it 'is invalid without an amount' do
+      expect(build(:allocation, amount: nil)).not_to be_valid
+    end
+
+    it 'is invalid with a fractional amount' do
+      expect(build(:allocation, amount: 1.5)).not_to be_valid
+    end
+
+    it 'defaults to 0 when not given' do
+      expect(Allocation.new.amount).to eq 0
+    end
   end
 
   describe 'allocation_class validation' do
@@ -285,6 +299,41 @@ RSpec.describe Allocation, :type => :model do
     it "properly handles deposits when summing" do
       create(:transaction, allocation_id: @allocation.id, withdrawal_amount: 0, deposit_amount: 200)
       expect(@allocation.spent).to eq 400
+    end
+
+    it "uses the total worked out by .with_spent without another query" do
+      allocation = Allocation.with_spent.find(@allocation.id)
+
+      expect(count_queries { allocation.spent }).to eq 0
+      expect(allocation.spent).to eq 600
+    end
+  end
+
+  describe ".with_spent" do
+    before :each do
+      @budget = create(:budget)
+      @groceries = create(:allocation, budget: @budget, name: "Groceries")
+      @fuel = create(:allocation, budget: @budget, name: "Fuel")
+      @unused = create(:allocation, budget: @budget, name: "Unused")
+      create(:transaction, allocation_id: @groceries.id, withdrawal_amount: 500, deposit_amount: 0)
+      create(:transaction, allocation_id: @groceries.id, withdrawal_amount: 0, deposit_amount: 100)
+      create(:transaction, allocation_id: @fuel.id, withdrawal_amount: 250, deposit_amount: 0)
+    end
+
+    it "works out spent for every allocation, zero when there are no transactions" do
+      spent = Allocation.where(budget: @budget).with_spent.order(:name).map(&:spent)
+
+      expect(spent).to eq [250, 400, 0]
+    end
+
+    it "loads every allocation's spent in a single query" do
+      expect(count_queries { Allocation.where(budget: @budget).with_spent.map(&:spent) }).to eq 1
+    end
+
+    it "chains with other scopes and preloads" do
+      allocation = Allocation.with_spent.includes(:allocation_category).find_by(name: "Groceries")
+
+      expect(allocation.spent).to eq 400
     end
   end
 
