@@ -43,4 +43,6 @@ Do **NOT** move `acts_as_tenant` to `ApplicationRecord`. The gem (1.0.1) has no 
 
 ## Implementation Notes
 
+**Related observation (2026-12-20, during Dependabot triage):** under *random* ordering some seeds don't just fail, they **end the run early with 0 failures** — `--seed 1234` reports 854 examples and `--seed 8259` 817 (with the 4 transcripts_rake failures), vs ~1077 for e.g. `--seed 25982`. Reproduced identically on master, so not dependency-related. A silently truncated run looks green; check whether something under test (rake task invoked in a spec? `exit`/`abort`) kills the process, and cover it with the same fix or split it out. Until fixed, compare example *counts* across seeds, not just failures.
+
 Healthcheck-category (behaviour-preserving internal improvement) — do in the healthcheck worktree. The `transcripts_rake` half of `fix-order-dependent-load-induced-spec-flakiness-transcripts_rake-router` is absorbed here; that task is narrowed to its `router.spec.ts` load-timeout half.
