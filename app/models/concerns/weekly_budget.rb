@@ -1,30 +1,26 @@
 module WeeklyBudget
   extend ActiveSupport::Concern
 
-  module ClassMethods
-
-  end
-
+  # Allocations flagged for weekly pacing (see knowledge-base/concepts/weekly-budget.md).
+  # Budget and transactions are preloaded so spent_by_week doesn't query per allocation.
   def weekly_allocations
-    allocations.where(is_cumulative: true)
+    allocations.where(is_cumulative: true).order(:name)
+               .includes(:budget, :transactions)
   end
 
-  # expects to have 'start_date' and 'end_date' attributes
-  def start_date_for_week(week_no)
-    return self.start_date if week_no == 1
-    self.start_date.advance(weeks: (week_no - 1)).beginning_of_week(:saturday)
-  end
-
-  def end_date_for_week(week_no)
-    return self.end_date if week_no == 5
-    self.start_date.advance(weeks: (week_no - 1)).end_of_week(:saturday)
-  end
-
-  def weighting_for_week(week_no)
-    days_of_week(week_no) / start_date.end_of_month.day.to_f
-  end
-
-  def days_of_week(week_no)
-    end_date_for_week(week_no).mjd - start_date_for_week(week_no).mjd + 1
+  # Splits the budget period into calendar weeks that run Saturday to Friday.
+  # The first and last weeks are clipped to the budget's start and end dates,
+  # so a budget has between 4 and 6 weeks.
+  #
+  # Returns an array of { start_date:, end_date:, days: } hashes.
+  def weeks
+    result = []
+    week_start = start_date
+    while week_start <= end_date
+      week_end = [week_start.end_of_week(:saturday), end_date].min
+      result << { start_date: week_start, end_date: week_end, days: (week_end - week_start).to_i + 1 }
+      week_start = week_end + 1
+    end
+    result
   end
 end

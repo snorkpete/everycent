@@ -41,7 +41,7 @@ class AllocationSerializer < ActiveModel::Serializer
              :allocation_category_id,
              :allocation_type, :is_standing_order,
              :bank_account_id, :comment, :allocation_class, :is_fixed_amount,
-             :special_event_id
+             :special_event_id, :is_cumulative
 
   has_one :allocation_category
   has_one :bank_account
