@@ -59,6 +59,7 @@ defineProps<{
 .summary-item {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 0.125rem;
 }
 
