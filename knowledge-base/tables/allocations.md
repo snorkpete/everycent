@@ -44,7 +44,7 @@ The model declares `acts_as_tenant :household`.
 | `allocation_category_id` | Grouping bucket (food, household, transportation, …). Also seeds `allocation_class` — see below. → `allocation_categories` (not yet documented). |
 | `allocation_class` | Four-way role classification. See below. |
 | `is_fixed_amount` | **Live.** Marks allocations whose amount is externally fixed and cannot be tweaked (e.g. health insurance at 300) vs. variable ones (e.g. groceries). Powers a UI feature: filter to variable allocations and collapse/sum the fixed ones during budget setup. Default `false`. |
-| `is_cumulative` | **Incomplete feature** — see [incomplete features](/tracking/incomplete-features.md) (I1). Exists but drives no behavior. Default `false`. |
+| `is_cumulative` | **Live.** Marks the allocation for [weekly pacing](/concepts/weekly-budget.md) (the **Weekly?** checkbox in the budget editor). Only flagged allocations appear on that page. Default `false`. |
 | `special_event_id` | Optional link to a [special event](/tables/special_events.md) (FK present). An allocation belongs to at most one event; not carried over by [copy budget](/concepts/copy-budget.md). |
 | `comment` | Free text. |
 | `household_id` | Tenant scope. |
