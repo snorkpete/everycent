@@ -6,8 +6,9 @@ definition: "Individual money movement with a withdrawal or deposit amount; belo
 lexicon: true
 description: >-
   One bank transaction — actual money movement synced from real bank data. Where
-  plan (allocations) meets reality. Budget membership is by date range, not a
-  stored FK. allocation_id presence marks budget membership.
+  plan (allocations) meets reality. Its budget period comes from its date
+  (budget_id is derived from it, no FK). allocation_id presence marks budget
+  membership.
 resource: everycent:table:transactions
 tags: [table, core, actuals, banking]
 timestamp: 2026-06-17T00:00:00Z
@@ -31,6 +32,7 @@ table in the schema.
 | `bank_account_id` | Which account it hit. Required (`belongs_to :bank_account`). |
 | `transaction_date` | Value date. **The budget-membership mechanism** — see below. |
 | `withdrawal_amount` / `deposit_amount` | Integer [minor units](/concepts/money-units.md), default 0. Normally one or the other. Two sign frames exist (by design): `net_amount = deposit − withdrawal` (bank-account view, positive = balance up); `Allocation#spent = withdrawal − deposit` (allocation view, positive = money spent). `withdrawal?` treats **0 as a withdrawal** (`net_amount <= 0`). |
+| `budget_id` | → budget, **derived** (no FK). The budget whose `start_date .. end_date` contains `transaction_date`, within the household (earliest `start_date` wins on overlap). See below. |
 | `bank_ref` | Bank reference; import dedup key via unique `[bank_account_id, bank_ref]`. Manual rows get a generated `MAN-<hex>` ref. |
 | `allocation_id` | → allocation. `optional`. **Presence = budget membership** — see [budget membership](/concepts/budget-membership.md). |
 | `sink_fund_allocation_id` | → sink-fund allocation. `optional`. Independent axis. A transaction has `allocation_id` **xor** `sink_fund_allocation_id` **xor** neither — never both (see budget-membership concept). |
@@ -44,13 +46,29 @@ table in the schema.
 | `household_id` | Tenant scope. |
 | `created_at` / `updated_at` | Timestamps. |
 
-## Budget membership = date range
+## Budget period = date range
 
-A transaction belongs to a budget if its `transaction_date` falls within that
-budget's `start_date .. end_date` for the account (`for_budget_and_bank`). **There
-is no `budget_id` column.** Border-date transactions sometimes need date nudging
-to land in the right period — replacing this with an explicit `budget_id` is an
-[open question](/tracking/open-questions.md) (Q6).
+A transaction falls in a budget's period if its `transaction_date` is within that
+budget's `start_date .. end_date` for the account (`for_budget_and_bank`). The
+screens and the transactions API select by this date range.
+
+`budget_id` stores the same answer for reporting: the NLQ analysis queries join
+`transactions.budget_id` to `budgets`. It is **derived, not chosen**:
+
+- A `before_save` callback (`assign_budget_id`) sets it, and **only when
+  `transaction_date` changes**. A blank date, or a date in a gap between
+  budgets, gives `NULL`.
+- Changing a **budget's** dates does not recompute it, so rows can go stale
+  until their own date is saved again.
+- Brought-forward copies clear it so the callback recomputes it for the new date.
+
+Border-date transactions still need their **date** nudged to land in the right
+period; `budget_id` follows the date. Making the budget link authoritative
+instead of date-derived is an [open question](/tracking/open-questions.md) (Q6).
+
+Not to be confused with **budget-related**: whether a transaction counts in
+allocation reporting is its `allocation_id`, not its period. See
+[budget membership](/concepts/budget-membership.md).
 
 ## "Update" = destroy-and-replace
 
