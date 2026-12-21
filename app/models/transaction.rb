@@ -22,6 +22,7 @@
 #  household_id            :bigint
 #  payee_id                :integer
 #  sink_fund_allocation_id :integer
+#  transfer_account_id     :bigint
 #
 # Indexes
 #
@@ -31,10 +32,12 @@
 #  index_transactions_on_budget_id                     (budget_id)
 #  index_transactions_on_household_id                  (household_id)
 #  index_transactions_on_transaction_date              (transaction_date)
+#  index_transactions_on_transfer_account_id           (transfer_account_id)
 #
 # Foreign Keys
 #
 #  fk_rails_...  (household_id => households.id) ON UPDATE => cascade
+#  fk_rails_...  (transfer_account_id => bank_accounts.id) ON DELETE => nullify
 #
 
 class Transaction < ApplicationRecord
@@ -45,6 +48,11 @@ class Transaction < ApplicationRecord
   belongs_to :bank_account
   belongs_to :sink_fund_allocation, optional: true
   belongs_to :budget, optional: true
+  # The other household account in a transfer between two of our own accounts.
+  belongs_to :transfer_account, class_name: 'BankAccount', optional: true
+
+  # BankAccount is tenant-scoped, so another household's account loads as nil.
+  validates :transfer_account, presence: true, if: :transfer_account_id?
 
   before_save :check_status
   before_save :assign_budget_id
@@ -168,6 +176,10 @@ class Transaction < ApplicationRecord
     # clear so before_save :assign_budget_id recomputes for the new date
     new_transaction.budget_id = nil
     new_transaction
+  end
+
+  def transfer?
+    transfer_account_id.present?
   end
 
   def net_amount

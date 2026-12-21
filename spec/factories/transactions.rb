@@ -22,6 +22,7 @@
 #  household_id            :bigint
 #  payee_id                :integer
 #  sink_fund_allocation_id :integer
+#  transfer_account_id     :bigint
 #
 # Indexes
 #
@@ -31,10 +32,12 @@
 #  index_transactions_on_budget_id                     (budget_id)
 #  index_transactions_on_household_id                  (household_id)
 #  index_transactions_on_transaction_date              (transaction_date)
+#  index_transactions_on_transfer_account_id           (transfer_account_id)
 #
 # Foreign Keys
 #
 #  fk_rails_...  (household_id => households.id) ON UPDATE => cascade
+#  fk_rails_...  (transfer_account_id => bank_accounts.id) ON DELETE => nullify
 #
 
 FactoryBot.define do

@@ -110,6 +110,34 @@ RSpec.describe TransactionsController, :type => :controller do
       expect(ba["transactions"].first["import_status"]).to eq("new")
     end
 
+    it 'passes the transfer account back so the save can store it' do
+      other_account = create(:bank_account, household: @household)
+
+      post :import_preview, params: {
+        budget_id: budget.id,
+        bank_accounts: [
+          {
+            bank_account_id: bank_account.id,
+            iban: "NL00ABNA0000000001",
+            transactions: [
+              {
+                transaction_date: "2026-03-15",
+                description: "Transfer to Rainy Day Fund",
+                withdrawal_amount: 500,
+                deposit_amount: 0,
+                bank_ref: "REF-TRANSFER",
+                status: "paid",
+                transfer_account_id: other_account.id
+              }
+            ]
+          }
+        ]
+      }, as: :json
+
+      transaction = JSON.parse(response.body)["bank_accounts"].first["transactions"].first
+      expect(transaction["transfer_account_id"]).to eq(other_account.id)
+    end
+
     it 'returns 404 for non-existent budget' do
       post :import_preview, params: {
         budget_id: 999999,
@@ -536,8 +564,10 @@ RSpec.describe TransactionsController, :type => :controller do
       end
     end
 
-    context 'preserves camt_imported and bank_ref on re-save' do
-      it 'retains camt_imported and bank_ref when transactions are saved via the regular endpoint' do
+    context 'preserves camt_imported, bank_ref and transfer_account_id on re-save' do
+      it 'retains them when transactions are saved via the regular endpoint' do
+        other_account = create(:bank_account, household: @household)
+
         # Step 1: Import a CAMT transaction
         post :import_save, params: {
           budget_id: budget.id,
@@ -553,7 +583,8 @@ RSpec.describe TransactionsController, :type => :controller do
                   deposit_amount: 0,
                   bank_ref: "CAMT-REF-001",
                   status: "paid",
-                  camt_imported: true
+                  camt_imported: true,
+                  transfer_account_id: other_account.id
                 }
               ]
             }
@@ -562,6 +593,7 @@ RSpec.describe TransactionsController, :type => :controller do
 
         imported_txn = Transaction.find_by(bank_ref: "CAMT-REF-001")
         expect(imported_txn.camt_imported).to be true
+        expect(imported_txn.transfer_account_id).to eq(other_account.id)
 
         # Step 2: Re-save via the regular transactions endpoint (as the Transactions screen does)
         post :create, params: {
@@ -576,7 +608,8 @@ RSpec.describe TransactionsController, :type => :controller do
               withdrawal_amount: 500,
               deposit_amount: 0,
               status: "paid",
-              camt_imported: true
+              camt_imported: true,
+              transfer_account_id: other_account.id
             }
           ]
         }
@@ -586,6 +619,7 @@ RSpec.describe TransactionsController, :type => :controller do
         expect(resaved_txn).to be_present
         expect(resaved_txn.bank_ref).to eq("CAMT-REF-001")
         expect(resaved_txn.camt_imported).to be true
+        expect(resaved_txn.transfer_account_id).to eq(other_account.id)
       end
     end
 

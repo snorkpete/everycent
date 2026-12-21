@@ -42,6 +42,8 @@ class AutoAllocationSuggester
                .where.not(bank_accounts: { account_type: 'sink_fund' })
                .where(transaction_date: previous_budget.start_date..previous_budget.end_date)
                .where.not(allocation_id: nil)
+               # Transfers between our own accounts are one-off budget moves, not a pattern to learn.
+               .where(transfer_account_id: nil)
                .includes(:allocation)
   end
 

@@ -13,6 +13,7 @@ module ImportValidation
 
   PERMITTED_FIELDS = %i[
     transaction_date description withdrawal_amount deposit_amount bank_ref status allocation_id
+    transfer_account_id
   ].freeze
 
   def validate_iban!(bank_account, iban)

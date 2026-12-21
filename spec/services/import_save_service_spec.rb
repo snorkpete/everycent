@@ -550,6 +550,19 @@ RSpec.describe ImportSaveService do
         expect(txn.allocation_id).to eq(allocation.id)
       end
 
+      it 'stores the transfer account of an own-account transfer' do
+        other_account = create(:bank_account, household: household)
+        params = [{
+          bank_account_id: bank_account.id,
+          iban: "NL00ABNA0000000001",
+          transactions: [txn_params(bank_ref: "WHITELIST-003").merge(transfer_account_id: other_account.id)]
+        }]
+
+        build_service(params).call
+        txn = Transaction.find_by(bank_ref: "WHITELIST-003")
+        expect(txn.transfer_account_id).to eq(other_account.id)
+      end
+
       it 'does not allow sink_fund_allocation_id to be set via import' do
         params = [{
           bank_account_id: bank_account.id,

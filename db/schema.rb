@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -329,12 +329,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
     t.date "transaction_date"
     t.datetime "updated_at", precision: nil, null: false
     t.integer "withdrawal_amount", default: 0
+    t.bigint "transfer_account_id"
     t.index ["allocation_id"], name: "index_transactions_on_allocation_id"
     t.index ["bank_account_id", "bank_ref"], name: "index_transactions_on_bank_account_id_and_bank_ref", unique: true
     t.index ["bank_account_id"], name: "index_transactions_on_bank_account_id"
     t.index ["budget_id"], name: "index_transactions_on_budget_id"
     t.index ["household_id"], name: "index_transactions_on_household_id"
     t.index ["transaction_date"], name: "index_transactions_on_transaction_date"
+    t.index ["transfer_account_id"], name: "index_transactions_on_transfer_account_id"
   end
 
   create_table "users", id: :serial, force: :cascade do |t|
@@ -390,6 +392,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
   add_foreign_key "settings", "households", on_update: :cascade
   add_foreign_key "sink_fund_allocations", "households", on_update: :cascade
   add_foreign_key "special_events", "households"
+  add_foreign_key "transactions", "bank_accounts", column: "transfer_account_id", on_delete: :nullify
   add_foreign_key "transactions", "households", on_update: :cascade
   add_foreign_key "users", "households", on_update: :cascade
 end

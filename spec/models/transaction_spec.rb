@@ -22,6 +22,7 @@
 #  household_id            :bigint
 #  payee_id                :integer
 #  sink_fund_allocation_id :integer
+#  transfer_account_id     :bigint
 #
 # Indexes
 #
@@ -31,10 +32,12 @@
 #  index_transactions_on_budget_id                     (budget_id)
 #  index_transactions_on_household_id                  (household_id)
 #  index_transactions_on_transaction_date              (transaction_date)
+#  index_transactions_on_transfer_account_id           (transfer_account_id)
 #
 # Foreign Keys
 #
 #  fk_rails_...  (household_id => households.id) ON UPDATE => cascade
+#  fk_rails_...  (transfer_account_id => bank_accounts.id) ON DELETE => nullify
 #
 
 require 'rails_helper'
@@ -119,6 +122,29 @@ RSpec.describe Transaction, :type => :model do
         expect(false).to eq true
       end
 
+    end
+  end
+
+  describe '#transfer?' do
+    it 'is true when the transaction names the other account in a transfer' do
+      transaction = build(:transaction, transfer_account: create(:bank_account))
+      expect(transaction.transfer?).to be true
+    end
+
+    it 'is false for an ordinary transaction' do
+      expect(build(:transaction).transfer?).to be false
+    end
+  end
+
+  describe 'transfer_account validation' do
+    it "rejects another household's account as the transfer account" do
+      other_household = create(:household)
+      other_account = ActsAsTenant.with_tenant(other_household) { create(:bank_account, household: other_household) }
+
+      transaction = build(:transaction, transfer_account_id: other_account.id)
+
+      expect(transaction).not_to be_valid
+      expect(transaction.errors[:transfer_account]).to be_present
     end
   end
 

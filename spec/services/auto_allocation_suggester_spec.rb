@@ -181,6 +181,22 @@ RSpec.describe AutoAllocationSuggester do
       end
     end
 
+    context "own-account transfers" do
+      it "does not learn from last month's transfers" do
+        create(:transaction,
+          bank_account: normal_bank_account,
+          allocation: prev_groceries,
+          transfer_account: sink_fund_account,
+          description: "Transfer to Rainy Day Fund",
+          transaction_date: "2025-01-15"
+        )
+
+        result = described_class.new(budget: current_budget, descriptions: ["Transfer to Rainy Day Fund"]).call
+
+        expect(result).to eq([nil])
+      end
+    end
+
     context "allocation not in current budget" do
       it "returns nil when previous allocation name does not exist in current budget" do
         prev_misc = create(:allocation,
