@@ -29,3 +29,9 @@ Sink fund allocation transfers follow a singleton pattern — at most one transf
 - Creates exactly two transactions: one withdrawal, one deposit.
 - Amount must be > 0, description required, transaction date within budget period.
 - Supports: account-to-account, allocation-to-sink-fund-allocation, sink-fund-allocation-to-allocation.
+- Each leg records the other account in
+  [`transactions.transfer_account_id`](/tables/transactions.md), so
+  `Transaction#transfer?` holds for both. CAMT import sets the same column for
+  transfers the bank reports between household accounts. Sink-fund reallocations
+  within one account ("Internal Allocation Transfer") have no other account and
+  don't set it.

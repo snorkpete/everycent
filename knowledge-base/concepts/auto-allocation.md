@@ -43,7 +43,12 @@ Algorithm:
    looks further back. This keeps it simple and relevant: last month's allocation
    patterns are the best predictor of this month's.
 2. **Load its allocated transactions** — within that budget's date range,
-   `allocation_id` present, **excluding sink-fund accounts**.
+   `allocation_id` present, **excluding sink-fund accounts** and **own-account
+   transfers** (`transfer_account_id` set).
+   Own-account transfers are excluded on the incoming side too: the frontend never
+   sends them for a suggestion. They are one-off, budget-specific moves (topping up
+   or drawing on a sink fund for this month's purpose), so last month's allocation
+   for one is no guide to this month's.
 3. **Two match passes** over each incoming description:
    - Pass 1 — **exact**, case-insensitive.
    - Pass 2 — **contains**, case-insensitive (previous description ≥ 3 chars and

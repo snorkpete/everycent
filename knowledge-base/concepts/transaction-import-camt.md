@@ -25,6 +25,14 @@ structured, reliable path.
 - **Selected via `import_format`**, like manual parsers; it "piggybacks" on the
   same per-account selection. Sets
   [`transactions.camt_imported = true`](/tables/transactions.md).
+- **Own-account transfers.** When an entry's counterparty IBAN (`CdtrAcct` for a
+  debit, `DbtrAcct` for a credit) matches a household account's `account_no`, the
+  row is described as `Transfer to/from <Everycent account name> - <remittance
+  note>` and linked through
+  [`transactions.transfer_account_id`](/tables/transactions.md). The bank's own
+  party name is unusable here: it gives its nickname for the receiving account
+  but the holder's name for the sender, which is the same for every household
+  account.
 - **Adoption.** Some accounts have largely switched to CAMT-only for data
   reliability; accounts without CAMT support (e.g. the credit
   card) still use [manual import](/concepts/transaction-import-manual.md).
