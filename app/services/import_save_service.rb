@@ -85,7 +85,8 @@ class ImportSaveService
       bank_ref: txn.bank_ref,
       status: txn.status,
       allocation_id: txn.allocation_id,
-      camt_imported: txn.camt_imported
+      camt_imported: txn.camt_imported,
+      transfer_account_id: txn.transfer_account_id
     }
   end
 end

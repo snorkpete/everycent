@@ -51,8 +51,7 @@ class Transaction < ApplicationRecord
   # The other household account in a transfer between two of our own accounts.
   belongs_to :transfer_account, class_name: 'BankAccount', optional: true
 
-  # BankAccount is tenant-scoped, so another household's account loads as nil.
-  validates :transfer_account, presence: true, if: :transfer_account_id?
+  validate :transfer_account_in_household, if: :transfer_account_id?
 
   before_save :check_status
   before_save :assign_budget_id
@@ -107,7 +106,7 @@ class Transaction < ApplicationRecord
         params[:transactions].each do |transaction_params|
           transaction_params[:bank_account_id] = params[:bank_account_id]
 
-          Transaction.create(transaction_params.except(:id))
+          Transaction.create!(transaction_params.except(:id))
         end
       end
 
@@ -180,6 +179,14 @@ class Transaction < ApplicationRecord
 
   def transfer?
     transfer_account_id.present?
+  end
+
+  # Compares households explicitly: with no tenant set (console, rake), the association
+  # isn't tenant-scoped, so it would happily load another household's account.
+  def transfer_account_in_household
+    return if transfer_account&.household_id == household_id
+
+    errors.add(:transfer_account, "must be one of this household's accounts")
   end
 
   def net_amount

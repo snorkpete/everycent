@@ -65,7 +65,7 @@ class TransactionsController < ApplicationController
     )
     result = service.call
     render json: result
-  rescue ImportValidation::ValidationError => e
+  rescue ImportValidation::ValidationError, ActiveRecord::RecordInvalid => e
     render json: { error: e.message }, status: :unprocessable_entity
   rescue ActiveRecord::RecordNotFound => e
     render json: { error: e.message }, status: :not_found
@@ -74,6 +74,8 @@ class TransactionsController < ApplicationController
   def create
     @transactions = Transaction.update_with_params(transaction_params)
     respond_with(@transactions, TransactionSerializer)
+  rescue ActiveRecord::RecordInvalid => e
+    render json: { error: e.message }, status: :unprocessable_entity
   end
 
   def update_all

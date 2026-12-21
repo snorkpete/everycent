@@ -749,6 +749,26 @@ describe('camt053Parser', () => {
           expect(result.accounts[0].transactions[0].transfer_account_id).toBe(3);
         });
 
+        it('does not treat a batch entry as a transfer, even if one payment in it is', () => {
+          const batch = transferEntry({
+            cdtDbt: 'DBIT',
+            counterpartyIban: 'NL44ABNA0555666777',
+          }).replace(
+            '</NtryDtls>',
+            `<TxDtls><RltdPties><Cdtr><Nm>Some Landlord</Nm></Cdtr><CdtrAcct><Id><IBAN>NL99UNKN0000000000</IBAN></Id></CdtrAcct></RltdPties></TxDtls></NtryDtls>`,
+          );
+          const xml = makeXml({ iban: 'NL62ABNA0123456789', entries: batch });
+          const result = parseCamt053Xml(
+            [xml],
+            defaultBankAccounts,
+            defaultStartDate,
+            defaultEndDate,
+          );
+          const transaction = result.accounts[0].transactions[0];
+          expect(transaction.transfer_account_id).toBeUndefined();
+          expect(transaction.description).not.toContain('Transfer to');
+        });
+
         it('does not link a transaction whose counterparty is not a household account', () => {
           const xml = makeXml({
             iban: 'NL62ABNA0123456789',

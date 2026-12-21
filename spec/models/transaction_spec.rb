@@ -99,11 +99,20 @@ RSpec.describe Transaction, :type => :model do
       original_count = Transaction.for_budget_and_bank(@budget.id, @bank_account.id).count
       expect(original_count).to eq 1
 
-      allow(Transaction).to receive(:create).and_raise(RuntimeError, "simulated failure")
+      allow(Transaction).to receive(:create!).and_raise(RuntimeError, "simulated failure")
 
       expect { Transaction.update_with_params(@params) rescue nil }.not_to change {
         Transaction.for_budget_and_bank(@budget.id, @bank_account.id).count
       }
+    end
+
+    it "rolls back instead of dropping a row that fails validation" do
+      other_household = create(:household)
+      foreign_account = ActsAsTenant.with_tenant(other_household) { create(:bank_account, household: other_household) }
+      @params[:transactions].first[:transfer_account_id] = foreign_account.id
+
+      expect { Transaction.update_with_params(@params) }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(Transaction.for_budget_and_bank(@budget.id, @bank_account.id).pluck(:description)).to eq ['inside']
     end
 
     describe "when Against Sink Funds" do
@@ -145,6 +154,18 @@ RSpec.describe Transaction, :type => :model do
 
       expect(transaction).not_to be_valid
       expect(transaction.errors[:transfer_account]).to be_present
+    end
+
+    it "rejects another household's account even when no tenant is set" do
+      other_household = create(:household)
+      other_account = ActsAsTenant.with_tenant(other_household) { create(:bank_account, household: other_household) }
+      own_account = create(:bank_account)
+
+      ActsAsTenant.without_tenant do
+        transaction = build(:transaction, household: @household, bank_account: own_account,
+                                          transfer_account_id: other_account.id)
+        expect(transaction).not_to be_valid
+      end
     end
   end
 

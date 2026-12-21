@@ -202,12 +202,15 @@ function extractDescription(ntry: Element): string {
 
 // -- Transfers between own accounts --------------------------------------------
 
-// The other side of the entry, when it is one of our own accounts.
+// The other side of the entry, when it is one of our own accounts. A batch entry
+// (several TxDtls) bundles payments to different parties, so it is never a transfer.
 function findTransferAccount(
   ntry: Element,
   cdtDbtInd: string,
   bankAccounts: CamtBankAccount[],
 ): CamtBankAccount | undefined {
+  if (ntry.getElementsByTagName('TxDtls').length !== 1) return undefined;
+
   const counterpartyPath = cdtDbtInd === 'DBIT' ? 'CdtrAcct>Id>IBAN' : 'DbtrAcct>Id>IBAN';
   const counterpartyIban = getTextContent(ntry, counterpartyPath);
   return counterpartyIban ? findAccountByIban(bankAccounts, counterpartyIban) : undefined;
