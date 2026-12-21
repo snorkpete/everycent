@@ -19,6 +19,7 @@ import {
 // Selectors
 const BACK_BTN = '[data-testid="back-btn"]';
 const VIEW_TRANSACTIONS_BTN = '[data-testid="view-transactions-btn"]';
+const WEEKLY_PACING_LINK = '[data-testid="weekly-pacing-link"]';
 const EDIT_BTN = '[data-testid="edit-btn"]';
 const SAVE_BTN = '[data-testid="save-btn"]';
 const CANCEL_BTN = '[data-testid="cancel-btn"]';
@@ -155,6 +156,33 @@ describe('BudgetPage', () => {
       const link = wrapper.find(VIEW_TRANSACTIONS_BTN);
 
       expect(link.attributes('href')).toBe('#/transactions?budget_id=213');
+    });
+  });
+
+  describe('toolbar — weekly pacing link', () => {
+    it('links to weekly pacing when this is the current budget', async () => {
+      vi.mocked(budgetApi.getCurrentBudgetId).mockResolvedValue(213);
+      const wrapper = createWrapper();
+      await flushPromises();
+
+      expect(wrapper.find(WEEKLY_PACING_LINK).attributes('href')).toBe('#/budgets/weekly');
+    });
+
+    it('hides the link for any other budget', async () => {
+      vi.mocked(budgetApi.getCurrentBudgetId).mockResolvedValue(999);
+      const wrapper = createWrapper();
+      await flushPromises();
+
+      expect(wrapper.find(WEEKLY_PACING_LINK).exists()).toBe(false);
+    });
+
+    it('hides the link, without an error, when the current budget cannot be loaded', async () => {
+      vi.mocked(budgetApi.getCurrentBudgetId).mockRejectedValue(new Error('Network down'));
+      const wrapper = createWrapper();
+      await flushPromises();
+
+      expect(wrapper.find(WEEKLY_PACING_LINK).exists()).toBe(false);
+      expect(mockNotifyError).not.toHaveBeenCalled();
     });
   });
 

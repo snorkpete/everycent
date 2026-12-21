@@ -17,6 +17,17 @@
     :href="transactionsHref"
     data-testid="view-transactions-btn"
   />
+  <Button
+    v-if="weeklyPacingHref"
+    v-tooltip="'See how this month\'s weekly allocations are pacing'"
+    icon="pi pi-calendar"
+    text
+    severity="secondary"
+    size="small"
+    as="a"
+    :href="weeklyPacingHref"
+    data-testid="weekly-pacing-btn"
+  />
 </template>
 
 <script setup lang="ts">
@@ -24,6 +35,7 @@ import Button from 'primevue/button';
 
 defineProps<{
   transactionsHref: string;
+  weeklyPacingHref?: string;
 }>();
 
 defineEmits<{
