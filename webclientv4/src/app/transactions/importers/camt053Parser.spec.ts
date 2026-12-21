@@ -735,6 +735,34 @@ describe('camt053Parser', () => {
           expect(description).toBe('Transfer to Rainy Day Fund');
         });
 
+        it('links the transaction to the other account', () => {
+          const xml = makeXml({
+            iban: 'NL62ABNA0123456789',
+            entries: transferEntry({ cdtDbt: 'DBIT', counterpartyIban: 'NL44ABNA0555666777' }),
+          });
+          const result = parseCamt053Xml(
+            [xml],
+            defaultBankAccounts,
+            defaultStartDate,
+            defaultEndDate,
+          );
+          expect(result.accounts[0].transactions[0].transfer_account_id).toBe(3);
+        });
+
+        it('does not link a transaction whose counterparty is not a household account', () => {
+          const xml = makeXml({
+            iban: 'NL62ABNA0123456789',
+            entries: transferEntry({ cdtDbt: 'DBIT', counterpartyIban: 'NL99UNKN0000000000' }),
+          });
+          const result = parseCamt053Xml(
+            [xml],
+            defaultBankAccounts,
+            defaultStartDate,
+            defaultEndDate,
+          );
+          expect(result.accounts[0].transactions[0].transfer_account_id).toBeUndefined();
+        });
+
         it('keeps the bank party name when the counterparty is not a household account', () => {
           const description = parseTransfer(
             transferEntry({

@@ -136,10 +136,13 @@ export const useTransactionStore = defineStore('transactions', () => {
     if (!selectedBudget.value?.id) return;
     if (!isAutoAllocateEligible(selectedBankAccount.value)) return;
 
-    // Only suggest for unallocated, non-deleted transactions
+    // Only suggest for unallocated, non-deleted transactions. Own-account transfers are
+    // left out: they're one-off budget moves, not a pattern.
     const candidates = transactions.value
       .map((tx, index) => ({ tx, index }))
-      .filter(({ tx }) => !tx.allocation_id && !tx.deleted && tx.description);
+      .filter(
+        ({ tx }) => !tx.allocation_id && !tx.deleted && tx.description && !tx.transfer_account_id,
+      );
 
     if (candidates.length === 0) return;
 

@@ -36,6 +36,7 @@ interface RawEntry {
   cdtDbtInd: string;
   valueDate: string;
   description: string;
+  transferAccountId: number | undefined;
 }
 
 // -- Zip extraction -----------------------------------------------------------
@@ -93,7 +94,10 @@ export function parseCamt053Xml(
         const amountStr = getTextContent(ntry, 'Amt') ?? '0';
         const cdtDbtInd = getTextContent(ntry, 'CdtDbtInd') ?? '';
         const valueDate = getDirectChildTextContent(ntry, 'ValDt', 'Dt') ?? '';
-        const description = extractDescription(ntry, cdtDbtInd, bankAccounts);
+        const transferAccount = findTransferAccount(ntry, cdtDbtInd, bankAccounts);
+        const description = transferAccount
+          ? transferDescription(ntry, cdtDbtInd, transferAccount)
+          : extractDescription(ntry);
 
         statement.entriesByRef.set(bankRef, {
           iban,
@@ -102,6 +106,7 @@ export function parseCamt053Xml(
           cdtDbtInd,
           valueDate,
           description,
+          transferAccountId: transferAccount?.id,
         });
       }
     }
@@ -127,6 +132,7 @@ export function parseCamt053Xml(
         withdrawal_amount: isDebit ? entry.amount : 0,
         deposit_amount: isDebit ? 0 : entry.amount,
         description: entry.description,
+        transfer_account_id: entry.transferAccountId,
         status,
         camt_imported: true,
       };
@@ -167,14 +173,7 @@ function amountToCents(amountStr: string): number {
 
 // -- Description extraction ---------------------------------------------------
 
-function extractDescription(
-  ntry: Element,
-  cdtDbtInd: string,
-  bankAccounts: CamtBankAccount[],
-): string {
-  const transferDescription = extractOwnAccountTransferDescription(ntry, cdtDbtInd, bankAccounts);
-  if (transferDescription) return transferDescription;
-
+function extractDescription(ntry: Element): string {
   const addtlNtryInf = getTextContent(ntry, 'AddtlNtryInf') ?? '';
 
   // BEA/GEA card payment pattern
@@ -201,24 +200,29 @@ function extractDescription(
   return addtlNtryInf.trim();
 }
 
-// The bank names the other side of a transfer inconsistently: its own nickname for the
-// receiving account, but the holder's name for the sender. So when the other account is
-// one of ours, name it by its Everycent name instead.
-function extractOwnAccountTransferDescription(
+// -- Transfers between own accounts --------------------------------------------
+
+// The other side of the entry, when it is one of our own accounts.
+function findTransferAccount(
   ntry: Element,
   cdtDbtInd: string,
   bankAccounts: CamtBankAccount[],
-): string | undefined {
-  const isDebit = cdtDbtInd === 'DBIT';
-  const counterpartyIban = getTextContent(ntry, isDebit ? 'CdtrAcct>Id>IBAN' : 'DbtrAcct>Id>IBAN');
-  if (!counterpartyIban) return undefined;
+): CamtBankAccount | undefined {
+  const counterpartyPath = cdtDbtInd === 'DBIT' ? 'CdtrAcct>Id>IBAN' : 'DbtrAcct>Id>IBAN';
+  const counterpartyIban = getTextContent(ntry, counterpartyPath);
+  return counterpartyIban ? findAccountByIban(bankAccounts, counterpartyIban) : undefined;
+}
 
-  const counterparty = findAccountByIban(bankAccounts, counterpartyIban);
-  if (!counterparty) return undefined;
-
-  const direction = isDebit ? 'to' : 'from';
+// The bank names the other side of a transfer inconsistently: its own nickname for the
+// receiving account, but the holder's name for the sender. So name it by its Everycent name.
+function transferDescription(
+  ntry: Element,
+  cdtDbtInd: string,
+  transferAccount: CamtBankAccount,
+): string {
+  const direction = cdtDbtInd === 'DBIT' ? 'to' : 'from';
   const remittanceInfo = getTextContent(ntry, 'RmtInf>Ustrd');
-  const description = `Transfer ${direction} ${counterparty.name}`;
+  const description = `Transfer ${direction} ${transferAccount.name}`;
   return remittanceInfo ? `${description} - ${remittanceInfo}` : description;
 }
 

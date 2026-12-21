@@ -14,6 +14,7 @@ export interface PreviewPayload {
       deposit_amount: number;
       bank_ref: string;
       status: string;
+      transfer_account_id: number | null;
     }[];
   }[];
 }
@@ -33,6 +34,7 @@ export interface SavePayload {
       camt_imported: boolean;
       deleted: boolean;
       allocation_id: number | null;
+      transfer_account_id: number | null;
     }[];
   }[];
 }
@@ -55,6 +57,7 @@ export function buildPreviewPayload(
           deposit_amount: t.deposit_amount ?? 0,
           bank_ref: t.bank_ref ?? '',
           status: t.status ?? 'paid',
+          transfer_account_id: t.transfer_account_id ?? null,
         })),
       })),
   };
