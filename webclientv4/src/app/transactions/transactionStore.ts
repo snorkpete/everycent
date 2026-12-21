@@ -21,6 +21,13 @@ export const useTransactionStore = defineStore('transactions', () => {
   const selectedBudget = ref<BudgetData | null>(null);
   const error = ref<string | null>(null);
 
+  // Both ids, once a budget and a bank account are selected.
+  const selectedIds = computed(() => {
+    const budgetId = selectedBudget.value?.id;
+    const bankAccountId = selectedBankAccount.value?.id;
+    return budgetId != null && bankAccountId != null ? { budgetId, bankAccountId } : null;
+  });
+
   async function fetchMetadata() {
     error.value = null;
     try {
@@ -65,15 +72,13 @@ export const useTransactionStore = defineStore('transactions', () => {
   }
 
   async function save(transactionsToSave: TransactionData[]) {
-    if (!selectedBankAccount.value || !selectedBudget.value) {
-      return;
-    }
+    const ids = selectedIds.value;
+    if (!ids) return;
 
     error.value = null;
     try {
       await transactionApi.save({
-        bankAccountId: selectedBankAccount.value.id!,
-        budgetId: selectedBudget.value.id!,
+        ...ids,
         transactions: transactionsToSave
           .filter((t) => !t.deleted)
           .map((t) => {
@@ -81,10 +86,7 @@ export const useTransactionStore = defineStore('transactions', () => {
             return rest;
           }),
       });
-      await fetch({
-        budgetId: selectedBudget.value.id!,
-        bankAccountId: selectedBankAccount.value.id!,
-      });
+      await fetch(ids);
     } catch (e: unknown) {
       error.value = e instanceof Error ? e.message : 'Failed to save transactions';
       throw e;
@@ -101,11 +103,8 @@ export const useTransactionStore = defineStore('transactions', () => {
 
   async function cancelEdit() {
     isEditMode.value = false;
-    if (selectedBankAccount.value && selectedBudget.value) {
-      await fetch({
-        budgetId: selectedBudget.value.id!,
-        bankAccountId: selectedBankAccount.value.id!,
-      });
+    if (selectedIds.value) {
+      await fetch(selectedIds.value);
     }
   }
 
@@ -138,15 +137,15 @@ export const useTransactionStore = defineStore('transactions', () => {
 
     // Only suggest for unallocated, non-deleted transactions. Own-account transfers are
     // left out: they're one-off budget moves, not a pattern.
-    const candidates = transactions.value
-      .map((tx, index) => ({ tx, index }))
-      .filter(
-        ({ tx }) => !tx.allocation_id && !tx.deleted && tx.description && !tx.transfer_account_id,
-      );
+    const candidates = transactions.value.flatMap((tx, index) =>
+      !tx.allocation_id && !tx.deleted && tx.description && !tx.transfer_account_id
+        ? [{ index, description: tx.description }]
+        : [],
+    );
 
     if (candidates.length === 0) return;
 
-    const descriptions = candidates.map(({ tx }) => tx.description!);
+    const descriptions = candidates.map((c) => c.description);
     const response = await budgetApi.autoAllocate(selectedBudget.value.id, descriptions);
 
     for (let i = 0; i < response.suggestions.length; i++) {
@@ -185,13 +184,9 @@ export const useTransactionStore = defineStore('transactions', () => {
   }
 
   async function refresh() {
-    if (!selectedBankAccount.value || !selectedBudget.value) {
-      return;
+    if (selectedIds.value) {
+      await fetch(selectedIds.value);
     }
-    await fetch({
-      budgetId: selectedBudget.value.id!,
-      bankAccountId: selectedBankAccount.value.id!,
-    });
   }
 
   return {
