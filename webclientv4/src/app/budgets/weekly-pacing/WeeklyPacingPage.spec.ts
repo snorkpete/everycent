@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { nextTick } from 'vue';
+import { nextTick, ref } from 'vue';
 import { mount, flushPromises, type VueWrapper } from '@vue/test-utils';
 import { setActivePinia, createPinia, type Pinia } from 'pinia';
 import PrimeVue from 'primevue/config';
@@ -10,6 +10,11 @@ import { buildWeeklyAllocation, buildWeeklyBudget } from '../../../test/factorie
 
 vi.mock('../../../api/api-gateway', () => ({
   default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn(), patch: vi.fn() },
+}));
+
+const isMobile = ref(false);
+vi.mock('../../shared/composables/useResponsive', () => ({
+  useResponsive: () => ({ isMobile, isCompact: ref(false) }),
 }));
 
 const mockNotifyError = vi.fn();
@@ -26,6 +31,7 @@ const OVER_COUNT = '[data-testid="week-summary-over-count"]';
 const WEEK_OPTION = '[data-testid="week-picker-option"]';
 const MODE_TOGGLE = '[data-testid="pacing-mode-toggle"]';
 const PACING_ROW = '[data-testid="pacing-row"]';
+const PACING_CARD = '[data-testid="pacing-card"]';
 
 const mockApiGateway = buildApiGatewayMock();
 
@@ -67,6 +73,7 @@ describe('WeeklyPacingPage', () => {
     pinia = createPinia();
     setActivePinia(pinia);
     vi.clearAllMocks();
+    isMobile.value = false;
     // Tue 1 Dec 2026: week 2 of the budget.
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 11, 1, 9, 0));
@@ -189,6 +196,39 @@ describe('WeeklyPacingPage', () => {
       const wrapper = await createLoadedWrapper();
 
       expect(wrapper.findAll(PACING_ROW)).toHaveLength(2);
+      expect(wrapper.find(PACING_CARD).exists()).toBe(false);
+    });
+  });
+
+  describe('on mobile', () => {
+    beforeEach(() => {
+      isMobile.value = true;
+    });
+
+    it('shows cards instead of rows, and the mobile toolbar', async () => {
+      const wrapper = await createLoadedWrapper();
+
+      expect(wrapper.findAll(PACING_CARD)).toHaveLength(2);
+      expect(wrapper.find(PACING_ROW).exists()).toBe(false);
+      expect(wrapper.find(BACK_LINK).attributes('href')).toBe('#/budgets/7');
+    });
+
+    it('switches mode from the mobile toolbar', async () => {
+      const wrapper = await createLoadedWrapper();
+
+      await chooseMode(wrapper, 'Even split');
+
+      expect(wrapper.find(EXPLAINER).text()).toContain('Even split');
+    });
+
+    it('chooses a week from an expanded card', async () => {
+      const wrapper = await createLoadedWrapper();
+      const card = wrapper.find(PACING_CARD);
+      await card.trigger('click');
+
+      await card.findAll('[data-testid="week-strip-cell"]')[0].trigger('click');
+
+      expect(wrapper.findAll(WEEK_OPTION)[0].attributes('aria-pressed')).toBe('true');
     });
   });
 });

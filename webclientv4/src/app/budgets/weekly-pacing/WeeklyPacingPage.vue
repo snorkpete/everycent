@@ -1,12 +1,15 @@
 <template>
   <EcPageLayout page-name="weekly-pacing">
-    <template #toolbar-left>
+    <template v-if="isMobile" #toolbar>
+      <WeeklyPacingToolbarMobile v-model:mode="mode" :budget-href="budgetHref" />
+    </template>
+    <template v-if="!isMobile" #toolbar-left>
       <a :href="budgetHref" class="back-link" data-testid="back-to-budget-link">
         <i class="pi pi-arrow-left" aria-hidden="true"></i>
         Back to Budget
       </a>
     </template>
-    <template #toolbar-right>
+    <template v-if="!isMobile" #toolbar-right>
       <WeeklyPacingModeToggle v-model="mode" />
     </template>
 
@@ -64,7 +67,14 @@
           </div>
         </div>
 
+        <WeeklyPacingListMobile
+          v-if="isMobile"
+          :groups="groups"
+          :selected-week-index="selectedWeekIndex"
+          @select-week="selectWeek"
+        />
         <WeeklyPacingList
+          v-else
           :groups="groups"
           :selected-week-index="selectedWeekIndex"
           @select-week="selectWeek"
@@ -81,6 +91,7 @@ import EcStatusMessage from '../../shared/layout/EcStatusMessage.vue';
 import EcMoneyDisplay from '../../shared/form/money-field/EcMoneyDisplay.vue';
 import { HighlightMode } from '../../shared/constants/highlightMode';
 import { Emphasis } from '../../shared/constants/emphasis';
+import { useResponsive } from '../../shared/composables/useResponsive';
 import { useHeadingStore } from '../../toolbar/headingStore';
 import { useNotifications } from '../../notifications/useNotifications';
 import { useWeeklyPacingStore } from './weeklyPacingStore';
@@ -89,8 +100,11 @@ import { todayIsoDate } from './weekLabels';
 import { PacingMode, WeekTiming } from './weeklyPacing.types';
 import WeeklyPacingWeekPicker from './WeeklyPacingWeekPicker.vue';
 import WeeklyPacingList from './WeeklyPacingList.vue';
+import WeeklyPacingListMobile from './WeeklyPacingListMobile.vue';
 import WeeklyPacingModeToggle from './WeeklyPacingModeToggle.vue';
+import WeeklyPacingToolbarMobile from './WeeklyPacingToolbarMobile.vue';
 
+const { isMobile } = useResponsive();
 const store = useWeeklyPacingStore();
 const headingStore = useHeadingStore();
 const notifications = useNotifications();
@@ -204,6 +218,16 @@ onMounted(async () => {
   flex-direction: column;
   align-items: flex-start;
   gap: 0.125rem;
+}
+
+@media (max-width: 640px) {
+  .week-summary {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .week-summary__item--headline {
+    grid-column: 1 / -1;
+  }
 }
 
 .week-summary__label {
