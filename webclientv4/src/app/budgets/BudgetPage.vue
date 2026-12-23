@@ -4,6 +4,7 @@
     <template v-if="isMobile" #toolbar>
       <BudgetPageToolbarMobile
         :transactions-href="`#/transactions?budget_id=${route.params.id}`"
+        :weekly-pacing-href="store.isCurrentBudget ? '#/budgets/weekly' : undefined"
         @back="router.push('/budgets')"
       />
       <template v-if="!store.isEditMode">
@@ -36,6 +37,13 @@
         class="view-transactions-link"
         data-testid="view-transactions-btn"
         >View Transactions</a
+      >
+      <a
+        v-if="store.isCurrentBudget"
+        href="#/budgets/weekly"
+        class="view-transactions-link"
+        data-testid="weekly-pacing-link"
+        >Weekly Pacing</a
       >
     </template>
     <template v-if="!isMobile" #toolbar-right>
@@ -107,6 +115,8 @@ function updateHeading() {
 
 onMounted(async () => {
   const budgetId = Number(route.params.id);
+  // Only decides whether to show the Weekly Pacing link; the page works without it.
+  store.fetchCurrentBudgetId().catch(() => {});
   await Promise.all([store.fetch(budgetId), settingsStore.fetchAll()]);
   updateHeading();
 });
