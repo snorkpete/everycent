@@ -17,23 +17,23 @@
 import { reactive, watch } from 'vue';
 import EcFormDialog from '../shared/form/form-dialog/EcFormDialog.vue';
 import EcTextField from '../shared/form/text-field/EcTextField.vue';
-import type { InstitutionData } from './institution.types';
+import type { NewInstitutionData } from './institution.types';
 
 const props = defineProps<{
   visible: boolean;
-  institution: InstitutionData;
+  institution: NewInstitutionData;
   initialEditMode: boolean;
 }>();
 
 const emit = defineEmits<{
   'update:visible': [value: boolean];
-  save: [institution: InstitutionData];
+  save: [institution: NewInstitutionData];
 }>();
 
-function toFormData(institution: InstitutionData) {
+function toFormData(institution: NewInstitutionData) {
   return {
     id: institution.id,
-    name: institution.name ?? '',
+    name: institution.name,
   };
 }
 

@@ -162,9 +162,7 @@ const isLinkableLoan = computed(
 );
 
 const institutionItems = computed<ListItem[]>(() =>
-  props.institutions
-    .filter((i): i is { id: number; name: string } => i.id != null && i.name != null)
-    .map((i) => ({ id: i.id, name: i.name })),
+  props.institutions.map((i) => ({ id: i.id, name: i.name })),
 );
 
 const linkableAssetItems = computed<ListItem[]>(() =>

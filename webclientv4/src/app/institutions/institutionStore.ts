@@ -1,7 +1,7 @@
 import { ref } from 'vue';
 import { defineStore } from 'pinia';
 import { institutionApi } from './institutionApi';
-import type { InstitutionData } from './institution.types';
+import type { InstitutionData, NewInstitutionData } from './institution.types';
 
 export const useInstitutionStore = defineStore('institutions', () => {
   const institutions = ref<InstitutionData[]>([]);
@@ -20,12 +20,13 @@ export const useInstitutionStore = defineStore('institutions', () => {
     }
   }
 
-  async function save(institution: InstitutionData) {
+  async function save(institution: NewInstitutionData) {
     loading.value = true;
     error.value = null;
     try {
-      if (institution.id) {
-        await institutionApi.update(institution as InstitutionData & { id: number });
+      const { id } = institution;
+      if (id != null) {
+        await institutionApi.update({ ...institution, id });
       } else {
         await institutionApi.create(institution);
       }
