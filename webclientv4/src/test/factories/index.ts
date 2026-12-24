@@ -28,5 +28,6 @@ export {
   buildBudgetWeeks,
   buildWeeklyAllocation,
   buildWeeklyBudget,
+  buildPacingGroups,
   buildWeekPacing,
 } from './weeklyPacingFactory';
