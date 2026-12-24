@@ -109,12 +109,12 @@ import EcTextField from '../shared/form/text-field/EcTextField.vue';
 import EcListField from '../shared/form/list-field/EcListField.vue';
 import EcMoneyField from '../shared/form/money-field/EcMoneyField.vue';
 import type { ListItem } from '../shared/form/list-field/ec-list-field.types';
-import type { BankAccountData, BankAccountDraft, BankAccountFormData } from './bankAccount.types';
+import type { BankAccountData, NewBankAccountData, BankAccountFormData } from './bankAccount.types';
 import type { InstitutionData } from '../institutions/institution.types';
 
 const props = defineProps<{
   visible: boolean;
-  bankAccount: BankAccountDraft;
+  bankAccount: NewBankAccountData;
   institutions: InstitutionData[];
   bankAccounts: BankAccountData[];
   initialEditMode: boolean;
@@ -122,10 +122,10 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:visible': [value: boolean];
-  save: [account: BankAccountDraft];
+  save: [account: NewBankAccountData];
 }>();
 
-function toBankAccountFormData(account: BankAccountDraft): BankAccountFormData {
+function toBankAccountFormData(account: NewBankAccountData): BankAccountFormData {
   return {
     id: account.id,
     name: account.name,
@@ -208,7 +208,7 @@ const statuses: ListItem[] = [
   { id: 'closed', name: 'Closed' },
 ];
 
-function toBankAccountDraft(form: BankAccountFormData): BankAccountDraft {
+function toNewBankAccountData(form: BankAccountFormData): NewBankAccountData {
   return {
     id: form.id,
     name: form.name,
@@ -231,7 +231,7 @@ function toBankAccountDraft(form: BankAccountFormData): BankAccountDraft {
 }
 
 function saveChanges() {
-  emit('save', toBankAccountDraft(formData));
+  emit('save', toNewBankAccountData(formData));
 }
 
 function cancel() {

@@ -35,7 +35,7 @@ export interface BankAccountData {
 }
 
 /** An account being created or edited: a new one has no id yet. */
-export type BankAccountDraft = Omit<BankAccountData, 'id'> & { id?: number };
+export type NewBankAccountData = Omit<BankAccountData, 'id'> & { id?: number };
 
 export interface AccountTransferData {
   from: number;
