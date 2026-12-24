@@ -76,6 +76,8 @@ Domain words with compressed definitions, loaded at session start. Follow the li
 
 **user** — A person who logs in. Belongs to one household; a household can have several (this one has two). Email is the sole Google-login join key. Most columns are dead devise residue. · [tables/users.md](tables/users.md)
 
+**weekly-budget** — Also called weekly pacing (the page's name). A page that splits the current budget into Saturday-to-Friday weeks and shows, for allocations flagged is_cumulative, each week's allowance against what was spent, so spending can be corrected mid-month. Rolling or even-split allowances. · [concepts/weekly-budget.md](concepts/weekly-budget.md)
+
 **zero-based-budgeting** — Core philosophy: every cent gets a job. In practice the unallocated remainder is deliberate discretionary money split among household members — see discretionary money & the budget gap. · [concepts/zero-based-budgeting.md](concepts/zero-based-budgeting.md)
 
 
@@ -95,5 +97,3 @@ Domain words with compressed definitions, loaded at session start. Follow the li
 **recurring-allocation** _(dead)_ — Templates for auto-populating new budgets. Never truly implemented — copy budget replaced the need. Dead code / DB artifacts. · [concepts/recurring-allocation.md](concepts/recurring-allocation.md)
 
 **standing-order** _(dead)_ — Allocation tied to a specific bank account for recurring fixed payments; originally solved cash-flow routing between personal and joint accounts. · [concepts/standing-order.md](concepts/standing-order.md)
-
-**weekly-budget** _(partial)_ — Alternative view splitting a monthly budget into weeks with proportional allocation distribution. Partially implemented; stalled. · [concepts/weekly-budget.md](concepts/weekly-budget.md)
