@@ -5,7 +5,6 @@ import EcItemList from './EcItemList.vue';
 interface TestItem {
   id: number;
   name: string;
-  [key: string]: unknown;
 }
 
 const items: TestItem[] = [
@@ -17,7 +16,6 @@ const items: TestItem[] = [
 function createWrapper(
   options: {
     items?: TestItem[];
-    keyField?: string;
     actionsRight?: boolean;
     actionsPosition?: 'top' | 'bottom';
     slots?: Record<string, string>;
@@ -26,7 +24,6 @@ function createWrapper(
   return mount(EcItemList, {
     props: {
       items: options.items ?? items,
-      ...(options.keyField !== undefined && { keyField: options.keyField }),
       ...(options.actionsRight !== undefined && { actionsRight: options.actionsRight }),
       ...(options.actionsPosition !== undefined && { actionsPosition: options.actionsPosition }),
     },
@@ -67,30 +64,6 @@ describe('EcItemList', () => {
 
       expect(wrapper.find('ul.ec-item-list').exists()).toBe(true);
       expect(wrapper.findAll('li.ec-item-list__item')).toHaveLength(0);
-    });
-  });
-
-  describe('keyField', () => {
-    it('uses id as the default key field', () => {
-      const wrapper = createWrapper();
-
-      const listItems = wrapper.findAll('li.ec-item-list__item');
-      expect(listItems).toHaveLength(3);
-    });
-
-    it('uses a custom key field when provided', () => {
-      const wrapper = createWrapper({
-        items: [
-          { id: 1, name: 'Alpha', code: 'A' },
-          { id: 2, name: 'Beta', code: 'B' },
-        ],
-        keyField: 'code',
-      });
-
-      const listItems = wrapper.findAll('li.ec-item-list__item');
-      expect(listItems).toHaveLength(2);
-      expect(listItems[0].text()).toContain('Alpha');
-      expect(listItems[1].text()).toContain('Beta');
     });
   });
 

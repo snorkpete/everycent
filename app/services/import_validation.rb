@@ -24,7 +24,9 @@ module ImportValidation
     end
   end
 
+  # Keep in step with webclientv4's normalizeIban: bank files and typed-in account
+  # numbers differ in spacing and letter case.
   def normalize_iban(value)
-    value.to_s.gsub(/\s/, '')
+    value.to_s.gsub(/\s/, '').upcase
   end
 end

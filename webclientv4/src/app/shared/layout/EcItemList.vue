@@ -14,24 +14,30 @@
     </div>
 
     <ul class="ec-item-list" :class="{ 'ec-item-list--actions-right': actionsRight }">
-      <li v-for="item in items" :key="String(item[keyField])" class="ec-item-list__item">
+      <li v-for="item in items" :key="item.id" class="ec-item-list__item">
         <slot name="item" :item="item" />
       </li>
     </ul>
   </div>
 </template>
 
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends { id?: number }">
 const {
   items,
-  keyField = 'id',
   actionsRight = true,
   actionsPosition = 'top',
 } = defineProps<{
-  items: Record<string, unknown>[];
-  keyField?: string;
+  items: T[];
   actionsRight?: boolean;
   actionsPosition?: 'top' | 'bottom';
+}>();
+
+// Types the slots so each page's #item slot receives its own item type (T) instead of
+// an untyped record — this is what lets pages drop their `as XxxData` casts.
+defineSlots<{
+  item(props: { item: T }): unknown;
+  controls?(): unknown;
+  'page-actions'?(): unknown;
 }>();
 </script>
 

@@ -1,6 +1,6 @@
 <template>
   <EcPageLayout page-name="institutions">
-    <EcItemList :items="store.institutions" key-field="id">
+    <EcItemList :items="store.institutions">
       <template #item="{ item: institution }">
         <a
           class="institution-name"

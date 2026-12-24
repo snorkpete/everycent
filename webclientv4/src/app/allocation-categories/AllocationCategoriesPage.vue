@@ -1,6 +1,6 @@
 <template>
   <EcPageLayout page-name="allocation-categories">
-    <EcItemList :items="store.allocationCategories" key-field="id">
+    <EcItemList :items="store.allocationCategories">
       <template #item="{ item: category }">
         <span class="category-name-row">
           <a

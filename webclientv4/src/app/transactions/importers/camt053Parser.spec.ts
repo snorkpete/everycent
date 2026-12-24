@@ -71,6 +71,39 @@ function sepaEntry(opts: {
 </Ntry>`;
 }
 
+function transferEntry(opts: {
+  cdtDbt: 'DBIT' | 'CRDT';
+  counterpartyIban: string;
+  counterpartyName?: string;
+  remittanceInfo?: string;
+}): string {
+  // Outgoing transfers name the receiving account (Cdtr); incoming ones the sender (Dbtr).
+  const party = opts.cdtDbt === 'DBIT' ? 'Cdtr' : 'Dbtr';
+  const remittance =
+    opts.remittanceInfo === undefined
+      ? ''
+      : `<RmtInf><Ustrd>${opts.remittanceInfo}</Ustrd></RmtInf>`;
+  return `
+<Ntry>
+  <Amt Ccy="EUR">000000000000100.00</Amt>
+  <CdtDbtInd>${opts.cdtDbt}</CdtDbtInd>
+  <BookgDt><Dt>2026-02-20</Dt></BookgDt>
+  <ValDt><Dt>2026-02-20</Dt></ValDt>
+  <AcctSvcrRef>REF_TRANSFER</AcctSvcrRef>
+  <BkTxCd><Prtry><Cd>N658</Cd></Prtry></BkTxCd>
+  <NtryDtls>
+    <TxDtls>
+      <RltdPties>
+        <${party}><Nm>${opts.counterpartyName ?? 'A HOLDER'}</Nm></${party}>
+        <${party}Acct><Id><IBAN>${opts.counterpartyIban}</IBAN></Id></${party}Acct>
+      </RltdPties>
+      ${remittance}
+    </TxDtls>
+  </NtryDtls>
+  <AddtlNtryInf>/TRTP/SEPA OVERBOEKING/NAME/${opts.counterpartyName ?? 'A HOLDER'}</AddtlNtryInf>
+</Ntry>`;
+}
+
 function internationalEntry(opts: {
   ref?: string;
   amount?: string;
@@ -93,8 +126,9 @@ function internationalEntry(opts: {
 }
 
 const defaultBankAccounts = [
-  { id: 1, accountNo: 'NL62ABNA0123456789', accountType: 'checking' },
-  { id: 2, accountNo: 'NL91ABNA9876543210', accountType: 'credit_card' },
+  { id: 1, accountNo: 'NL62ABNA0123456789', accountType: 'checking', name: 'Everyday' },
+  { id: 2, accountNo: 'NL91ABNA9876543210', accountType: 'credit_card', name: 'Card' },
+  { id: 3, accountNo: 'NL44ABNA0555666777', accountType: 'sink_fund', name: 'Rainy Day Fund' },
 ];
 
 const defaultStartDate = '2026-02-01';
@@ -223,7 +257,7 @@ describe('camt053Parser', () => {
           entries: beaEntry({}),
         });
         const spacedAccounts = [
-          { id: 1, accountNo: 'NL62 ABNA 0123 4567 89', accountType: 'checking' },
+          { id: 1, accountNo: 'NL62 ABNA 0123 4567 89', accountType: 'checking', name: 'Everyday' },
         ];
         const result = parseCamt053Xml([xml], spacedAccounts, defaultStartDate, defaultEndDate);
         expect(result.accounts[0].bankAccountId).toBe(1);
@@ -249,7 +283,7 @@ describe('camt053Parser', () => {
           entries: beaEntry({}),
         });
         const spacedAccounts = [
-          { id: 1, accountNo: 'NL62 ABNA 0123 4567 89', accountType: 'checking' },
+          { id: 1, accountNo: 'NL62 ABNA 0123 4567 89', accountType: 'checking', name: 'Everyday' },
         ];
         const result = parseCamt053Xml([xml], spacedAccounts, defaultStartDate, defaultEndDate);
         expect(result.accounts[0].bankAccountId).toBe(1);
@@ -639,6 +673,77 @@ describe('camt053Parser', () => {
             defaultEndDate,
           );
           expect(result.accounts[0].transactions[0].description).toBe('Energiedirect BV');
+        });
+      });
+
+      describe('transfers between own accounts', () => {
+        function parseTransfer(entry: string): string | undefined {
+          const xml = makeXml({ iban: 'NL62ABNA0123456789', entries: entry });
+          const result = parseCamt053Xml(
+            [xml],
+            defaultBankAccounts,
+            defaultStartDate,
+            defaultEndDate,
+          );
+          return result.accounts[0].transactions[0].description;
+        }
+
+        it('names the receiving account for an outgoing transfer', () => {
+          const description = parseTransfer(
+            transferEntry({
+              cdtDbt: 'DBIT',
+              counterpartyIban: 'NL44ABNA0555666777',
+              counterpartyName: 'BANK NICKNAME',
+            }),
+          );
+          expect(description).toBe('Transfer to Rainy Day Fund');
+        });
+
+        it('names the sending account for an incoming transfer', () => {
+          const description = parseTransfer(
+            transferEntry({
+              cdtDbt: 'CRDT',
+              counterpartyIban: 'NL44ABNA0555666777',
+              counterpartyName: 'A HOLDER',
+            }),
+          );
+          expect(description).toBe('Transfer from Rainy Day Fund');
+        });
+
+        it('appends the remittance information', () => {
+          const description = parseTransfer(
+            transferEntry({
+              cdtDbt: 'DBIT',
+              counterpartyIban: 'NL44ABNA0555666777',
+              remittanceInfo: 'New bicycle',
+            }),
+          );
+          expect(description).toBe('Transfer to Rainy Day Fund - New bicycle');
+        });
+
+        it('matches the counterparty IBAN ignoring spaces', () => {
+          const description = parseTransfer(
+            transferEntry({ cdtDbt: 'DBIT', counterpartyIban: 'NL44 ABNA 0555 6667 77' }),
+          );
+          expect(description).toBe('Transfer to Rainy Day Fund');
+        });
+
+        it('matches the counterparty IBAN ignoring letter case', () => {
+          const description = parseTransfer(
+            transferEntry({ cdtDbt: 'DBIT', counterpartyIban: 'nl44abna0555666777' }),
+          );
+          expect(description).toBe('Transfer to Rainy Day Fund');
+        });
+
+        it('keeps the bank party name when the counterparty is not a household account', () => {
+          const description = parseTransfer(
+            transferEntry({
+              cdtDbt: 'DBIT',
+              counterpartyIban: 'NL99UNKN0000000000',
+              counterpartyName: 'Some Landlord',
+            }),
+          );
+          expect(description).toBe('Some Landlord');
         });
       });
 

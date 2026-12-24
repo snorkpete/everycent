@@ -128,7 +128,7 @@ const emit = defineEmits<{
 function toBankAccountFormData(account: BankAccountData): BankAccountFormData {
   return {
     id: account.id,
-    name: account.name ?? '',
+    name: account.name,
     account_type: account.account_type,
     account_type_description: account.account_type_description ?? '',
     account_category: account.account_category,
@@ -170,12 +170,11 @@ const institutionItems = computed<ListItem[]>(() =>
 const linkableAssetItems = computed<ListItem[]>(() =>
   props.bankAccounts
     .filter(
-      (a): a is BankAccountData & { id: number; name: string } =>
+      (a): a is BankAccountData & { id: number } =>
         a.account_category === 'asset' &&
         a.is_cash === false &&
         a.status === 'open' &&
-        a.id != null &&
-        a.name != null,
+        a.id != null,
     )
     .sort((a, b) => a.name.localeCompare(b.name))
     .map((a) => ({ id: a.id, name: a.name })),

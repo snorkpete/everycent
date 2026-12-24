@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { setActivePinia, createPinia } from 'pinia';
 import { isAutoAllocateEligible } from './isAutoAllocateEligible';
 import { useSettingsStore } from '../settings/settingsStore';
-import type { BankAccountData } from './bankAccount.types';
+import { buildBankAccount } from '../../test/factories/bankAccountFactory';
 
 describe('isAutoAllocateEligible', () => {
   beforeEach(() => {
@@ -14,7 +14,7 @@ describe('isAutoAllocateEligible', () => {
   });
 
   it('returns true when account is a credit card', () => {
-    const account: BankAccountData = { id: 1, is_credit_card: true };
+    const account = buildBankAccount({ id: 1, is_credit_card: true });
     expect(isAutoAllocateEligible(account)).toBe(true);
   });
 
@@ -22,7 +22,7 @@ describe('isAutoAllocateEligible', () => {
     const settingsStore = useSettingsStore();
     settingsStore.settings = { primary_budget_account_id: 5 };
 
-    const account: BankAccountData = { id: 5, is_credit_card: false };
+    const account = buildBankAccount({ id: 5, is_credit_card: false });
     expect(isAutoAllocateEligible(account)).toBe(true);
   });
 
@@ -30,7 +30,7 @@ describe('isAutoAllocateEligible', () => {
     const settingsStore = useSettingsStore();
     settingsStore.settings = { primary_budget_account_id: 5 };
 
-    const account: BankAccountData = { id: 99, is_credit_card: false };
+    const account = buildBankAccount({ id: 99, is_credit_card: false });
     expect(isAutoAllocateEligible(account)).toBe(false);
   });
 });

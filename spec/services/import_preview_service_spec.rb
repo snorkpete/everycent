@@ -80,6 +80,19 @@ RSpec.describe ImportPreviewService do
       expect { service.call }.not_to raise_error
     end
 
+    it "passes when IBAN and account_no differ only in spacing and letter case" do
+      params = [
+        ActionController::Parameters.new(
+          bank_account_id: bank_account.id,
+          iban: "nl00 abna 0000 0000 01",
+          transactions: []
+        )
+      ]
+
+      service = ImportPreviewService.new(budget: budget, bank_accounts_params: params)
+      expect { service.call }.not_to raise_error
+    end
+
     it "passes when both IBAN and account_no are blank" do
       bank_account.update!(account_no: nil)
       params = [
