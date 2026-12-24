@@ -27,6 +27,13 @@ describe('BudgetPageToolbarMobile', () => {
   });
 
   describe('layout', () => {
+    it('shows each button as a PrimeVue icon button', () => {
+      const wrapper = createWrapper();
+
+      expect(wrapper.find(`${BACK_BTN} .pi-arrow-left`).exists()).toBe(true);
+      expect(wrapper.find(`${VIEW_TRANSACTIONS_BTN} .pi-list`).exists()).toBe(true);
+    });
+
     it('renders the Back button', () => {
       const wrapper = createWrapper();
 

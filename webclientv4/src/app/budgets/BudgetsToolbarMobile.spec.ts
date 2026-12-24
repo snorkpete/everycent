@@ -24,6 +24,14 @@ describe('BudgetsToolbarMobile', () => {
     setActivePinia(pinia);
   });
   describe('layout', () => {
+    it('shows each button as a PrimeVue icon button', () => {
+      const wrapper = createWrapper();
+
+      expect(wrapper.find(`${ADD_BTN} .pi-plus`).exists()).toBe(true);
+      expect(wrapper.find(`${REOPEN_BTN} .pi-history`).exists()).toBe(true);
+      expect(wrapper.find(`${REFRESH_BTN} .pi-refresh`).exists()).toBe(true);
+    });
+
     it('renders the Add New Budget button', () => {
       const wrapper = createWrapper();
 
