@@ -9,6 +9,7 @@ import { useTransactionStore } from './transactionStore';
 import type { TransactionData, AllocationData, SinkFundAllocationData } from './transaction.types';
 import type { BankAccountData } from '../bank-accounts/bankAccount.types';
 import type { ListItem } from '../shared/form/list-field/ec-list-field.types';
+import { buildAllocationCategory } from '../../test/factories';
 
 const TRANSACTION_CARD = '[data-testid="transaction-card"]';
 const ADD_BTN = '[data-testid="add-btn"]';
@@ -56,7 +57,7 @@ const sampleAllocations: AllocationData[] = [
     name: 'Food',
     amount: 20000,
     allocation_category_id: 1,
-    allocation_category: { id: 1, name: 'Living' },
+    allocation_category: buildAllocationCategory({ id: 1, name: 'Living' }),
   },
 ];
 

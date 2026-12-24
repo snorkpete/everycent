@@ -4,6 +4,7 @@ import { useSettingsStore } from './settingsStore';
 import { settingsApi } from './settingsApi';
 import { bankAccountApi } from '../bank-accounts/bankAccountApi';
 import { allocationCategoryApi } from '../allocation-categories/allocationCategoryApi';
+import { buildAllocationCategory } from '../../test/factories';
 
 vi.mock('./settingsApi', () => ({
   settingsApi: {
@@ -34,7 +35,7 @@ describe('settingsStore', () => {
     it('fetches and stores settings, bank accounts, and allocation categories', async () => {
       const loadedSettings = { family_type: 'couple' as const, husband: 'John', wife: 'Jane' };
       const loadedAccounts = [{ id: 1, name: 'Savings' }];
-      const loadedCategories = [{ id: 2, name: 'Groceries' }];
+      const loadedCategories = [buildAllocationCategory({ id: 2, name: 'Groceries' })];
 
       vi.mocked(settingsApi.get).mockResolvedValue(loadedSettings);
       vi.mocked(bankAccountApi.getOpen).mockResolvedValue(loadedAccounts);
@@ -124,6 +125,5 @@ describe('settingsStore', () => {
 
       expect(store.error).toBe('Failed to save settings');
     });
-
   });
 });

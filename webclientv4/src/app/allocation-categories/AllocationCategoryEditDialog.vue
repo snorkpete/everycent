@@ -52,7 +52,7 @@ function toFormData(category: NewAllocationCategoryData) {
   return {
     id: category.id,
     name: category.name,
-    budget_role: category.budget_role ?? 'spending',
+    budget_role: category.budget_role,
   };
 }
 

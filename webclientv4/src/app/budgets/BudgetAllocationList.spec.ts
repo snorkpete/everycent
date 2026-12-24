@@ -12,6 +12,7 @@ import type { AllocationData } from '../transactions/transaction.types';
 import { getTooltipValue } from '../../test/tooltip-helper';
 
 import { DialogStub } from '../../test/stubs';
+import { buildAllocationCategory } from '../../test/factories';
 
 // Selectors
 const CATEGORY_HEADER = (id: number) => `[data-testid="category-header-${id}"]`;
@@ -30,8 +31,8 @@ const VARIABLE_ONLY_TOGGLE = '[data-testid="variable-only-toggle"]';
 const FIXED_SUBTOTAL = (id: number) => `[data-testid="fixed-subtotal-${id}"]`;
 
 const categories: AllocationCategoryData[] = [
-  { id: 10, name: 'Essentials' },
-  { id: 20, name: 'Lifestyle' },
+  buildAllocationCategory({ id: 10, name: 'Essentials' }),
+  buildAllocationCategory({ id: 20, name: 'Lifestyle' }),
 ];
 
 function buildAllocations(): AllocationData[] {

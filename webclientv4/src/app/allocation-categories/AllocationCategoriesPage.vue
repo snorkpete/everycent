@@ -11,7 +11,7 @@
             >{{ category.name }}</a
           >
           <span class="role-badge" :data-testid="`role-badge-${category.id}`">{{
-            roleBadgeLabel(category.budget_role ?? 'spending')
+            roleBadgeLabel(category.budget_role)
           }}</span>
         </span>
         <Button
@@ -63,7 +63,7 @@ const headingStore = useHeadingStore();
 const notifications = useNotifications();
 
 const dialogVisible = ref(false);
-const selectedCategory = ref<NewAllocationCategoryData>({ name: '' });
+const selectedCategory = ref<NewAllocationCategoryData>({ name: '', budget_role: 'spending' });
 const dialogEditMode = ref(false);
 
 onMounted(() => {
@@ -82,7 +82,7 @@ function editCategory(category: AllocationCategoryData) {
 }
 
 function addCategory() {
-  selectedCategory.value = { name: '' };
+  selectedCategory.value = { name: '', budget_role: 'spending' };
   dialogEditMode.value = true;
   dialogVisible.value = true;
 }

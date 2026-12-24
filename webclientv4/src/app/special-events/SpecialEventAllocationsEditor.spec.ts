@@ -8,6 +8,7 @@ import type { SpecialEventData, SpecialEventAllocationData } from './specialEven
 import type { AllocationData } from '../transactions/transaction.types';
 import type { BudgetData } from '../budgets/budget.types';
 import type { AllocationCategoryData } from '../allocation-categories/allocationCategory.types';
+import { buildAllocationCategory } from '../../test/factories';
 
 // --- Mock heading store ---
 const mockSetHeading = vi.fn();
@@ -75,9 +76,9 @@ const testBudgets: BudgetData[] = [
 ];
 
 const testCategories: AllocationCategoryData[] = [
-  { id: 1, name: 'Entertainment' },
-  { id: 2, name: 'Food' },
-  { id: 3, name: 'Transport' },
+  buildAllocationCategory({ id: 1, name: 'Entertainment' }),
+  buildAllocationCategory({ id: 2, name: 'Food' }),
+  buildAllocationCategory({ id: 3, name: 'Transport' }),
 ];
 
 const testBudgetAllocations: AllocationData[] = [
@@ -88,7 +89,7 @@ const testBudgetAllocations: AllocationData[] = [
     spent: 80000,
     budget_id: 100,
     allocation_category_id: 1,
-    allocation_category: { id: 1, name: 'Entertainment' },
+    allocation_category: buildAllocationCategory({ id: 1, name: 'Entertainment' }),
     budget_name: 'March 2026',
   },
   {
@@ -98,7 +99,7 @@ const testBudgetAllocations: AllocationData[] = [
     spent: 45000,
     budget_id: 100,
     allocation_category_id: 2,
-    allocation_category: { id: 2, name: 'Food' },
+    allocation_category: buildAllocationCategory({ id: 2, name: 'Food' }),
     budget_name: 'March 2026',
   },
   {
@@ -108,7 +109,7 @@ const testBudgetAllocations: AllocationData[] = [
     spent: 25000,
     budget_id: 100,
     allocation_category_id: 1,
-    allocation_category: { id: 1, name: 'Entertainment' },
+    allocation_category: buildAllocationCategory({ id: 1, name: 'Entertainment' }),
     budget_name: 'March 2026',
   },
   {
@@ -128,7 +129,7 @@ const testBudgetAllocations: AllocationData[] = [
     spent: 90000,
     budget_id: 100,
     allocation_category_id: 1,
-    allocation_category: { id: 1, name: 'Entertainment' },
+    allocation_category: buildAllocationCategory({ id: 1, name: 'Entertainment' }),
     budget_name: 'March 2026',
     special_event_id: 7,
   },

@@ -21,7 +21,7 @@ export interface AllocationCategoryData {
   id: number;
   name: string;
   percentage?: number;
-  budget_role?: BudgetRole;
+  budget_role: BudgetRole;
 }
 
 /** A category being created or edited: a new one has no id yet. */

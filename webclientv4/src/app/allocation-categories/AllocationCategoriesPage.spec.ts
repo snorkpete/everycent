@@ -150,7 +150,7 @@ describe('AllocationCategoriesPage', () => {
 
       const dialog = wrapper.findComponent({ name: 'AllocationCategoryEditDialog' });
       expect(dialog.props('visible')).toBe(true);
-      expect(dialog.props('allocationCategory')).toEqual({ name: '' });
+      expect(dialog.props('allocationCategory')).toEqual({ name: '', budget_role: 'spending' });
     });
 
     it('opens the dialog in edit mode', async () => {

@@ -10,6 +10,7 @@ import { transactionApi } from './transactionApi';
 import type { BankAccountData } from '../bank-accounts/bankAccount.types';
 import type { AllocationData, BudgetData, SinkFundAllocationData } from './transaction.types';
 import { DialogStub } from '../../test/stubs';
+import { buildAllocationCategory } from '../../test/factories';
 
 // Selectors
 const TRANSFER_BTN = '[data-testid="save-btn"]';
@@ -65,19 +66,19 @@ const sampleAllocations: AllocationData[] = [
     id: 10,
     name: 'Groceries',
     allocation_category_id: 1,
-    allocation_category: { id: 1, name: 'Food' },
+    allocation_category: buildAllocationCategory({ id: 1, name: 'Food' }),
   },
   {
     id: 11,
     name: 'Restaurants',
     allocation_category_id: 1,
-    allocation_category: { id: 1, name: 'Food' },
+    allocation_category: buildAllocationCategory({ id: 1, name: 'Food' }),
   },
   {
     id: 20,
     name: 'Electricity',
     allocation_category_id: 2,
-    allocation_category: { id: 2, name: 'Utilities' },
+    allocation_category: buildAllocationCategory({ id: 2, name: 'Utilities' }),
   },
 ];
 

@@ -5,6 +5,7 @@ import { budgetApi } from './budgetApi';
 import { allocationCategoryApi } from '../allocation-categories/allocationCategoryApi';
 import type { BudgetDetailData } from './budget.types';
 import type { AllocationCategoryData } from '../allocation-categories/allocationCategory.types';
+import { buildAllocationCategory } from '../../test/factories';
 
 vi.mock('./budgetApi', () => ({
   budgetApi: {
@@ -48,8 +49,8 @@ const sampleBudget: BudgetDetailData = {
 };
 
 const sampleCategories: AllocationCategoryData[] = [
-  { id: 5, name: 'Food - Groceries' },
-  { id: 6, name: 'Transport' },
+  buildAllocationCategory({ id: 5, name: 'Food - Groceries' }),
+  buildAllocationCategory({ id: 6, name: 'Transport' }),
 ];
 
 describe('budgetStore', () => {
@@ -193,7 +194,6 @@ describe('budgetStore', () => {
 
       expect(budgetApi.save).not.toHaveBeenCalled();
     });
-
   });
 
   describe('enterEditMode', () => {
