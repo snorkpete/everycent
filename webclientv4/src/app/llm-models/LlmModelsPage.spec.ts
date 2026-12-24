@@ -7,28 +7,9 @@ import LlmModelsPage from './LlmModelsPage.vue';
 import { useHeadingStore } from '../toolbar/headingStore';
 import apiGateway from '../../api/api-gateway';
 import { buildApiGatewayMock } from '../../test/buildApiGatewayMock';
-
-vi.mock('../../api/api-gateway', () => ({
-  default: {
-    get: vi.fn(),
-    post: vi.fn(),
-    put: vi.fn(),
-    delete: vi.fn(),
-    patch: vi.fn(),
-  },
-}));
+import { mockNotifications } from '../../test/mockNotifications';
 
 const mockApiGateway = buildApiGatewayMock();
-
-const mockNotifyError = vi.fn();
-const mockNotifySuccess = vi.fn();
-vi.mock('../notifications/useNotifications', () => ({
-  useNotifications: () => ({
-    error: mockNotifyError,
-    success: mockNotifySuccess,
-    info: vi.fn(),
-  }),
-}));
 
 // Stub useConfirm — capture the last require call so tests can invoke accept
 let lastConfirmCall: { accept?: () => void; reject?: () => void } = {};
@@ -237,7 +218,7 @@ describe('LlmModelsPage', () => {
       await flushPromises();
 
       expect(dialog.props('visible')).toBe(false);
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Model saved');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Model saved');
     });
 
     it('keeps dialog open and shows error notification when save fails', async () => {
@@ -251,14 +232,14 @@ describe('LlmModelsPage', () => {
       await flushPromises();
 
       expect(dialog.props('visible')).toBe(true);
-      expect(mockNotifyError).toHaveBeenCalled();
+      expect(mockNotifications.error).toHaveBeenCalled();
     });
 
     it('does not show error notification on clean mount', async () => {
       createWrapper(pinia);
       await flushPromises();
 
-      expect(mockNotifyError).not.toHaveBeenCalled();
+      expect(mockNotifications.error).not.toHaveBeenCalled();
     });
   });
 
@@ -292,7 +273,7 @@ describe('LlmModelsPage', () => {
       await flushPromises();
 
       expect(apiGateway.delete).toHaveBeenCalledWith('/llm_models/1');
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Model deleted');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Model deleted');
     });
 
     it('shows error notification when delete fails', async () => {
@@ -304,7 +285,7 @@ describe('LlmModelsPage', () => {
       await lastConfirmCall.accept?.();
       await flushPromises();
 
-      expect(mockNotifyError).toHaveBeenCalled();
+      expect(mockNotifications.error).toHaveBeenCalled();
     });
 
     it('does not delete when confirmation is cancelled', async () => {

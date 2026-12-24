@@ -11,6 +11,7 @@ import type { BankAccountData } from '../bank-accounts/bankAccount.types';
 import type { AllocationData, BudgetData, SinkFundAllocationData } from './transaction.types';
 import { DialogStub } from '../../test/stubs';
 import { buildAllocationCategory } from '../../test/factories';
+import { mockNotifications } from '../../test/mockNotifications';
 
 // Selectors
 const TRANSFER_BTN = '[data-testid="save-btn"]';
@@ -94,16 +95,6 @@ const mockStore = reactive({
 
 vi.mock('./transactionStore', () => ({
   useTransactionStore: () => mockStore,
-}));
-
-const mockNotifyError = vi.fn();
-const mockNotifySuccess = vi.fn();
-vi.mock('../notifications/useNotifications', () => ({
-  useNotifications: () => ({
-    error: mockNotifyError,
-    success: mockNotifySuccess,
-    info: vi.fn(),
-  }),
 }));
 
 function createWrapper(props: Partial<{ visible: boolean }> = {}): VueWrapper {
@@ -421,7 +412,7 @@ describe('AccountTransferDialog', () => {
       await wrapper.find(TRANSFER_BTN).trigger('click');
       await flushPromises();
 
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Transfer completed.');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Transfer completed.');
     });
 
     it('emits "transferred" on success', async () => {
@@ -472,7 +463,9 @@ describe('AccountTransferDialog', () => {
       await wrapper.find(TRANSFER_BTN).trigger('click');
       await flushPromises();
 
-      expect(mockNotifyError).toHaveBeenCalledWith(expect.stringContaining('Transfer failed'));
+      expect(mockNotifications.error).toHaveBeenCalledWith(
+        expect.stringContaining('Transfer failed'),
+      );
     });
 
     it('does not close the dialog on failure', async () => {

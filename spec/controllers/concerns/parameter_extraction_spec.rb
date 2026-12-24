@@ -17,15 +17,15 @@ describe "ParameterExtraction" do
     before :each do
       params_hash = {"id"=>"1", "name"=>"Jan 04 - Feb 03, 2015", "start_date"=>"2015-01-04", "end_date"=>"2015-02-03",
                  "incomes"=>[
-                   {"id"=>1, "name"=>"Kion's Salary", "amount"=>15700, "budget_id"=>1,
+                   {"id"=>1, "name"=>"Primary Salary", "amount"=>15700, "budget_id"=>1,
                     "bank_account_id"=>1,
-                    "bank_account"=>{"id"=>1, "name"=>"Kion's Savings' Account", "account_type"=>"Savings",
-                                     "account_no"=>"1101001", "user_id"=>3, "institution_id"=>9,
+                    "bank_account"=>{"id"=>1, "name"=>"Main Savings Account", "account_type"=>"Savings",
+                                     "account_no"=>"0000001", "user_id"=>3, "institution_id"=>9,
                                      "opening_balance"=>3000,
-                                     "user"=>{"id"=>3, "name"=>"Kion Stephen",
-                                              "first_name"=>"Kion", "last_name"=>"Stephen", "nickname"=>nil,
-                                              "email"=>"kion.stephen@gmail.com"},
-                                     "institution"=>{"id"=>9, "name"=>"First Citizens Bank"}}}
+                                     "user"=>{"id"=>3, "name"=>"Test User",
+                                              "first_name"=>"Test", "last_name"=>"User", "nickname"=>nil,
+                                              "email"=>"test.user@example.com"},
+                                     "institution"=>{"id"=>9, "name"=>"Example Bank"}}}
                  ],
                  "allocations"=>[
                    {"id"=>1, "name"=>"Rent", "amount"=>200000, "budget_id"=>1, "allocation_category_id"=>nil,
@@ -43,7 +43,7 @@ describe "ParameterExtraction" do
     it "extracts the income params properly" do
 
       expect(@parameter_extractor.extract_income_params(@params)).to eq [
-        {"id"=>1, "name"=>"Kion's Salary", "amount"=>15700, "budget_id"=>1, "bank_account_id"=>1 }
+        {"id"=>1, "name"=>"Primary Salary", "amount"=>15700, "budget_id"=>1, "bank_account_id"=>1 }
       ]
     end
 

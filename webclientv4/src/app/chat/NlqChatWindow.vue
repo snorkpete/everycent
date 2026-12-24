@@ -132,14 +132,18 @@ const manualExpand = ref<Map<string, boolean>>(new Map());
 
 function isThinkingExpanded(turnId: string, msg: { thinking?: string; content: string }): boolean {
   const manual = manualExpand.value.get(turnId);
-  if (manual !== undefined) return manual;
+  if (manual !== undefined) {
+    return manual;
+  }
   // Auto-expand while streaming thinking (no content yet); auto-collapse once content arrives.
   return !!msg.thinking && msg.content === '';
 }
 
 function toggleThinking(turnId: string) {
   const msg = chatStore.messages.find((m) => m.turnId === turnId);
-  if (msg === undefined) return;
+  if (msg === undefined) {
+    return;
+  }
   const current = manualExpand.value.get(turnId);
   const currentExpanded = current !== undefined ? current : !!msg.thinking && msg.content === '';
   manualExpand.value = new Map(manualExpand.value).set(turnId, !currentExpanded);
@@ -171,7 +175,9 @@ function onShow() {
 
 function onSubmit() {
   const trimmed = inputText.value.trim();
-  if (!trimmed) return;
+  if (!trimmed) {
+    return;
+  }
   chatStore.sendMessage(trimmed);
   inputText.value = '';
   setTimeout(focusInput, 1000);

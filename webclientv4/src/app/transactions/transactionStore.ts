@@ -73,7 +73,9 @@ export const useTransactionStore = defineStore('transactions', () => {
 
   async function save(transactionsToSave: TransactionData[]) {
     const ids = selectedIds.value;
-    if (!ids) return;
+    if (!ids) {
+      return;
+    }
 
     error.value = null;
     try {
@@ -132,8 +134,12 @@ export const useTransactionStore = defineStore('transactions', () => {
   }
 
   async function autoAllocate() {
-    if (!selectedBudget.value?.id) return;
-    if (!isAutoAllocateEligible(selectedBankAccount.value)) return;
+    if (!selectedBudget.value?.id) {
+      return;
+    }
+    if (!isAutoAllocateEligible(selectedBankAccount.value)) {
+      return;
+    }
 
     // Only suggest for unallocated, non-deleted transactions. Own-account transfers are
     // left out: they're one-off budget moves, not a pattern.
@@ -146,19 +152,27 @@ export const useTransactionStore = defineStore('transactions', () => {
         : [],
     );
 
-    if (candidates.length === 0) return;
+    if (candidates.length === 0) {
+      return;
+    }
 
     const descriptions = candidates.map((c) => c.description);
     const response = await budgetApi.autoAllocate(selectedBudget.value.id, descriptions);
 
     for (let i = 0; i < response.suggestions.length; i++) {
       const suggestion = response.suggestions[i];
-      if (!suggestion) continue;
+      if (!suggestion) {
+        continue;
+      }
 
       const candidate = candidates[i];
-      if (!candidate) continue;
+      if (!candidate) {
+        continue;
+      }
       const tx = transactions.value[candidate.index];
-      if (!tx) continue;
+      if (!tx) {
+        continue;
+      }
       tx.allocation_id = suggestion.allocation_id;
       tx.auto_match_type = suggestion.match_type as MatchType;
     }

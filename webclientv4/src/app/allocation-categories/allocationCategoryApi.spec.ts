@@ -4,14 +4,6 @@ import apiGateway from '../../api/api-gateway';
 import { buildAllocationCategory } from '../../test/factories';
 import type { NewAllocationCategoryData } from './allocationCategory.types';
 
-vi.mock('../../api/api-gateway', () => ({
-  default: {
-    get: vi.fn(),
-    post: vi.fn(),
-    put: vi.fn(),
-  },
-}));
-
 describe('allocationCategoryApi', () => {
   beforeEach(() => {
     vi.restoreAllMocks();

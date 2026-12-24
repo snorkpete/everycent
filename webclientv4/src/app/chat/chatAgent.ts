@@ -133,7 +133,9 @@ async function* streamOllama(
 
   while (true) {
     const { done, value } = await reader.read();
-    if (done) break;
+    if (done) {
+      break;
+    }
 
     buffer += decoder.decode(value, { stream: true });
     const lines = buffer.split('\n');
@@ -146,7 +148,9 @@ async function* streamOllama(
 
     for (const line of lines) {
       const trimmed = line.trim();
-      if (!trimmed || !trimmed.startsWith('data: ')) continue;
+      if (!trimmed || !trimmed.startsWith('data: ')) {
+        continue;
+      }
 
       const data = trimmed.slice(6);
       if (data === '[DONE]') {
@@ -170,10 +174,14 @@ async function* streamOllama(
         continue;
       }
 
-      if (stopProcessingDeltas) continue;
+      if (stopProcessingDeltas) {
+        continue;
+      }
 
       const choice = parsed.choices?.[0];
-      if (!choice) continue;
+      if (!choice) {
+        continue;
+      }
 
       const finishReason: string | null = choice.finish_reason ?? null;
       const delta = choice.delta;

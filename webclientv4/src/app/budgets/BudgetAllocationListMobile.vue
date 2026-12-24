@@ -315,7 +315,9 @@ function toggleDeleted(allocation: AllocationData) {
 }
 
 function addAllocation(category: AllocationCategoryData) {
-  if (!store.budget) return;
+  if (!store.budget) {
+    return;
+  }
   const newAllocation: AllocationData = {
     id: 0,
     name: '',

@@ -25,6 +25,7 @@ export interface AllocationData {
   allocation_category_name?: string;
   allocation_class?: string;
   is_fixed_amount?: boolean;
+  is_cumulative?: boolean;
   deleted?: boolean;
 }
 

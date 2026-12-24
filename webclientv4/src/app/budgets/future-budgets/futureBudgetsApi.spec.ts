@@ -3,13 +3,6 @@ import { futureBudgetsApi } from './futureBudgetsApi';
 import apiGateway from '../../../api/api-gateway';
 import type { MassUpdatePayload } from './futureBudgets.types';
 
-vi.mock('../../../api/api-gateway', () => ({
-  default: {
-    get: vi.fn(),
-    post: vi.fn(),
-  },
-}));
-
 describe('futureBudgetsApi', () => {
   beforeEach(() => {
     vi.restoreAllMocks();

@@ -5,6 +5,8 @@
  */
 export function budgetHeaderLines(name: string): [string, string] {
   const lastComma = name.lastIndexOf(',');
-  if (lastComma === -1) return [name, ''];
+  if (lastComma === -1) {
+    return [name, ''];
+  }
   return [name.slice(0, lastComma).trim(), name.slice(lastComma + 1).trim()];
 }

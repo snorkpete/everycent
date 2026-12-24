@@ -3,15 +3,6 @@ import { llmModelApi } from './llmModelApi';
 import apiGateway from '../../api/api-gateway';
 import { buildLlmModel } from '../../test/factories';
 
-vi.mock('../../api/api-gateway', () => ({
-  default: {
-    get: vi.fn(),
-    post: vi.fn(),
-    put: vi.fn(),
-    delete: vi.fn(),
-  },
-}));
-
 describe('llmModelApi', () => {
   beforeEach(() => {
     vi.clearAllMocks();

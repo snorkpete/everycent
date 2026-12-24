@@ -8,6 +8,7 @@ import { useInstitutionStore } from './institutionStore';
 import { useHeadingStore } from '../toolbar/headingStore';
 import { institutionApi } from './institutionApi';
 import { buildInstitution } from '../../test/factories';
+import { mockNotifications } from '../../test/mockNotifications';
 
 vi.mock('./institutionApi', () => ({
   institutionApi: {
@@ -15,16 +16,6 @@ vi.mock('./institutionApi', () => ({
     create: vi.fn(),
     update: vi.fn(),
   },
-}));
-
-const mockNotifyError = vi.fn();
-const mockNotifySuccess = vi.fn();
-vi.mock('../notifications/useNotifications', () => ({
-  useNotifications: () => ({
-    error: mockNotifyError,
-    success: mockNotifySuccess,
-    info: vi.fn(),
-  }),
 }));
 
 const institution1 = buildInstitution({ id: 1, name: 'First Bank' });
@@ -226,7 +217,7 @@ describe('InstitutionsPage', () => {
       await flushPromises();
 
       expect(dialog.props('visible')).toBe(false);
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Institution saved');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Institution saved');
     });
 
     it('keeps the dialog open and shows an error toast when save fails', async () => {
@@ -240,14 +231,14 @@ describe('InstitutionsPage', () => {
       await flushPromises();
 
       expect(dialog.props('visible')).toBe(true);
-      expect(mockNotifyError).toHaveBeenCalledWith('Server error');
+      expect(mockNotifications.error).toHaveBeenCalledWith('Server error');
     });
 
     it('does not show an error toast on a clean mount', async () => {
       createWrapper(pinia);
       await flushPromises();
 
-      expect(mockNotifyError).not.toHaveBeenCalled();
+      expect(mockNotifications.error).not.toHaveBeenCalled();
     });
   });
 });

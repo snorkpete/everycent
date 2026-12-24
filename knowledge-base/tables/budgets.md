@@ -69,7 +69,9 @@ assumed to enforced.
 ## Relationship to actuals
 
 [Incomes](/tables/incomes.md) and [allocations](/tables/allocations.md) point at
-a budget via `budget_id`. **Transactions do not.** A transaction links to an
-allocation (`transactions.allocation_id`), so a transaction's budget membership
-is **derived through its allocation** — there is no `transactions.budget_id`. An
-agent should not look for one.
+a budget via `budget_id`. A transaction's **membership** in the budget (whether it
+counts in allocation reporting) is **derived through its allocation**
+(`transactions.allocation_id`). `transactions.budget_id` exists but only records
+which budget's **date range** contains the transaction, derived from
+`transaction_date` for reporting; it says nothing about whether the transaction
+is budget-related. See [transactions](/tables/transactions.md).

@@ -9,6 +9,7 @@ import type { AllocationData } from '../transactions/transaction.types';
 import type { BudgetData } from '../budgets/budget.types';
 import type { AllocationCategoryData } from '../allocation-categories/allocationCategory.types';
 import { buildAllocationCategory } from '../../test/factories';
+import { mockNotifications } from '../../test/mockNotifications';
 
 // --- Mock heading store ---
 const mockSetHeading = vi.fn();
@@ -17,16 +18,6 @@ vi.mock('../toolbar/headingStore', () => ({
 }));
 
 // --- Mock notifications ---
-const mockNotifyError = vi.fn();
-const mockNotifySuccess = vi.fn();
-vi.mock('../notifications/useNotifications', () => ({
-  useNotifications: () => ({
-    error: mockNotifyError,
-    success: mockNotifySuccess,
-    info: vi.fn(),
-  }),
-}));
-
 // --- Mock router ---
 const mockPush = vi.fn();
 const mockReplace = vi.fn();
@@ -692,7 +683,7 @@ describe('SpecialEventAllocationsEditor', () => {
       await wrapper.find('[data-testid="save-btn"]').trigger('click');
       await flushPromises();
 
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Special event allocations updated');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Special event allocations updated');
     });
 
     it('navigates to detail page after successful save', async () => {
@@ -721,7 +712,7 @@ describe('SpecialEventAllocationsEditor', () => {
       await wrapper.find('[data-testid="save-btn"]').trigger('click');
       await flushPromises();
 
-      expect(mockNotifyError).toHaveBeenCalledWith(errorMessage);
+      expect(mockNotifications.error).toHaveBeenCalledWith(errorMessage);
     });
 
     it('does not navigate when save fails', async () => {

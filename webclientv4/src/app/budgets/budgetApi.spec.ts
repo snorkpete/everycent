@@ -2,14 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { budgetApi } from './budgetApi';
 import apiGateway from '../../api/api-gateway';
 
-vi.mock('../../api/api-gateway', () => ({
-  default: {
-    get: vi.fn(),
-    post: vi.fn(),
-    put: vi.fn(),
-  },
-}));
-
 describe('budgetApi', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
@@ -70,6 +62,18 @@ describe('budgetApi', () => {
       const result = await budgetApi.getCurrentBudgetId();
 
       expect(result).toBe(99);
+    });
+  });
+
+  describe('getWeekly', () => {
+    it('gets /budgets/weekly and returns the response data', async () => {
+      const weeklyBudget = { id: 7, name: 'Nov 25 - Dec 24', weeks: [], allocations: [] };
+      vi.mocked(apiGateway.get).mockResolvedValue({ data: weeklyBudget });
+
+      const result = await budgetApi.getWeekly();
+
+      expect(apiGateway.get).toHaveBeenCalledWith('/budgets/weekly');
+      expect(result).toEqual(weeklyBudget);
     });
   });
 

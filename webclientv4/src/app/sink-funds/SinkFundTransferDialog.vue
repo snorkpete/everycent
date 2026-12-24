@@ -98,7 +98,9 @@ const transferOptions = computed(() => {
   for (const allocation of store.sinkFund?.sink_fund_allocations ?? []) {
     // Transfer is only offered outside edit mode, so every row here is saved; this
     // narrows SinkFundAllocationData's optional id (see its type) rather than guarding a real case.
-    if (allocation.id == null) continue;
+    if (allocation.id == null) {
+      continue;
+    }
     options.push({
       label: `${allocation.name} (${centsToDollars(allocation.current_balance)})`,
       value: allocation.id,
@@ -119,7 +121,9 @@ const canSave = computed(() => {
 });
 
 async function onSave() {
-  if (!store.sinkFund?.id) return;
+  if (!store.sinkFund?.id) {
+    return;
+  }
 
   try {
     await sinkFundApi.transfer(store.sinkFund.id, {

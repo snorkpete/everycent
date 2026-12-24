@@ -459,7 +459,9 @@ describe('AllocationTransactionsDialog', () => {
 
     it('shows the error state when any fetch fails', async () => {
       mockFetchTransactions.mockImplementation(async (id: number) => {
-        if (id === 2) throw new Error('Network error');
+        if (id === 2) {
+          throw new Error('Network error');
+        }
         return sampleTransactions;
       });
 

@@ -4,9 +4,15 @@ import type { SpecialEventAllocationData, SpecialEventAllocationRow } from './sp
 function byBudgetStartDate(a: SpecialEventAllocationData, b: SpecialEventAllocationData): number {
   const first = a.budget_start_date;
   const second = b.budget_start_date;
-  if (first === second) return 0;
-  if (first === undefined) return 1;
-  if (second === undefined) return -1;
+  if (first === second) {
+    return 0;
+  }
+  if (first === undefined) {
+    return 1;
+  }
+  if (second === undefined) {
+    return -1;
+  }
   return first.localeCompare(second);
 }
 

@@ -3,69 +3,43 @@
 # Table name: allocations
 #
 #  id                     :integer          not null, primary key
-#  name                   :string
-#  amount                 :integer          default(0), not null
-#  budget_id              :integer
-#  allocation_category_id :integer
+#  allocation_class       :string           default("want"), not null
 #  allocation_type        :string
+#  amount                 :integer          default(0), not null
+#  comment                :string
+#  is_cumulative          :boolean          default(FALSE)
+#  is_fixed_amount        :boolean          default(FALSE)
 #  is_standing_order      :boolean
-#  bank_account_id        :integer
+#  name                   :string
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
-#  comment                :string
+#  allocation_category_id :integer
+#  bank_account_id        :integer
+#  budget_id              :integer
+#  household_id           :bigint
+#  special_event_id       :bigint
 #
-
+# Indexes
+#
+#  index_allocations_on_allocation_category_id  (allocation_category_id)
+#  index_allocations_on_bank_account_id         (bank_account_id)
+#  index_allocations_on_budget_id               (budget_id)
+#  index_allocations_on_household_id            (household_id)
+#  index_allocations_on_name                    (name)
+#  index_allocations_on_special_event_id        (special_event_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (household_id => households.id) ON UPDATE => cascade
+#  fk_rails_...  (special_event_id => special_events.id)
+#
 class WeeklyAllocationSerializer < ActiveModel::Serializer
   type 'allocation'
 
-  attributes :id, :name, :amount, :budget_id, :spent,
-             :allocation_category_id,
-             :allocation_type, :is_standing_order,
-             :bank_account_id, :comment,
-             :allocation_class, :is_fixed_amount,
-             :is_cumulative
+  attributes :id, :name, :amount, :allocation_category_id
 
-
-  attribute :amount_for_week_1 do
-    object.amount_for_week(1)
+  # Net spend per budget week, in cents, aligned with the budget's `weeks`.
+  attribute :spent_by_week do
+    object.spent_by_week
   end
-
-  attribute :amount_for_week_2 do
-    object.amount_for_week(2)
-  end
-
-  attribute :amount_for_week_3 do
-    object.amount_for_week(3)
-  end
-
-  attribute :amount_for_week_4 do
-    object.amount_for_week(4)
-  end
-
-  attribute :amount_for_week_5 do
-    object.amount_for_week(5)
-  end
-
-
-  attribute :spent_for_week_1 do
-    object.spent_for_week(1)
-  end
-
-  attribute :spent_for_week_2 do
-    object.spent_for_week(2)
-  end
-
-  attribute :spent_for_week_3 do
-    object.spent_for_week(3)
-  end
-
-  attribute :spent_for_week_4 do
-    object.spent_for_week(4)
-  end
-
-  attribute :spent_for_week_5 do
-    object.spent_for_week(5)
-  end
-
-
 end

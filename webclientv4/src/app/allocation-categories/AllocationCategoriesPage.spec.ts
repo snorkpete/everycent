@@ -6,6 +6,7 @@ import AllocationCategoriesPage from './AllocationCategoriesPage.vue';
 import { useHeadingStore } from '../toolbar/headingStore';
 import { allocationCategoryApi } from './allocationCategoryApi';
 import { buildAllocationCategory } from '../../test/factories';
+import { mockNotifications } from '../../test/mockNotifications';
 
 vi.mock('./allocationCategoryApi', () => ({
   allocationCategoryApi: {
@@ -13,16 +14,6 @@ vi.mock('./allocationCategoryApi', () => ({
     create: vi.fn(),
     update: vi.fn(),
   },
-}));
-
-const mockNotifyError = vi.fn();
-const mockNotifySuccess = vi.fn();
-vi.mock('../notifications/useNotifications', () => ({
-  useNotifications: () => ({
-    error: mockNotifyError,
-    success: mockNotifySuccess,
-    info: vi.fn(),
-  }),
 }));
 
 const category1 = buildAllocationCategory({ id: 1, name: 'Groceries' });
@@ -229,7 +220,7 @@ describe('AllocationCategoriesPage', () => {
       await flushPromises();
 
       expect(dialog.props('visible')).toBe(false);
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Allocation category saved');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Allocation category saved');
     });
 
     it('keeps the dialog open and shows an error toast when save fails', async () => {
@@ -243,14 +234,14 @@ describe('AllocationCategoriesPage', () => {
       await flushPromises();
 
       expect(dialog.props('visible')).toBe(true);
-      expect(mockNotifyError).toHaveBeenCalledWith('Server error');
+      expect(mockNotifications.error).toHaveBeenCalledWith('Server error');
     });
 
     it('does not show an error toast on a clean mount', async () => {
       createWrapper(pinia);
       await flushPromises();
 
-      expect(mockNotifyError).not.toHaveBeenCalled();
+      expect(mockNotifications.error).not.toHaveBeenCalled();
     });
   });
 });

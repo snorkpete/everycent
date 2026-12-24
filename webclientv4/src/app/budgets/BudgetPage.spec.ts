@@ -15,10 +15,12 @@ import {
   buildSettings,
   buildBankAccount,
 } from '../../test/factories';
+import { mockNotifications } from '../../test/mockNotifications';
 
 // Selectors
 const BACK_BTN = '[data-testid="back-btn"]';
 const VIEW_TRANSACTIONS_BTN = '[data-testid="view-transactions-btn"]';
+const WEEKLY_PACING_LINK = '[data-testid="weekly-pacing-link"]';
 const EDIT_BTN = '[data-testid="edit-btn"]';
 const SAVE_BTN = '[data-testid="save-btn"]';
 const CANCEL_BTN = '[data-testid="cancel-btn"]';
@@ -29,16 +31,6 @@ vi.mock('./budgetApi');
 vi.mock('../allocation-categories/allocationCategoryApi');
 vi.mock('../settings/settingsApi');
 vi.mock('../bank-accounts/bankAccountApi');
-
-const mockNotifyError = vi.fn();
-const mockNotifySuccess = vi.fn();
-vi.mock('../notifications/useNotifications', () => ({
-  useNotifications: () => ({
-    error: mockNotifyError,
-    success: mockNotifySuccess,
-    info: vi.fn(),
-  }),
-}));
 
 const mockPush = vi.fn();
 vi.mock('vue-router', () => ({
@@ -158,6 +150,33 @@ describe('BudgetPage', () => {
     });
   });
 
+  describe('toolbar — weekly pacing link', () => {
+    it('links to weekly pacing when this is the current budget', async () => {
+      vi.mocked(budgetApi.getCurrentBudgetId).mockResolvedValue(213);
+      const wrapper = createWrapper();
+      await flushPromises();
+
+      expect(wrapper.find(WEEKLY_PACING_LINK).attributes('href')).toBe('#/budgets/weekly');
+    });
+
+    it('hides the link for any other budget', async () => {
+      vi.mocked(budgetApi.getCurrentBudgetId).mockResolvedValue(999);
+      const wrapper = createWrapper();
+      await flushPromises();
+
+      expect(wrapper.find(WEEKLY_PACING_LINK).exists()).toBe(false);
+    });
+
+    it('hides the link, without an error, when the current budget cannot be loaded', async () => {
+      vi.mocked(budgetApi.getCurrentBudgetId).mockRejectedValue(new Error('Network down'));
+      const wrapper = createWrapper();
+      await flushPromises();
+
+      expect(wrapper.find(WEEKLY_PACING_LINK).exists()).toBe(false);
+      expect(mockNotifications.error).not.toHaveBeenCalled();
+    });
+  });
+
   describe('toolbar — edit mode buttons', () => {
     it('shows Edit button in view mode', async () => {
       const wrapper = createWrapper();
@@ -233,7 +252,7 @@ describe('BudgetPage', () => {
       await wrapper.find(SAVE_BTN).trigger('click');
       await flushPromises();
 
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Budget saved');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Budget saved');
     });
 
     it('shows an error notification if save fails', async () => {
@@ -247,7 +266,7 @@ describe('BudgetPage', () => {
       await wrapper.find(SAVE_BTN).trigger('click');
       await flushPromises();
 
-      expect(mockNotifyError).toHaveBeenCalledWith('Server error');
+      expect(mockNotifications.error).toHaveBeenCalledWith('Server error');
     });
   });
 });

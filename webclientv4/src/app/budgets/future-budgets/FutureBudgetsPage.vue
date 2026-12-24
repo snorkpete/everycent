@@ -313,7 +313,9 @@ function incomeAmountFor(name: string, budget: FutureBudgetData): number {
 
 function categoryTotalFor(category: AllocationCategoryData, budget: FutureBudgetData): number {
   const categoryData = store.allocationDisplayData[category.id];
-  if (!categoryData) return 0;
+  if (!categoryData) {
+    return 0;
+  }
   return Object.values(categoryData).reduce(
     (sum, byBudget) => sum + (byBudget[budget.id]?.amount ?? 0),
     0,
@@ -324,19 +326,25 @@ function allocationNamesFor(category: AllocationCategoryData): string[] {
   const allNames = Object.keys(store.allocationDisplayData[category.id] ?? {}).sort((a, b) =>
     a.localeCompare(b),
   );
-  if (!variableOnly.value) return allNames;
+  if (!variableOnly.value) {
+    return allNames;
+  }
   return allNames.filter((name) => !isFixedInAllBudgets(category.id, name));
 }
 
 function isFixedInAllBudgets(categoryId: number, allocName: string): boolean {
   const byBudget = store.allocationDisplayData[categoryId]?.[allocName];
-  if (!byBudget) return false;
+  if (!byBudget) {
+    return false;
+  }
   return Object.values(byBudget).every((entry) => entry.is_fixed_amount);
 }
 
 function isFixedInSomeBudgets(categoryId: number, allocName: string): boolean {
   const byBudget = store.allocationDisplayData[categoryId]?.[allocName];
-  if (!byBudget) return false;
+  if (!byBudget) {
+    return false;
+  }
   const values = Object.values(byBudget);
   return (
     values.some((entry) => entry.is_fixed_amount) && !values.every((entry) => entry.is_fixed_amount)
@@ -345,17 +353,23 @@ function isFixedInSomeBudgets(categoryId: number, allocName: string): boolean {
 
 function fixedTotalForCategory(category: AllocationCategoryData, budget: FutureBudgetData): number {
   const categoryData = store.allocationDisplayData[category.id];
-  if (!categoryData) return 0;
+  if (!categoryData) {
+    return 0;
+  }
   return Object.entries(categoryData).reduce((sum, [, byBudget]) => {
     const entry = byBudget[budget.id];
-    if (entry?.is_fixed_amount) return sum + entry.amount;
+    if (entry?.is_fixed_amount) {
+      return sum + entry.amount;
+    }
     return sum;
   }, 0);
 }
 
 function hasFixedAllocationsInCategory(category: AllocationCategoryData): boolean {
   const categoryData = store.allocationDisplayData[category.id];
-  if (!categoryData) return false;
+  if (!categoryData) {
+    return false;
+  }
   return Object.values(categoryData).some((byBudget) =>
     Object.values(byBudget).some((entry) => entry.is_fixed_amount),
   );

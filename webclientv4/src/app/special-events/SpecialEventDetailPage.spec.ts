@@ -11,6 +11,7 @@ import type { SpecialEventData } from './specialEvent.types';
 import { buildSpecialEvent, buildSpecialEventAllocation } from '../../test/factories';
 import { getTooltipValue } from '../../test/tooltip-helper';
 import { DialogStub } from '../../test/stubs';
+import { mockNotifications } from '../../test/mockNotifications';
 
 const SHOW_TRANSACTIONS_BTN = '[data-testid="show-transactions-btn"]';
 const SUMMED_TOGGLE = '[data-testid="summed-toggle"]';
@@ -31,16 +32,6 @@ vi.mock('../budgets/budgetApi', () => ({
 const mockSetHeading = vi.fn();
 vi.mock('../toolbar/headingStore', () => ({
   useHeadingStore: () => ({ setHeading: mockSetHeading }),
-}));
-
-const mockNotifyError = vi.fn();
-const mockNotifySuccess = vi.fn();
-vi.mock('../notifications/useNotifications', () => ({
-  useNotifications: () => ({
-    error: mockNotifyError,
-    success: mockNotifySuccess,
-    info: vi.fn(),
-  }),
 }));
 
 const mockPush = vi.fn();
@@ -500,7 +491,7 @@ describe('SpecialEventDetailPage', () => {
 
       expect(mockStore.update).toHaveBeenCalledWith(1, updatedData);
       expect(mockStore.fetchOne).toHaveBeenCalledWith(1);
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Special event updated');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Special event updated');
       expect(form.props('visible')).toBe(false);
     });
 
@@ -518,7 +509,7 @@ describe('SpecialEventDetailPage', () => {
       await form.vm.$emit('save', { id: 1, name: 'Fail Update' });
       await nextTick();
 
-      expect(mockNotifyError).toHaveBeenCalledWith(errorMessage);
+      expect(mockNotifications.error).toHaveBeenCalledWith(errorMessage);
       expect(form.props('visible')).toBe(true);
     });
 

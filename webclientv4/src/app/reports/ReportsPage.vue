@@ -8,12 +8,20 @@
         </RouterLink>
       </li>
       <li>
-        <RouterLink to="/reports/category-spending" class="reports-link" data-testid="category-spending-link">
+        <RouterLink
+          to="/reports/category-spending"
+          class="reports-link"
+          data-testid="category-spending-link"
+        >
           Category Spending Report
         </RouterLink>
       </li>
       <li>
-        <RouterLink to="/reports/needs-vs-wants" class="reports-link" data-testid="needs-vs-wants-link">
+        <RouterLink
+          to="/reports/needs-vs-wants"
+          class="reports-link"
+          data-testid="needs-vs-wants-link"
+        >
           Needs vs Wants Report
         </RouterLink>
       </li>

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { nextTick, reactive } from 'vue';
-import { mount, type VueWrapper } from '@vue/test-utils';
+import { mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils';
 import { setActivePinia, createPinia } from 'pinia';
 import PrimeVue from 'primevue/config';
 import BudgetAllocationList from './BudgetAllocationList.vue';
@@ -26,6 +26,8 @@ const UNDO_DELETE_BTN = '[data-testid="allocation-restore-btn"]';
 const NAME_INPUT = '[data-testid="allocation-name-input"]';
 const CLASS_SELECT = '[data-testid="allocation-class-select"]';
 const FIXED_CHECKBOX = '[data-testid="allocation-fixed-checkbox"]';
+const WEEKLY_CHECKBOX = '[data-testid="allocation-weekly-checkbox"]';
+const WEEKLY_DISPLAY = '[data-testid="allocation-weekly-display"]';
 const COMMENT_INPUT = '[data-testid="allocation-comment-input"]';
 const VARIABLE_ONLY_TOGGLE = '[data-testid="variable-only-toggle"]';
 const FIXED_SUBTOTAL = (id: number) => `[data-testid="fixed-subtotal-${id}"]`;
@@ -45,6 +47,7 @@ function buildAllocations(): AllocationData[] {
       allocation_category_id: 10,
       allocation_class: 'need',
       is_fixed_amount: false,
+      is_cumulative: true,
       comment: 'Weekly shop',
       budget_id: 100,
     },
@@ -97,7 +100,9 @@ const mockStore = reactive({
   exitEditMode: vi.fn(),
   cancelEdit: vi.fn(),
   addAllocation(allocation: AllocationData) {
-    if (!this.budget) return;
+    if (!this.budget) {
+      return;
+    }
     this.budget.allocations.push(allocation);
   },
 });
@@ -131,14 +136,37 @@ async function createWrapperWithFixedCollapsed(): Promise<VueWrapper> {
 // In default mode (all allocations visible), rows are sorted alphabetically
 // within each category. So for Essentials: Groceries, then Rent.
 // Row order: [0] Groceries, [1] Rent, [2] Entertainment
-function findRowByName(wrapper: VueWrapper, name: string) {
-  return wrapper.findAll(ALLOCATION_ROW).find((r) => {
+function findRowByName(wrapper: VueWrapper, name: string): DOMWrapper<Element> {
+  const row = wrapper.findAll(ALLOCATION_ROW).find((r) => {
     // Check text content (view mode) and input values (edit mode)
-    if (r.text().includes(name)) return true;
+    if (r.text().includes(name)) {
+      return true;
+    }
     const nameInput = r.find(NAME_INPUT);
-    if (nameInput.exists() && (nameInput.element as HTMLInputElement).value === name) return true;
+    if (nameInput.exists() && (nameInput.element as HTMLInputElement).value === name) {
+      return true;
+    }
     return false;
   });
+  if (!row) {
+    throw new Error(`No allocation row named ${name}`);
+  }
+  return row;
+}
+
+function storeAllocations(): AllocationData[] {
+  if (!mockStore.budget) {
+    throw new Error('mockStore.budget is not set');
+  }
+  return mockStore.budget.allocations;
+}
+
+function storeAllocationNamed(name: string): AllocationData {
+  const allocation = storeAllocations().find((a) => a.name === name);
+  if (!allocation) {
+    throw new Error(`No allocation named ${name} in the store`);
+  }
+  return allocation;
 }
 
 describe('BudgetAllocationList', () => {
@@ -179,11 +207,11 @@ describe('BudgetAllocationList', () => {
       expect(wrapper.find(TOTAL_ROW).exists()).toBe(true);
     });
 
-    it('renders seven columns in view mode (no action column)', () => {
+    it('renders eight columns in view mode (no action column)', () => {
       const wrapper = createWrapper();
 
       const headerCells = wrapper.findAll('thead tr:last-child th');
-      expect(headerCells).toHaveLength(7);
+      expect(headerCells).toHaveLength(8);
     });
   });
 
@@ -198,49 +226,63 @@ describe('BudgetAllocationList', () => {
     it('shows allocation amount in dollars', () => {
       const wrapper = createWrapper();
 
-      const groceriesRow = findRowByName(wrapper, 'Groceries')!;
+      const groceriesRow = findRowByName(wrapper, 'Groceries');
       expect(groceriesRow.text()).toContain('500.00');
     });
 
     it('shows allocation spent in dollars', () => {
       const wrapper = createWrapper();
 
-      const groceriesRow = findRowByName(wrapper, 'Groceries')!;
+      const groceriesRow = findRowByName(wrapper, 'Groceries');
       expect(groceriesRow.text()).toContain('300.00');
     });
 
     it('shows allocation remaining (amount - spent)', () => {
       const wrapper = createWrapper();
 
-      const groceriesRow = findRowByName(wrapper, 'Groceries')!;
+      const groceriesRow = findRowByName(wrapper, 'Groceries');
       expect(groceriesRow.text()).toContain('200.00');
     });
 
     it('shows allocation class title-cased', () => {
       const wrapper = createWrapper();
 
-      const groceriesRow = findRowByName(wrapper, 'Groceries')!;
+      const groceriesRow = findRowByName(wrapper, 'Groceries');
       expect(groceriesRow.text()).toContain('Need');
     });
 
     it('shows "Yes" for fixed amount allocations', () => {
       const wrapper = createWrapper();
 
-      const rentRow = findRowByName(wrapper, 'Rent')!;
+      const rentRow = findRowByName(wrapper, 'Rent');
       expect(rentRow.text()).toContain('Yes');
+    });
+
+    it('shows "Yes" in the Weekly column for allocations tracked weekly', () => {
+      const wrapper = createWrapper();
+
+      const groceriesRow = findRowByName(wrapper, 'Groceries');
+      expect(groceriesRow.find(WEEKLY_DISPLAY).text()).toBe('Yes');
+    });
+
+    it('shows "No" in the Weekly column for allocations not tracked weekly', () => {
+      const wrapper = createWrapper();
+
+      const rentRow = findRowByName(wrapper, 'Rent');
+      expect(rentRow.find(WEEKLY_DISPLAY).text()).toBe('No');
     });
 
     it('shows "No" for non-fixed amount allocations', () => {
       const wrapper = createWrapper();
 
-      const groceriesRow = findRowByName(wrapper, 'Groceries')!;
+      const groceriesRow = findRowByName(wrapper, 'Groceries');
       expect(groceriesRow.text()).toContain('No');
     });
 
     it('shows allocation comment', () => {
       const wrapper = createWrapper();
 
-      const groceriesRow = findRowByName(wrapper, 'Groceries')!;
+      const groceriesRow = findRowByName(wrapper, 'Groceries');
       expect(groceriesRow.text()).toContain('Weekly shop');
     });
   });
@@ -250,7 +292,7 @@ describe('BudgetAllocationList', () => {
       const wrapper = createWrapper();
 
       // Groceries: amount 500, spent 300 → remaining 200 (20000 cents)
-      const groceriesRow = findRowByName(wrapper, 'Groceries')!;
+      const groceriesRow = findRowByName(wrapper, 'Groceries');
       const remainingDisplay = groceriesRow.findAll('td')[3].findComponent(EcMoneyDisplay);
       expect(remainingDisplay.props('modelValue')).toBe(20000);
     });
@@ -258,7 +300,7 @@ describe('BudgetAllocationList', () => {
     it('uses balance highlight mode for remaining', () => {
       const wrapper = createWrapper();
 
-      const groceriesRow = findRowByName(wrapper, 'Groceries')!;
+      const groceriesRow = findRowByName(wrapper, 'Groceries');
       const remainingDisplay = groceriesRow.findAll('td')[3].findComponent(EcMoneyDisplay);
       expect(remainingDisplay.props('highlightMode')).toBe('balance');
     });
@@ -266,7 +308,7 @@ describe('BudgetAllocationList', () => {
     it('uses none highlight mode for amount and spent columns', () => {
       const wrapper = createWrapper();
 
-      const groceriesRow = findRowByName(wrapper, 'Groceries')!;
+      const groceriesRow = findRowByName(wrapper, 'Groceries');
       const amountDisplay = groceriesRow.findAll('td')[1].findComponent(EcMoneyDisplay);
       const spentDisplay = groceriesRow.findAll('td')[2].findComponent(EcMoneyDisplay);
       expect(amountDisplay.props('highlightMode')).toBe('none');
@@ -293,7 +335,7 @@ describe('BudgetAllocationList', () => {
       const wrapper = createWrapper();
 
       // Click the eye button on the Rent row
-      const rentRow = findRowByName(wrapper, 'Rent')!;
+      const rentRow = findRowByName(wrapper, 'Rent');
       const eyeBtn = rentRow.find(SHOW_TRANSACTIONS_BTN);
       await eyeBtn.trigger('click');
 
@@ -373,19 +415,19 @@ describe('BudgetAllocationList', () => {
       mockStore.isEditMode = true;
     });
 
-    it('renders eight columns in edit mode (includes action column)', async () => {
+    it('renders nine columns in edit mode (includes action column)', async () => {
       const wrapper = createWrapper();
       await nextTick();
 
       const headerCells = wrapper.findAll('thead tr:last-child th');
-      expect(headerCells).toHaveLength(8);
+      expect(headerCells).toHaveLength(9);
     });
 
     it('shows name as text input for adjustable allocations', async () => {
       const wrapper = createWrapper();
       await nextTick();
 
-      const groceriesRow = findRowByName(wrapper, 'Groceries')!;
+      const groceriesRow = findRowByName(wrapper, 'Groceries');
       const input = groceriesRow.find(NAME_INPUT);
       expect(input.exists()).toBe(true);
       expect((input.element as HTMLInputElement).value).toBe('Groceries');
@@ -417,6 +459,17 @@ describe('BudgetAllocationList', () => {
       expect(checkbox.exists()).toBe(true);
     });
 
+    it('shows weekly tracking as a checkbox that updates the allocation', async () => {
+      const wrapper = createWrapper();
+      await nextTick();
+
+      const rentRow = findRowByName(wrapper, 'Rent');
+      await rentRow.find(WEEKLY_CHECKBOX).setValue(true);
+
+      const rent = storeAllocationNamed('Rent');
+      expect(rent.is_cumulative).toBe(true);
+    });
+
     it('shows comment as text input', async () => {
       const wrapper = createWrapper();
       await nextTick();
@@ -429,7 +482,7 @@ describe('BudgetAllocationList', () => {
       const wrapper = createWrapper();
       await nextTick();
 
-      const groceriesRow = findRowByName(wrapper, 'Groceries')!;
+      const groceriesRow = findRowByName(wrapper, 'Groceries');
       const spentCell = groceriesRow.findAll('td')[2];
       expect(spentCell.find('input').exists()).toBe(false);
       expect(spentCell.text()).toContain('300.00');
@@ -439,7 +492,7 @@ describe('BudgetAllocationList', () => {
       const wrapper = createWrapper();
       await nextTick();
 
-      const groceriesRow = findRowByName(wrapper, 'Groceries')!;
+      const groceriesRow = findRowByName(wrapper, 'Groceries');
       const remainingCell = groceriesRow.findAll('td')[3];
       expect(remainingCell.find('input').exists()).toBe(false);
       expect(remainingCell.text()).toContain('200.00');
@@ -472,15 +525,15 @@ describe('BudgetAllocationList', () => {
       await nextTick();
 
       // Find the delete button in Groceries row specifically
-      const groceriesRow = findRowByName(wrapper, 'Groceries')!;
+      const groceriesRow = findRowByName(wrapper, 'Groceries');
       const deleteBtn = groceriesRow.find(DELETE_BTN);
       await deleteBtn.trigger('click');
 
-      expect(mockStore.budget!.allocations[0].deleted).toBe(true);
+      expect(storeAllocations()[0].deleted).toBe(true);
     });
 
     it('shows undo icon when allocation is deleted', async () => {
-      mockStore.budget!.allocations[0].deleted = true;
+      storeAllocations()[0].deleted = true;
       const wrapper = createWrapper();
       await nextTick();
 
@@ -490,17 +543,17 @@ describe('BudgetAllocationList', () => {
     });
 
     it('applies deleted-row class to deleted allocations', async () => {
-      mockStore.budget!.allocations[0].deleted = true;
+      storeAllocations()[0].deleted = true;
       const wrapper = createWrapper();
       await nextTick();
 
       // Groceries is adjustable, so it's in the adjustable rows section
-      const groceriesRow = findRowByName(wrapper, 'Groceries')!;
+      const groceriesRow = findRowByName(wrapper, 'Groceries');
       expect(groceriesRow.classes()).toContain('ec-deleted');
     });
 
     it('excludes deleted allocations from category subtotals', async () => {
-      mockStore.budget!.allocations[0].deleted = true;
+      storeAllocations()[0].deleted = true;
       const wrapper = createWrapper();
       await nextTick();
       // Essentials with Groceries deleted: only Rent remains → 1,000.00
@@ -512,7 +565,7 @@ describe('BudgetAllocationList', () => {
     });
 
     it('excludes deleted allocations from grand totals', async () => {
-      mockStore.budget!.allocations[0].deleted = true;
+      storeAllocations()[0].deleted = true;
       const wrapper = createWrapper();
       await nextTick();
       // Without Groceries: Rent 1000 + Entertainment 200 = 1200.00
@@ -555,11 +608,11 @@ describe('BudgetAllocationList', () => {
     it('adds a new allocation to the store when clicked', async () => {
       const wrapper = createWrapper();
       await nextTick();
-      const initialCount = mockStore.budget!.allocations.length;
+      const initialCount = storeAllocations().length;
 
       await wrapper.find(ADD_ALLOCATION_BTN(10)).trigger('click');
 
-      expect(mockStore.budget!.allocations).toHaveLength(initialCount + 1);
+      expect(storeAllocations()).toHaveLength(initialCount + 1);
     });
 
     it('new allocation has correct defaults', async () => {
@@ -568,7 +621,7 @@ describe('BudgetAllocationList', () => {
 
       await wrapper.find(ADD_ALLOCATION_BTN(10)).trigger('click');
 
-      const newAllocation = mockStore.budget!.allocations[mockStore.budget!.allocations.length - 1];
+      const newAllocation = storeAllocations()[storeAllocations().length - 1];
       expect(newAllocation.id).toBe(0);
       expect(newAllocation.name).toBe('');
       expect(newAllocation.amount).toBe(0);
@@ -664,11 +717,11 @@ describe('BudgetAllocationList', () => {
     it('new allocations can be added in variable-only mode in edit mode', async () => {
       mockStore.isEditMode = true;
       const fixedCollapsedWrapper = await createWrapperWithFixedCollapsed();
-      const initialCount = mockStore.budget!.allocations.length;
+      const initialCount = storeAllocations().length;
 
       await fixedCollapsedWrapper.find(ADD_ALLOCATION_BTN(10)).trigger('click');
 
-      expect(mockStore.budget!.allocations).toHaveLength(initialCount + 1);
+      expect(storeAllocations()).toHaveLength(initialCount + 1);
     });
 
     it('shows all allocations when toggle is not active (default)', () => {
@@ -692,8 +745,8 @@ describe('BudgetAllocationList', () => {
 
     it('shows category header + fixed subtotal only when all allocations in category are fixed', async () => {
       // Make all allocations in Essentials fixed
-      mockStore.budget!.allocations[0].is_fixed_amount = true; // Groceries
-      mockStore.budget!.allocations[1].is_fixed_amount = true; // Rent (already true)
+      storeAllocations()[0].is_fixed_amount = true; // Groceries
+      storeAllocations()[1].is_fixed_amount = true; // Rent (already true)
       const fixedCollapsedWrapper = await createWrapperWithFixedCollapsed();
 
       // No variable allocation rows for Essentials
