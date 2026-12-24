@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { nextTick } from 'vue';
+import { nextTick, ref } from 'vue';
 import { mount, flushPromises, type VueWrapper } from '@vue/test-utils';
 import { setActivePinia, createPinia, type Pinia } from 'pinia';
 import PrimeVue from 'primevue/config';
@@ -8,6 +8,11 @@ import { useHeadingStore } from '../../toolbar/headingStore';
 import { buildApiGatewayMock } from '../../../test/buildApiGatewayMock';
 import { buildWeeklyAllocation, buildWeeklyBudget } from '../../../test/factories';
 import { mockNotifications } from '../../../test/mockNotifications';
+
+const isMobile = ref(false);
+vi.mock('../../shared/composables/useResponsive', () => ({
+  useResponsive: () => ({ isMobile, isCompact: ref(false) }),
+}));
 
 const BACK_LINK = '[data-testid="back-to-budget-link"]';
 const STATUS = '[data-testid="status-message"]';
@@ -57,6 +62,7 @@ describe('WeeklyPacingPage', () => {
     pinia = createPinia();
     setActivePinia(pinia);
     vi.clearAllMocks();
+    isMobile.value = false;
     // Tue 1 Dec 2026: week 2 of the budget.
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 11, 1, 9, 0));
@@ -125,5 +131,21 @@ describe('WeeklyPacingPage', () => {
 
     expect(wrapper.find(EXPLAINER).text()).toContain('Even split');
     expect(wrapper.find(SUMMARY).text()).toContain('35.00 left');
+  });
+
+  describe('on mobile', () => {
+    beforeEach(() => {
+      isMobile.value = true;
+    });
+
+    it('puts the back link and mode toggle in the mobile toolbar', async () => {
+      const wrapper = await createLoadedWrapper();
+
+      expect(wrapper.find(BACK_LINK).attributes('href')).toBe('#/budgets/7');
+
+      await chooseMode(wrapper, 'Even split');
+
+      expect(wrapper.find(EXPLAINER).text()).toContain('Even split');
+    });
   });
 });
