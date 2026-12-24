@@ -58,6 +58,14 @@ if [ -n "$staged_kb" ]; then
   bundle exec rake kb:index:check || { echo "pre-commit: an area index.md is stale — run 'rake kb:index'"; exit 1; }
 fi
 
+# --- Schema comments: verify annotaterb's "Schema Information" blocks are current ---
+# Only when Ruby files or the schema are staged. Fix with `bundle exec annotaterb models`.
+staged_annotated=$(echo "$staged_files" | grep -E '^(app/.*\.rb|spec/.*\.rb|db/schema\.rb|\.annotaterb\.yml)$' || true)
+if [ -n "$staged_annotated" ]; then
+  echo "Verifying schema annotations are current..."
+  bundle exec annotaterb models --frozen || { echo "pre-commit: schema annotations are stale or missing — run 'bundle exec annotaterb models'"; exit 1; }
+fi
+
 staged_ruby_files=$(echo "$staged_files" | grep '^app/.*\.rb$' || true)
 staged_spec_files=$(echo "$staged_files" | grep '^spec/.*_spec\.rb$' || true)
 

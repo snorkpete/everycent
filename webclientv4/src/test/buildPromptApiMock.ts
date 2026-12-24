@@ -65,10 +65,14 @@ export function buildPromptApiMock({
     const measure = async (text: string) => fakeTokenCount(text);
     const session: Record<string, unknown> = {
       async prompt(text: string, options?: { responseConstraint?: unknown; signal?: AbortSignal }) {
-        if (promptError) throw promptError;
+        if (promptError) {
+          throw promptError;
+        }
         mock.prompts.push(text);
         mock.responseConstraints.push(options?.responseConstraint);
-        if (promptGate) await waitUnlessAborted(promptGate, options?.signal);
+        if (promptGate) {
+          await waitUnlessAborted(promptGate, options?.signal);
+        }
         const response = responses[Math.min(responseIndex, responses.length - 1)];
         responseIndex++;
         return response;
@@ -82,7 +86,9 @@ export function buildPromptApiMock({
     };
     session.contextWindow = contextWindow;
     session.contextUsage = systemPromptTokens;
-    if (!withoutMeasure) session.measureContextUsage = measure;
+    if (!withoutMeasure) {
+      session.measureContextUsage = measure;
+    }
     return session;
   }
 
@@ -90,7 +96,9 @@ export function buildPromptApiMock({
     availability: async () => availability,
     async create(options: Record<string, unknown>) {
       mock.createOptions.push(options);
-      if (createError) throw createError;
+      if (createError) {
+        throw createError;
+      }
       const monitor = options.monitor as
         | ((target: {
             addEventListener: (type: string, listener: (e: object) => void) => void;

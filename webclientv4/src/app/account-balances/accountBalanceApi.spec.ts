@@ -3,13 +3,6 @@ import { accountBalanceApi } from './accountBalanceApi';
 import type { BalanceAdjustmentData } from './accountBalance.types';
 import apiGateway from '../../api/api-gateway';
 
-vi.mock('../../api/api-gateway', () => ({
-  default: {
-    get: vi.fn(),
-    post: vi.fn(),
-  },
-}));
-
 describe('accountBalanceApi', () => {
   beforeEach(() => {
     vi.restoreAllMocks();

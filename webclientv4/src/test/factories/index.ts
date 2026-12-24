@@ -24,3 +24,10 @@ export {
 export { buildTransaction, buildDeposit, buildUnpaidTransaction } from './transactionFactory';
 export { buildLlmUsageRecord, buildLlmUsageSummary } from './llmUsageFactory';
 export { buildBugReport } from './bugReportFactory';
+export {
+  buildBudgetWeeks,
+  buildWeeklyAllocation,
+  buildWeeklyBudget,
+  buildPacingGroups,
+  buildWeekPacing,
+} from './weeklyPacingFactory';

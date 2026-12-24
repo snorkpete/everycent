@@ -1,10 +1,10 @@
 <template>
   <Button
+    v-tooltip.left="'Ask a question about your finances'"
     class="chat-fab"
     icon="pi pi-comments"
     rounded
     severity="info"
-    v-tooltip.left="'Ask a question about your finances'"
     @click="$emit('toggle')"
   />
 </template>

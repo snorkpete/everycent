@@ -31,9 +31,21 @@ vi.mock('vue3-apexcharts', () => ({
 const thisYear = new Date().getFullYear();
 
 const mockRows: CategorySpendingRow[] = [
-  { period: `${thisYear}-01`, category_name: 'Groceries', budgeted: 50000, spent: 45000, diff: 5000 },
+  {
+    period: `${thisYear}-01`,
+    category_name: 'Groceries',
+    budgeted: 50000,
+    spent: 45000,
+    diff: 5000,
+  },
   { period: `${thisYear}-01`, category_name: 'Dining', budgeted: 20000, spent: 22000, diff: -2000 },
-  { period: `${thisYear}-02`, category_name: 'Groceries', budgeted: 50000, spent: 48000, diff: 2000 },
+  {
+    period: `${thisYear}-02`,
+    category_name: 'Groceries',
+    budgeted: 50000,
+    spent: 48000,
+    diff: 2000,
+  },
   { period: `${thisYear}-02`, category_name: 'Dining', budgeted: 20000, spent: 19000, diff: 1000 },
 ];
 

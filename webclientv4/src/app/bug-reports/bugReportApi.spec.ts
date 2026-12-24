@@ -3,16 +3,6 @@ import { bugReportApi } from './bugReportApi';
 import apiGateway from '../../api/api-gateway';
 import { buildBugReport } from '../../test/factories';
 
-vi.mock('../../api/api-gateway', () => ({
-  default: {
-    get: vi.fn(),
-    post: vi.fn(),
-    put: vi.fn(),
-    delete: vi.fn(),
-    patch: vi.fn(),
-  },
-}));
-
 describe('bugReportApi', () => {
   beforeEach(() => {
     vi.clearAllMocks();

@@ -11,6 +11,7 @@ import SinkFundsToolbarMobile from './SinkFundsToolbarMobile.vue';
 import { sinkFundApi } from './sinkFundApi';
 import { useSinkFundStore } from './sinkFundStore';
 import { buildSinkFund } from '../../test/factories';
+import { mockNotifications } from '../../test/mockNotifications';
 
 const isMobile = ref(false);
 vi.mock('../shared/composables/useResponsive', () => ({
@@ -34,16 +35,6 @@ const EMPTY_PLACEHOLDER = '[data-testid="empty-placeholder"]';
 const mockSetHeading = vi.fn();
 vi.mock('../toolbar/headingStore', () => ({
   useHeadingStore: () => ({ setHeading: mockSetHeading }),
-}));
-
-const mockNotifyError = vi.fn();
-const mockNotifySuccess = vi.fn();
-vi.mock('../notifications/useNotifications', () => ({
-  useNotifications: () => ({
-    error: mockNotifyError,
-    success: mockNotifySuccess,
-    info: vi.fn(),
-  }),
 }));
 
 const mockRoute = { query: {} as Record<string, string> };
@@ -270,7 +261,7 @@ describe('SinkFundsPage', () => {
       await wrapper.find(SAVE_BTN).trigger('click');
       await flushPromises();
 
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Sink fund saved');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Sink fund saved');
     });
 
     it('shows an error notification if save fails', async () => {
@@ -289,7 +280,7 @@ describe('SinkFundsPage', () => {
       await wrapper.find(SAVE_BTN).trigger('click');
       await flushPromises();
 
-      expect(mockNotifyError).toHaveBeenCalled();
+      expect(mockNotifications.error).toHaveBeenCalled();
     });
   });
 

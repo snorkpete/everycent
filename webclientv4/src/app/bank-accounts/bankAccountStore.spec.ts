@@ -4,16 +4,6 @@ import { useBankAccountStore } from './bankAccountStore';
 import apiGateway from '../../api/api-gateway';
 import { buildApiGatewayMock } from '../../test/buildApiGatewayMock';
 
-vi.mock('../../api/api-gateway', () => ({
-  default: {
-    get: vi.fn(),
-    post: vi.fn(),
-    put: vi.fn(),
-    delete: vi.fn(),
-    patch: vi.fn(),
-  },
-}));
-
 const mockApiGateway = buildApiGatewayMock();
 
 describe('bankAccountStore', () => {

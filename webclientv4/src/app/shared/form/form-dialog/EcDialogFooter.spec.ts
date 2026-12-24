@@ -3,7 +3,10 @@ import { mount, type VueWrapper } from '@vue/test-utils';
 import PrimeVue from 'primevue/config';
 import EcDialogFooter from './EcDialogFooter.vue';
 
-function createWrapper(props: Record<string, unknown> = {}, slots: Record<string, string> = {}): VueWrapper {
+function createWrapper(
+  props: Record<string, unknown> = {},
+  slots: Record<string, string> = {},
+): VueWrapper {
   return mount(EcDialogFooter, {
     props,
     slots,

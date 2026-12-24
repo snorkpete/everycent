@@ -190,7 +190,9 @@ function confirmDelete(event: SpecialEventData) {
 }
 
 async function deleteEvent(event: SpecialEventData) {
-  if (!event.id) return;
+  if (!event.id) {
+    return;
+  }
   try {
     await store.remove(event.id);
     notifications.success('Special event deleted');

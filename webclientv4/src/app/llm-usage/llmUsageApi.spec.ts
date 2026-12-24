@@ -3,15 +3,6 @@ import { llmUsageApi } from './llmUsageApi';
 import apiGateway from '../../api/api-gateway';
 import type { LlmUsageSummary, UsagePageResponse } from './llmUsage.types';
 
-vi.mock('../../api/api-gateway', () => ({
-  default: {
-    get: vi.fn(),
-    post: vi.fn(),
-    put: vi.fn(),
-    delete: vi.fn(),
-  },
-}));
-
 describe('llmUsageApi', () => {
   beforeEach(() => {
     vi.clearAllMocks();

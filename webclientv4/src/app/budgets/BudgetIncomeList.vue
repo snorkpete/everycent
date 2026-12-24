@@ -92,7 +92,9 @@ const totalAmount = computed(() =>
 );
 
 function addIncome() {
-  if (!store.budget) return;
+  if (!store.budget) {
+    return;
+  }
   const newIncome: IncomeData = {
     id: 0,
     name: '',

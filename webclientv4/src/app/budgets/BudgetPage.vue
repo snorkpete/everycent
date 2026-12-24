@@ -4,6 +4,7 @@
     <template v-if="isMobile" #toolbar>
       <BudgetPageToolbarMobile
         :transactions-href="`#/transactions?budget_id=${route.params.id}`"
+        :weekly-pacing-href="weeklyPacingHref"
         @back="router.push('/budgets')"
       />
       <template v-if="!store.isEditMode">
@@ -36,6 +37,13 @@
         class="view-transactions-link"
         data-testid="view-transactions-btn"
         >View Transactions</a
+      >
+      <a
+        v-if="weeklyPacingHref"
+        :href="weeklyPacingHref"
+        class="view-transactions-link"
+        data-testid="weekly-pacing-link"
+        >Weekly Pacing</a
       >
     </template>
     <template v-if="!isMobile" #toolbar-right>
@@ -76,7 +84,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, watch } from 'vue';
+import { computed, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import EcPageLayout from '../shared/layout/EcPageLayout.vue';
 import Button from 'primevue/button';
@@ -100,6 +108,9 @@ const headingStore = useHeadingStore();
 const settingsStore = useSettingsStore();
 const notifications = useNotifications();
 
+// Weekly pacing only covers the current budget, so other budgets get no link.
+const weeklyPacingHref = computed(() => (store.isCurrentBudget ? '#/budgets/weekly' : undefined));
+
 function updateHeading() {
   const budgetName = store.budget?.name ?? '';
   headingStore.setHeading(budgetName ? `Budget: ${budgetName}` : 'Budget');
@@ -107,6 +118,8 @@ function updateHeading() {
 
 onMounted(async () => {
   const budgetId = Number(route.params.id);
+  // Only decides whether to show the Weekly Pacing link; the page works without it.
+  store.fetchCurrentBudgetId().catch(() => {});
   await Promise.all([store.fetch(budgetId), settingsStore.fetchAll()]);
   updateHeading();
 });

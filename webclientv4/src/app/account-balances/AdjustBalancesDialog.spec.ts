@@ -7,6 +7,7 @@ import type { VueWrapper } from '@vue/test-utils';
 import AdjustBalancesDialog from './AdjustBalancesDialog.vue';
 import type { AccountBalanceData } from './accountBalance.types';
 import { DialogStub } from '../../test/stubs';
+import { mockNotifications } from '../../test/mockNotifications';
 
 // Selectors
 const SAVE_BTN = '[data-testid="save-btn"]';
@@ -19,16 +20,6 @@ const EcMoneyFieldStub = {
   props: ['label', 'editMode', 'modelValue'],
   emits: ['update:modelValue'],
 };
-
-const mockNotifyError = vi.fn();
-const mockNotifySuccess = vi.fn();
-vi.mock('../notifications/useNotifications', () => ({
-  useNotifications: () => ({
-    error: mockNotifyError,
-    success: mockNotifySuccess,
-    info: vi.fn(),
-  }),
-}));
 
 const mockStore = reactive({
   error: null as string | null,
@@ -188,7 +179,7 @@ describe('AdjustBalancesDialog', () => {
       await wrapper.find(SAVE_BTN).trigger('click');
       await flushPromises();
 
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Balances adjusted.');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Balances adjusted.');
     });
 
     it('emits update:visible false after saving', async () => {
@@ -213,7 +204,7 @@ describe('AdjustBalancesDialog', () => {
       await wrapper.find(SAVE_BTN).trigger('click');
       await flushPromises();
 
-      expect(mockNotifyError).toHaveBeenCalledWith('Something went wrong');
+      expect(mockNotifications.error).toHaveBeenCalledWith('Something went wrong');
     });
   });
 

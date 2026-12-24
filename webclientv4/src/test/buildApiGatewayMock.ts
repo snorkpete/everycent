@@ -27,11 +27,7 @@ export interface ApiGatewayMock {
  * unit tests an integration benefit while still keeping I/O stubbed. See
  * docs/vue-coding-rules.md for the full rule.
  *
- * Usage:
- *   vi.mock('../../api/api-gateway', () => ({
- *     default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn(), patch: vi.fn() },
- *   }));
- *
+ * Usage (apiGateway itself is already mocked for every spec in src/test/setup.ts):
  *   const mockApiGateway = buildApiGatewayMock();
  *
  *   beforeEach(() => {
@@ -71,7 +67,9 @@ export function buildApiGatewayMock(): ApiGatewayMock {
           new Error(`Unexpected ${method.toUpperCase()} ${url} — no mock configured`),
         );
       }
-      if (route.kind === 'reject') return Promise.reject(route.error);
+      if (route.kind === 'reject') {
+        return Promise.reject(route.error);
+      }
       return Promise.resolve({ data: route.data });
     });
   }
@@ -95,7 +93,9 @@ export function buildApiGatewayMock(): ApiGatewayMock {
     rejectDelete: setReject('delete'),
     rejectPatch: setReject('patch'),
     reset() {
-      for (const m of methods) routes[m].clear();
+      for (const m of methods) {
+        routes[m].clear();
+      }
     },
   };
 }

@@ -16,7 +16,7 @@
 * [settings](settings.md) - A per-household singleton config row, accessed as a class-level key-value store. Holds the primary budget account, household composition (names + family_type), and the special-events category default.
 * [sink_fund_allocations](sink_fund_allocations.md) - Named money-storing envelopes inside a sink-fund bank account. The live balance is transaction-derived (current_balance); the amount/target field is near-vestigial (display-only, slated for removal).
 * [special_events](special_events.md) - A discrete non-recurring spending occasion (vacation, birthday, Christmas) that groups allocations across multiple budgets. Only the target is stored; allocated and spent are derived from the allocations on every read.
-* [transactions](transactions.md) - One bank transaction — actual money movement synced from real bank data. Where plan (allocations) meets reality. Budget membership is by date range, not a stored FK. allocation_id presence marks budget membership.
+* [transactions](transactions.md) - One bank transaction — actual money movement synced from real bank data. Where plan (allocations) meets reality. Its budget period comes from its date (budget_id is derived from it, no FK). allocation_id presence marks budget membership.
 * [users](users.md) - Login identity. belongs_to one household (N users per household — both partners use the same one). Email is the unique Google join key. The bulk of the columns are vestigial devise/devise_token_auth fields left by the additive auth rebuild.
 
 ## Dead / partial

@@ -3,14 +3,6 @@ import { bankAccountApi } from './bankAccountApi';
 import type { AccountTransferData } from './bankAccount.types';
 import apiGateway from '../../api/api-gateway';
 
-vi.mock('../../api/api-gateway', () => ({
-  default: {
-    get: vi.fn(),
-    post: vi.fn(),
-    put: vi.fn(),
-  },
-}));
-
 describe('bankAccountApi', () => {
   beforeEach(() => {
     vi.restoreAllMocks();

@@ -65,7 +65,9 @@ const settingsStore = useSettingsStore();
 const lastBankBalance = computed(() => bankAccount?.closing_balance ?? 0);
 
 const transactionTotal = computed(() => {
-  if (!transactions.length) return 0;
+  if (!transactions.length) {
+    return 0;
+  }
   let totalWithdrawals = 0;
   let totalDeposits = 0;
   for (const t of transactions) {
@@ -80,7 +82,9 @@ const transactionTotal = computed(() => {
 const currentBankBalance = computed(() => lastBankBalance.value + transactionTotal.value);
 
 const showBudgetBalance = computed(() => {
-  if (!bankAccount) return false;
+  if (!bankAccount) {
+    return false;
+  }
   return bankAccount.id === settingsStore.settings.primary_budget_account_id;
 });
 
@@ -91,7 +95,9 @@ const currentBudgetBalance = computed(() => {
 const budgetDifference = computed(() => currentBankBalance.value - currentBudgetBalance.value);
 
 const showUnpaidBalance = computed(() => {
-  if (!bankAccount) return false;
+  if (!bankAccount) {
+    return false;
+  }
   return bankAccount.account_type === 'credit_card' || bankAccount.is_credit_card === true;
 });
 

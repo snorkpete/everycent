@@ -25,7 +25,9 @@ export const useAccountBalanceStore = defineStore('accountBalance', () => {
 
   async function adjustBalances(adjustments: BalanceAdjustmentData[]) {
     const changed = adjustments.filter((a) => a.new_balance !== a.currentBalance);
-    if (changed.length === 0) return;
+    if (changed.length === 0) {
+      return;
+    }
 
     loading.value = true;
     error.value = null;

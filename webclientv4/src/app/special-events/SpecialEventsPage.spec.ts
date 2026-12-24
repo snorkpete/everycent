@@ -9,6 +9,7 @@ import { useHeadingStore } from '../toolbar/headingStore';
 import { buildSpecialEvent, buildSpecialEventAllocation } from '../../test/factories';
 import { DialogStub } from '../../test/stubs';
 import AllocationTransactionsDialog from '../shared/AllocationTransactionsDialog.vue';
+import { mockNotifications } from '../../test/mockNotifications';
 
 vi.mock('./specialEventApi', () => ({
   specialEventApi: {
@@ -32,16 +33,6 @@ vi.mock('../shared/composables/useResponsive', async () => {
   const { computed } = await import('vue');
   return { useResponsive: () => ({ isMobile: computed(() => mockIsMobile.value) }) };
 });
-
-const mockNotifyError = vi.fn();
-const mockNotifySuccess = vi.fn();
-vi.mock('../notifications/useNotifications', () => ({
-  useNotifications: () => ({
-    error: mockNotifyError,
-    success: mockNotifySuccess,
-    info: vi.fn(),
-  }),
-}));
 
 const mockPush = vi.fn();
 vi.mock('vue-router', () => ({
@@ -313,7 +304,7 @@ describe('SpecialEventsPage', () => {
 
       expect(specialEventApi.delete).toHaveBeenCalledWith(1);
       expect(specialEventApi.getAll).toHaveBeenCalledTimes(2); // once on mount, once after delete
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Special event deleted');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Special event deleted');
     });
 
     it('shows error notification when delete fails', async () => {
@@ -326,7 +317,7 @@ describe('SpecialEventsPage', () => {
       await lastConfirmCall.accept?.();
       await flushPromises();
 
-      expect(mockNotifyError).toHaveBeenCalledWith('Server error');
+      expect(mockNotifications.error).toHaveBeenCalledWith('Server error');
     });
 
     it('does not delete when rejection (cancel) occurs', async () => {
@@ -354,7 +345,7 @@ describe('SpecialEventsPage', () => {
 
       expect(specialEventApi.create).toHaveBeenCalledWith(newEventData);
       expect(specialEventApi.getAll).toHaveBeenCalledTimes(2); // once on mount, once after create
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Special event created');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Special event created');
       expect(form.props('visible')).toBe(false);
     });
 
@@ -374,7 +365,7 @@ describe('SpecialEventsPage', () => {
         target_amount: 60000,
       });
       expect(specialEventApi.getAll).toHaveBeenCalledTimes(2); // once on mount, once after update
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Special event updated');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Special event updated');
       expect(form.props('visible')).toBe(false);
     });
 
@@ -390,7 +381,7 @@ describe('SpecialEventsPage', () => {
       await form.vm.$emit('save', { name: 'Failing Event' });
       await flushPromises();
 
-      expect(mockNotifyError).toHaveBeenCalledWith('Server error');
+      expect(mockNotifications.error).toHaveBeenCalledWith('Server error');
       expect(form.props('visible')).toBe(true);
     });
 
@@ -406,7 +397,7 @@ describe('SpecialEventsPage', () => {
       await form.vm.$emit('save', { id: 1, name: 'Fail Update' });
       await flushPromises();
 
-      expect(mockNotifyError).toHaveBeenCalledWith('Server error');
+      expect(mockNotifications.error).toHaveBeenCalledWith('Server error');
       expect(form.props('visible')).toBe(true);
     });
   });

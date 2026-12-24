@@ -18,7 +18,9 @@ export const useBudgetListStore = defineStore('budgetList', () => {
   const canClose = computed(() => {
     return (budget: BudgetData) => {
       const openBudgets = budgets.value.filter((b) => b.status === 'open');
-      if (openBudgets.length === 0) return false;
+      if (openBudgets.length === 0) {
+        return false;
+      }
       const lastOpen = openBudgets[openBudgets.length - 1];
       return lastOpen != null && lastOpen.id === budget.id;
     };

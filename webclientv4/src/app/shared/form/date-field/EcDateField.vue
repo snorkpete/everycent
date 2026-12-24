@@ -33,7 +33,9 @@ const emit = defineEmits<{
 const inputId = useId();
 
 const dateValue = computed(() => {
-  if (!props.modelValue) return null;
+  if (!props.modelValue) {
+    return null;
+  }
   const [year = 0, month = 1, day = 1] = props.modelValue.split('-').map(Number);
   return new Date(year, month - 1, day);
 });

@@ -133,27 +133,39 @@ export const useTransactionStore = defineStore('transactions', () => {
   }
 
   async function autoAllocate() {
-    if (!selectedBudget.value?.id) return;
-    if (!isAutoAllocateEligible(selectedBankAccount.value)) return;
+    if (!selectedBudget.value?.id) {
+      return;
+    }
+    if (!isAutoAllocateEligible(selectedBankAccount.value)) {
+      return;
+    }
 
     // Only suggest for unallocated, non-deleted transactions
     const candidates = transactions.value
       .map((tx, index) => ({ tx, index }))
       .filter(({ tx }) => !tx.allocation_id && !tx.deleted && tx.description);
 
-    if (candidates.length === 0) return;
+    if (candidates.length === 0) {
+      return;
+    }
 
     const descriptions = candidates.map(({ tx }) => tx.description!);
     const response = await budgetApi.autoAllocate(selectedBudget.value.id, descriptions);
 
     for (let i = 0; i < response.suggestions.length; i++) {
       const suggestion = response.suggestions[i];
-      if (!suggestion) continue;
+      if (!suggestion) {
+        continue;
+      }
 
       const candidate = candidates[i];
-      if (!candidate) continue;
+      if (!candidate) {
+        continue;
+      }
       const tx = transactions.value[candidate.index];
-      if (!tx) continue;
+      if (!tx) {
+        continue;
+      }
       tx.allocation_id = suggestion.allocation_id;
       tx.auto_match_type = suggestion.match_type as MatchType;
     }

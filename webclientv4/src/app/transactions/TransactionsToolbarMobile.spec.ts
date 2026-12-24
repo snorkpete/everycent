@@ -68,7 +68,9 @@ interface ImportMenuItem {
 function findMenuItem(wrapper: VueWrapper, label: string): ImportMenuItem {
   const items = wrapper.findComponent(Menu).props('model') as ImportMenuItem[];
   const item = items.find((i) => i.label.startsWith(label));
-  if (!item) throw new Error(`No menu item labelled ${label}`);
+  if (!item) {
+    throw new Error(`No menu item labelled ${label}`);
+  }
   return item;
 }
 
