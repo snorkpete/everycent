@@ -59,6 +59,19 @@ For detailed coding rules, see `webclientv4/docs/vue-coding-rules.md`.
 - "Before" comes from master (or the base branch of a stacked PR), "after" from the branch, against the same seeded data.
 - **Never commit screenshots to the repo** — they bloat it permanently. Attach them to the PR on GitHub (drag into the description or a comment). GitHub has no API for that upload, so an agent saves the images outside the repo, hands them to the user to attach, and says so in the PR description.
 
+## Review Feedback (cloud sessions only)
+
+**Applies only in Claude Code cloud sessions** (`CLAUDE_CODE_REMOTE=true`). Local sessions ignore this section and keep the normal review flow.
+
+Reviewing a PR for understanding and policing code patterns at the same time overloads the reviewer, so split review comments into two tracks:
+
+- **Understanding / logic:** the comment needs a logic fix, or a structural change that makes the code easier to follow. Fix it on the PR; the human re-reviews.
+- **Code quality:** a convention violation (style, naming, missing braces, a stale generated comment, a missing helper component). Don't rework the PR for it. Once the feature merges, fix it in a follow-up PR and merge that yourself, without human review. If the right fix is uncertain, discuss it with the user before the follow-up.
+
+Every code-quality follow-up must stop the issue recurring. Prefer a deterministic check (lint rule, pre-commit check, test); fall back to a written rule in `CODE_REVIEW.md`. Say which one in the PR description, and reply on the original comment with a link to the follow-up.
+
+The housekeeper skill isn't available in cloud sessions. Merge there through GitHub with a merge commit, and only when the user has said to merge.
+
 ## Merging
 
 Invoke the **housekeeper skill** for any merge, land, or close-out operation. Don't DIY a merge even if the steps feel routine.
