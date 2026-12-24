@@ -2,6 +2,7 @@ import apiGateway from '../../api/api-gateway';
 import type { BudgetData, BudgetDetailData, IncomeData } from './budget.types';
 import type { AllocationData, TransactionData } from '../transactions/transaction.types';
 import type { AutoAllocateResponse } from './autoAllocate.types';
+import type { WeeklyBudgetData } from './weekly-pacing/weeklyPacing.types';
 
 export const budgetApi = {
   getAll: () => apiGateway.get<BudgetData[]>('/budgets').then((r) => r.data),
@@ -15,6 +16,10 @@ export const budgetApi = {
 
   getCurrentBudgetId: () =>
     apiGateway.get<{ budget_id: number }>('/budgets/current').then((r) => r.data.budget_id),
+
+  // The current budget's weeks plus only the allocations flagged for weekly
+  // pacing, each with its spend per week.
+  getWeekly: () => apiGateway.get<WeeklyBudgetData>('/budgets/weekly').then((r) => r.data),
 
   create: (budget: { start_date: string }) =>
     apiGateway.post<BudgetData>('/budgets', budget).then((r) => r.data),

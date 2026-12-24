@@ -65,6 +65,18 @@ describe('budgetApi', () => {
     });
   });
 
+  describe('getWeekly', () => {
+    it('gets /budgets/weekly and returns the response data', async () => {
+      const weeklyBudget = { id: 7, name: 'Nov 25 - Dec 24', weeks: [], allocations: [] };
+      vi.mocked(apiGateway.get).mockResolvedValue({ data: weeklyBudget });
+
+      const result = await budgetApi.getWeekly();
+
+      expect(apiGateway.get).toHaveBeenCalledWith('/budgets/weekly');
+      expect(result).toEqual(weeklyBudget);
+    });
+  });
+
   describe('create', () => {
     it('posts to /budgets with the budget data', async () => {
       const newBudget = { start_date: '2025-03-01' };
