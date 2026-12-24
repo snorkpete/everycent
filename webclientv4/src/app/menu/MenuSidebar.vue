@@ -110,7 +110,9 @@ const menuItems = buildMenuItems(logout, (path) => {
 //   depth 0 (top-level panel headers) → headerClass → targets .p-panelmenu-header
 //   depth 1+ (sub-items rendered by PanelMenuList) → class → targets .p-panelmenu-item
 function isRouteActive(routePath: string, currentPath: string, allRoutePaths: string[]): boolean {
-  if (routePath === currentPath) return true;
+  if (routePath === currentPath) {
+    return true;
+  }
   // For sub-route highlighting: match if the current path starts with this route,
   // but only if no more-specific sibling route also matches.
   if (routePath !== '/' && currentPath.startsWith(routePath + '/')) {
@@ -124,7 +126,9 @@ function isRouteActive(routePath: string, currentPath: string, allRoutePaths: st
 
 function collectRoutePaths(items: AppMenuItem[]): string[] {
   return items.flatMap((item) => {
-    if (item.items) return collectRoutePaths(item.items);
+    if (item.items) {
+      return collectRoutePaths(item.items);
+    }
     return item.routePath ? [item.routePath] : [];
   });
 }
@@ -137,11 +141,15 @@ function applyActiveClass(
 ): AppMenuItem[] {
   const paths = allRoutePaths ?? collectRoutePaths(items);
   return items.map((item) => {
-    if (item.separator) return item;
+    if (item.separator) {
+      return item;
+    }
     if (item.items) {
       return { ...item, items: applyActiveClass(item.items, currentPath, depth + 1, paths) };
     }
-    if (!item.routePath || !isRouteActive(item.routePath, currentPath, paths)) return item;
+    if (!item.routePath || !isRouteActive(item.routePath, currentPath, paths)) {
+      return item;
+    }
     return depth === 0 ? { ...item, headerClass: 'ec-active' } : { ...item, class: 'ec-active' };
   });
 }

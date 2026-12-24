@@ -82,9 +82,7 @@ describe('NetWorthReportPage', () => {
   describe('loading state', () => {
     it('shows loading message while data is being fetched', async () => {
       let resolve!: (value: ReportResponse<NetWorthRow>) => void;
-      vi.mocked(reportApi.getNetWorth).mockImplementation(
-        () => new Promise((r) => (resolve = r)),
-      );
+      vi.mocked(reportApi.getNetWorth).mockImplementation(() => new Promise((r) => (resolve = r)));
 
       const wrapper = createWrapper(pinia);
       await flushPromises();

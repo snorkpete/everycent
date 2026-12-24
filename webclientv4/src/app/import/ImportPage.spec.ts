@@ -9,6 +9,7 @@ import type { PreviewBankAccount, UnmatchedIban, SaveResponse } from './import.t
 import type { ImportPhase } from './importStore';
 import type { BudgetData } from '../budgets/budget.types';
 import type { BankAccountData } from '../bank-accounts/bankAccount.types';
+import { mockNotifications } from '../../test/mockNotifications';
 
 // Selectors
 const BUDGET_WARNING = '[data-testid="budget-warning"]';
@@ -27,16 +28,6 @@ const VIEW_TRANSACTIONS_BTN = '[data-testid="view-transactions-btn"]';
 const mockSetHeading = vi.fn();
 vi.mock('../toolbar/headingStore', () => ({
   useHeadingStore: () => ({ setHeading: mockSetHeading }),
-}));
-
-const mockNotifyError = vi.fn();
-const mockNotifySuccess = vi.fn();
-vi.mock('../notifications/useNotifications', () => ({
-  useNotifications: () => ({
-    error: mockNotifyError,
-    success: mockNotifySuccess,
-    info: vi.fn(),
-  }),
 }));
 
 const mockGetCurrentBudgetId = vi.fn().mockResolvedValue(1);
@@ -288,7 +279,7 @@ describe('ImportPage', () => {
       await fileUpload.vm.$emit('select', { files: [file] });
       await nextTick();
 
-      expect(mockNotifyError).toHaveBeenCalledWith(errorMsg);
+      expect(mockNotifications.error).toHaveBeenCalledWith(errorMsg);
     });
   });
 
@@ -519,7 +510,7 @@ describe('ImportPage', () => {
       await wrapper.find(SAVE_BTN).trigger('click');
       await nextTick();
 
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Import saved successfully');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Import saved successfully');
     });
 
     it('shows error notification on save failure', async () => {
@@ -537,7 +528,7 @@ describe('ImportPage', () => {
       await wrapper.find(SAVE_BTN).trigger('click');
       await nextTick();
 
-      expect(mockNotifyError).toHaveBeenCalledWith(errorMsg);
+      expect(mockNotifications.error).toHaveBeenCalledWith(errorMsg);
     });
   });
 

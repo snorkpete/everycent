@@ -21,7 +21,9 @@ function makeFakeMediaQueryList(initialMatches: boolean): FakeMediaQueryList {
     }),
     removeEventListener: vi.fn((_event: string, handler: ChangeHandler) => {
       const index = handlers.indexOf(handler);
-      if (index !== -1) handlers.splice(index, 1);
+      if (index !== -1) {
+        handlers.splice(index, 1);
+      }
     }),
     simulate(newMatches: boolean) {
       mql.matches = newMatches;
@@ -42,8 +44,12 @@ describe('useResponsive', () => {
     compactMql = makeFakeMediaQueryList(false);
 
     vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => {
-      if (query === '(max-width: 575px)') return mobileMql as unknown as MediaQueryList;
-      if (query === '(max-width: 991px)') return compactMql as unknown as MediaQueryList;
+      if (query === '(max-width: 575px)') {
+        return mobileMql as unknown as MediaQueryList;
+      }
+      if (query === '(max-width: 991px)') {
+        return compactMql as unknown as MediaQueryList;
+      }
       return makeFakeMediaQueryList(false) as unknown as MediaQueryList;
     });
   });
@@ -67,8 +73,12 @@ describe('useResponsive', () => {
   it('returns isMobile as true when viewport is below mobile breakpoint', () => {
     mobileMql = makeFakeMediaQueryList(true);
     vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => {
-      if (query === '(max-width: 575px)') return mobileMql as unknown as MediaQueryList;
-      if (query === '(max-width: 991px)') return compactMql as unknown as MediaQueryList;
+      if (query === '(max-width: 575px)') {
+        return mobileMql as unknown as MediaQueryList;
+      }
+      if (query === '(max-width: 991px)') {
+        return compactMql as unknown as MediaQueryList;
+      }
       return makeFakeMediaQueryList(false) as unknown as MediaQueryList;
     });
 
@@ -80,8 +90,12 @@ describe('useResponsive', () => {
   it('returns isCompact as true when viewport is below compact breakpoint', () => {
     compactMql = makeFakeMediaQueryList(true);
     vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => {
-      if (query === '(max-width: 575px)') return mobileMql as unknown as MediaQueryList;
-      if (query === '(max-width: 991px)') return compactMql as unknown as MediaQueryList;
+      if (query === '(max-width: 575px)') {
+        return mobileMql as unknown as MediaQueryList;
+      }
+      if (query === '(max-width: 991px)') {
+        return compactMql as unknown as MediaQueryList;
+      }
       return makeFakeMediaQueryList(false) as unknown as MediaQueryList;
     });
 

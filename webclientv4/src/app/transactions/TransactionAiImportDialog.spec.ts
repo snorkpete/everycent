@@ -10,6 +10,7 @@ import { useTransactionStore } from './transactionStore';
 import type { BudgetData } from '../budgets/budget.types';
 import { DialogStub } from '../../test/stubs';
 import { buildPromptApiMock } from '../../test/buildPromptApiMock';
+import { mockNotifications } from '../../test/mockNotifications';
 
 // Selectors
 const IMPORT_BTN = '[data-testid="save-btn"]';
@@ -18,17 +19,6 @@ const STATUS = '[data-testid="ai-import-status"]';
 const DOWNLOAD_PROGRESS = '[data-testid="ai-import-download-progress"]';
 const UNAVAILABLE = '[data-testid="ai-import-unavailable"]';
 const DOWNLOAD_NOTE = '[data-testid="ai-import-download-note"]';
-
-const mockNotifySuccess = vi.fn();
-const mockNotifyError = vi.fn();
-
-vi.mock('../notifications/useNotifications', () => ({
-  useNotifications: () => ({
-    error: mockNotifyError,
-    success: mockNotifySuccess,
-    info: vi.fn(),
-  }),
-}));
 
 const october: BudgetData = {
   id: 1,
@@ -179,7 +169,7 @@ describe('TransactionAiImportDialog', () => {
       await enterTextAndImport(wrapper);
       await flushPromises();
 
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Imported 2 transactions');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Imported 2 transactions');
     });
 
     it('uses the singular for one transaction', async () => {
@@ -189,7 +179,7 @@ describe('TransactionAiImportDialog', () => {
       await enterTextAndImport(wrapper);
       await flushPromises();
 
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Imported 1 transaction');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Imported 1 transaction');
     });
 
     it('mentions skipped and unreadable rows', async () => {
@@ -203,7 +193,7 @@ describe('TransactionAiImportDialog', () => {
       await enterTextAndImport(wrapper);
       await flushPromises();
 
-      expect(mockNotifySuccess).toHaveBeenCalledWith(
+      expect(mockNotifications.success).toHaveBeenCalledWith(
         "Imported 1 transaction (skipped 1 declined or pending; 1 couldn't be read — check against your statement)",
       );
     });
@@ -215,7 +205,7 @@ describe('TransactionAiImportDialog', () => {
       await enterTextAndImport(wrapper);
       await flushPromises();
 
-      expect(mockNotifyError).toHaveBeenCalledWith(
+      expect(mockNotifications.error).toHaveBeenCalledWith(
         "The AI model didn't find any transactions in that text",
       );
       expect(wrapper.emitted('imported')).toBeUndefined();
@@ -229,7 +219,7 @@ describe('TransactionAiImportDialog', () => {
       await enterTextAndImport(wrapper);
       await flushPromises();
 
-      expect(mockNotifyError).toHaveBeenCalledWith('Not enough disk space');
+      expect(mockNotifications.error).toHaveBeenCalledWith('Not enough disk space');
       expect(wrapper.emitted('update:visible')).toBeUndefined();
       expect(wrapper.find(TEXTAREA).attributes('disabled')).toBeUndefined();
     });
@@ -244,7 +234,7 @@ describe('TransactionAiImportDialog', () => {
       await enterTextAndImport(wrapper);
       await flushPromises();
 
-      expect(mockNotifyError).toHaveBeenCalledWith('AI import failed');
+      expect(mockNotifications.error).toHaveBeenCalledWith('AI import failed');
     });
   });
 
@@ -357,7 +347,7 @@ describe('TransactionAiImportDialog', () => {
       await wrapper.setProps({ visible: false });
       await flushPromises();
 
-      expect(mockNotifyError).not.toHaveBeenCalled();
+      expect(mockNotifications.error).not.toHaveBeenCalled();
       expect(wrapper.emitted('imported')).toBeUndefined();
       // The prompt copy and the session itself are both cleaned up
       expect(mock.destroyedSessions).toBe(2);
@@ -377,7 +367,7 @@ describe('TransactionAiImportDialog', () => {
 
       await wrapper.setProps({ visible: false });
 
-      expect(mockNotifyError).not.toHaveBeenCalled();
+      expect(mockNotifications.error).not.toHaveBeenCalled();
     });
   });
 });

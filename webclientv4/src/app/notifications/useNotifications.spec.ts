@@ -7,6 +7,9 @@ vi.mock('primevue/usetoast', () => ({
 
 import { useNotifications } from './useNotifications';
 
+// setup.ts mocks useNotifications for every spec; this spec tests the real one.
+vi.unmock('./useNotifications');
+
 describe('useNotifications', () => {
   beforeEach(() => {
     mockAdd.mockReset();

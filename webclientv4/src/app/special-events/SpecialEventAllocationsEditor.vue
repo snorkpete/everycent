@@ -230,7 +230,9 @@ const eventNamesById = computed(
  */
 function takenByOtherEvent(allocation: AllocationData): OtherEvent | undefined {
   const eventId = allocation.special_event_id;
-  if (eventId == null || eventId === Number(route.params.id)) return undefined;
+  if (eventId == null || eventId === Number(route.params.id)) {
+    return undefined;
+  }
   return { id: eventId, name: eventNamesById.value.get(eventId) ?? 'another event' };
 }
 
@@ -298,7 +300,9 @@ function removeAllocation(allocation: SpecialEventAllocationData) {
 
 async function save() {
   const eventId = Number(route.params.id);
-  if (!eventId) return;
+  if (!eventId) {
+    return;
+  }
 
   const allocationIds = currentAllocations.value
     .map((a) => a.id)

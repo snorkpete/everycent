@@ -5,16 +5,6 @@ import apiGateway from '../../api/api-gateway';
 import { buildApiGatewayMock } from '../../test/buildApiGatewayMock';
 import { buildLlmUsageRecord, buildLlmUsageSummary } from '../../test/factories';
 
-vi.mock('../../api/api-gateway', () => ({
-  default: {
-    get: vi.fn(),
-    post: vi.fn(),
-    put: vi.fn(),
-    delete: vi.fn(),
-    patch: vi.fn(),
-  },
-}));
-
 const mockApiGateway = buildApiGatewayMock();
 
 const emptySummary = buildLlmUsageSummary({

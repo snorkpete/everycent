@@ -14,14 +14,6 @@ vi.mock('vue-router', () => ({
 // Mock at the gateway layer, not authApi — this keeps the real authApi and
 // authStore in the path so we get integration coverage of the code the user
 // actually runs.
-vi.mock('../api/api-gateway', () => ({
-  default: {
-    post: vi.fn(),
-    get: vi.fn(),
-    delete: vi.fn(),
-  },
-}));
-
 describe('LoginPage', () => {
   let pinia: Pinia;
 

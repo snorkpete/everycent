@@ -12,8 +12,12 @@ export const useSinkFundStore = defineStore('sinkFund', () => {
   const showDeactivated = ref(false);
 
   const visibleAllocations = computed(() => {
-    if (!sinkFund.value?.sink_fund_allocations) return [];
-    if (showDeactivated.value) return sinkFund.value.sink_fund_allocations;
+    if (!sinkFund.value?.sink_fund_allocations) {
+      return [];
+    }
+    if (showDeactivated.value) {
+      return sinkFund.value.sink_fund_allocations;
+    }
     return sinkFund.value.sink_fund_allocations.filter((a) => a.status === 'open');
   });
 
@@ -67,7 +71,9 @@ export const useSinkFundStore = defineStore('sinkFund', () => {
   }
 
   async function save() {
-    if (!sinkFund.value) return;
+    if (!sinkFund.value) {
+      return;
+    }
 
     loading.value = true;
     error.value = null;
@@ -92,7 +98,9 @@ export const useSinkFundStore = defineStore('sinkFund', () => {
   }
 
   function addObligation() {
-    if (!sinkFund.value) return;
+    if (!sinkFund.value) {
+      return;
+    }
     if (!sinkFund.value.sink_fund_allocations) {
       sinkFund.value.sink_fund_allocations = [];
     }
@@ -105,7 +113,9 @@ export const useSinkFundStore = defineStore('sinkFund', () => {
   }
 
   async function cancelEdit() {
-    if (!sinkFund.value?.id) return;
+    if (!sinkFund.value?.id) {
+      return;
+    }
     isEditMode.value = false;
     await fetchDetail(sinkFund.value.id);
   }

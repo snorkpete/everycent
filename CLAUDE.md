@@ -54,10 +54,10 @@ For detailed coding rules, see `webclientv4/docs/vue-coding-rules.md`.
 
 **Any PR that changes what a user sees needs before/after screenshots** — this includes visual fixes and removals, not just new screens.
 
-- Put them in the PR description as a 3-column table: **the thing | before | after** (one row per screen or state; include mobile when the mobile layout changes).
+- Present them as a 3-column table: **the thing | before | after** (one row per screen or state; include mobile when the mobile layout changes).
 - Use fictional data only (this repo is public). Never screenshot a database with real household data, and don't use `db/seeds.rb` (it has real names). Seed a throwaway DB with invented data instead.
-- "Before" comes from master, "after" from the branch, against the same seeded data.
-- Commit the images on the PR branch under `docs/pr-screenshots/<topic>/` (e.g. `list-before.png`, `list-after.png`), and link them with raw GitHub URLs pinned to the commit SHA.
+- "Before" comes from master (or the base branch of a stacked PR), "after" from the branch, against the same seeded data.
+- **Never commit screenshots to the repo** — they bloat it permanently. Attach them to the PR on GitHub (drag into the description or a comment). GitHub has no API for that upload, so an agent saves the images outside the repo, hands them to the user to attach, and says so in the PR description.
 
 ## Merging
 

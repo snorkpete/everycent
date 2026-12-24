@@ -116,7 +116,9 @@ const canSave = computed(() => {
 });
 
 async function onSave() {
-  if (!store.sinkFund?.id) return;
+  if (!store.sinkFund?.id) {
+    return;
+  }
 
   try {
     await sinkFundApi.transfer(store.sinkFund.id, {

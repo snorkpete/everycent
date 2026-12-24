@@ -185,7 +185,9 @@ function refresh() {
 }
 
 async function onSubmit(data: Partial<SpecialEventData>) {
-  if (!data.id) return;
+  if (!data.id) {
+    return;
+  }
   try {
     await store.update(data.id, data);
     notifications.success('Special event updated');

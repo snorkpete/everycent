@@ -59,14 +59,18 @@ function getPromptApi(): PromptApi | undefined {
 
 function requirePromptApi(): PromptApi {
   const api = getPromptApi();
-  if (!api) throw new Error('This browser does not have a built-in AI model');
+  if (!api) {
+    throw new Error('This browser does not have a built-in AI model');
+  }
   return api;
 }
 
 const installer: ModelInstaller = {
   async availability() {
     const api = getPromptApi();
-    if (!api) return 'unavailable';
+    if (!api) {
+      return 'unavailable';
+    }
     try {
       return await api.availability(EXPECTED_IO);
     } catch {
@@ -75,7 +79,9 @@ const installer: ModelInstaller = {
   },
 
   async install({ onProgress, signal }: InstallOptions = {}) {
-    if ((await installer.availability()) === 'available') return;
+    if ((await installer.availability()) === 'available') {
+      return;
+    }
 
     // The browser downloads its model on the first create(); this session only
     // exists to trigger and wait for that download

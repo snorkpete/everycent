@@ -5,7 +5,12 @@ import PrimeVue from 'primevue/config';
 import BudgetSummaryStripMobile from './BudgetSummaryStripMobile.vue';
 import { useBudgetStore } from './budgetStore';
 import { useSettingsStore } from '../settings/settingsStore';
-import { buildBudgetDetail, buildIncome, buildAllocation, buildSettings } from '../../test/factories';
+import {
+  buildBudgetDetail,
+  buildIncome,
+  buildAllocation,
+  buildSettings,
+} from '../../test/factories';
 
 const STRIP = '[data-testid="budget-summary-strip"]';
 const UNALLOCATED = '[data-testid="unallocated-amount"]';
@@ -33,7 +38,15 @@ describe('BudgetSummaryStripMobile', () => {
     budgetStore.budget = buildBudgetDetail({
       id: 1,
       incomes: [buildIncome({ id: 1, name: 'Salary', amount: 300000, budget_id: 1 })],
-      allocations: [buildAllocation({ id: 1, name: 'Groceries', amount: 100000, spent: 0, allocation_category_id: 1 })],
+      allocations: [
+        buildAllocation({
+          id: 1,
+          name: 'Groceries',
+          amount: 100000,
+          spent: 0,
+          allocation_category_id: 1,
+        }),
+      ],
     });
 
     settingsStore.settings = buildSettings({

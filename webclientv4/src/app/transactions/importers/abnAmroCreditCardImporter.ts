@@ -2,7 +2,9 @@ import type { TransactionData } from '../transaction.types';
 import { MONTH_MAP, parseLocalDate, formatDate } from './importerUtils';
 
 function convertInputToLines(input: string | null): string[] {
-  if (!input) return [];
+  if (!input) {
+    return [];
+  }
   return input
     .split(/[\n]/)
     .map((line) => line.trim())
@@ -15,7 +17,9 @@ function isDate(line: string): boolean {
 
 function extractDate(line: string): Date | null {
   const parts = line.match(/^(\d{1,2}) ([a-z]{3})\. (\d{4})$/i);
-  if (!parts) return null;
+  if (!parts) {
+    return null;
+  }
   const [, day, monthAbbr, year] = parts;
   const month = MONTH_MAP[monthAbbr.toLowerCase()];
   return new Date(parseInt(year, 10), month, parseInt(day, 10));
@@ -27,7 +31,9 @@ function isAmountLine(line: string): boolean {
 
 function extractAmount(line: string): number {
   const match = line.replaceAll('.', '').match(/^([+-]\s*)?€\s*(\d+),(\d+)$/);
-  if (!match) return 0;
+  if (!match) {
+    return 0;
+  }
   const [, sign, whole, decimal] = match;
   const amount = parseInt(whole, 10) * 100 + parseInt(decimal, 10);
   return sign && sign.trim().startsWith('-') ? -amount : amount;

@@ -78,7 +78,9 @@ watch(model, (newVal) => {
 });
 
 const moneyDisplayClasses = computed(() => {
-  if (!highlightMode || highlightMode === HighlightMode.None) return {};
+  if (!highlightMode || highlightMode === HighlightMode.None) {
+    return {};
+  }
 
   if (highlightMode === HighlightMode.Balance) {
     return {

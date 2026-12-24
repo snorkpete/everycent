@@ -1,0 +1,3 @@
+---
+additional_file_patterns:
+  - app/serializers/weekly_%MODEL_NAME%_serializer.rb

@@ -3,7 +3,12 @@
     <EcStatusMessage :loading="store.loading" :error="store.error" />
     <template v-if="store.ready">
       <div class="report-controls">
-        <Select v-model="fromYear" :options="yearOptions" placeholder="From" data-testid="from-year" />
+        <Select
+          v-model="fromYear"
+          :options="yearOptions"
+          placeholder="From"
+          data-testid="from-year"
+        />
         <span class="year-separator">to</span>
         <Select v-model="toYear" :options="yearOptions" placeholder="To" data-testid="to-year" />
       </div>
@@ -11,7 +16,13 @@
         <Card class="report-card">
           <template #content>
             <div class="report-table-panel">
-              <DataTable :value="filteredData" size="small" scrollable scroll-height="flex" data-testid="net-worth-table">
+              <DataTable
+                :value="filteredData"
+                size="small"
+                scrollable
+                scroll-height="flex"
+                data-testid="net-worth-table"
+              >
                 <Column field="period" header="Period">
                   <template #body="{ data: row }">
                     {{ formatPeriod(row.period) }}
@@ -24,7 +35,11 @@
                 </Column>
                 <Column field="net_worth" header="Net Worth" class="col-money">
                   <template #body="{ data: row }">
-                    <EcMoneyDisplay :model-value="row.net_worth" :emphasis="Emphasis.Subtotal" :highlight-mode="HighlightMode.None" />
+                    <EcMoneyDisplay
+                      :model-value="row.net_worth"
+                      :emphasis="Emphasis.Subtotal"
+                      :highlight-mode="HighlightMode.None"
+                    />
                   </template>
                 </Column>
               </DataTable>
@@ -110,7 +125,9 @@ watch(yearOptions, (years) => {
 });
 
 const filteredData = computed(() => {
-  if (fromYear.value === null || toYear.value === null) return store.data;
+  if (fromYear.value === null || toYear.value === null) {
+    return store.data;
+  }
   return store.data.filter((row) => {
     const year = getYear(row.period);
     return year >= fromYear.value! && year <= toYear.value!;
@@ -148,7 +165,9 @@ const chartOptions = computed(() => ({
       rotateAlways: false,
       formatter: (label: string) => {
         const period = filteredData.value.find((row) => formatPeriod(row.period) === label)?.period;
-        if (!period) return label;
+        if (!period) {
+          return label;
+        }
         return isJanuary(period) ? label : '';
       },
     },

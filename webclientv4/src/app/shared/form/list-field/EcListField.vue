@@ -66,7 +66,9 @@ const selectedItemName = computed(() =>
 );
 
 const groups = computed((): ListGroup[] => {
-  if (!groupBy || !items.length) return [];
+  if (!groupBy || !items.length) {
+    return [];
+  }
 
   const groupByIdField = `${groupBy}_id`;
   const groupByField = groupBy;

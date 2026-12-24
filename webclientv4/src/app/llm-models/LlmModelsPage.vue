@@ -124,7 +124,9 @@ function confirmDelete(model: LlmModelData) {
 }
 
 async function deleteModel(model: LlmModelData) {
-  if (!model.id) return;
+  if (!model.id) {
+    return;
+  }
   try {
     await store.destroy(model.id);
     notifications.success('Model deleted');

@@ -7,7 +7,9 @@ import type { ModelAvailability } from './languageModel.types';
 
 // onMounted needs a component, so the composable runs inside a minimal host
 function setup({ availability }: { availability?: ModelAvailability } = {}) {
-  if (availability) buildPromptApiMock({ availability });
+  if (availability) {
+    buildPromptApiMock({ availability });
+  }
   let result!: ReturnType<typeof useLanguageModelAvailability>;
   mount(
     defineComponent({

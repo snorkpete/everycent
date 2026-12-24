@@ -3,7 +3,7 @@
     <table class="ec-budget-table allocations-table">
       <thead>
         <tr class="allocation-toolbar-row">
-          <th :colspan="store.isEditMode ? 8 : 7" class="allocation-toolbar-cell">
+          <th :colspan="store.isEditMode ? 9 : 8" class="allocation-toolbar-cell">
             <div class="allocation-toolbar">
               <Button
                 v-tooltip="'Toggle between showing all allocations and variable-only mode'"
@@ -33,6 +33,9 @@
           <th class="remaining-col">Remaining</th>
           <th class="class-col">Class</th>
           <th class="fixed-col">Fixed?</th>
+          <th v-tooltip="'Track this allocation on the weekly pacing page'" class="weekly-col">
+            Weekly?
+          </th>
           <th class="comment-col">Comment</th>
           <th v-if="store.isEditMode" class="action-col"></th>
         </tr>
@@ -66,6 +69,7 @@
                 emphasis="subtotal"
               />
             </td>
+            <td></td>
             <td></td>
             <td></td>
             <td></td>
@@ -166,6 +170,19 @@
                   allocation.is_fixed_amount ? 'Yes' : 'No'
                 }}</span>
               </td>
+              <td class="ec-budget-table__center-cell">
+                <input
+                  v-if="isEditable(allocation)"
+                  v-model="allocation.is_cumulative"
+                  type="checkbox"
+                  data-testid="allocation-weekly-checkbox"
+                />
+                <span
+                  v-else-if="!isSummaryRow(allocation)"
+                  data-testid="allocation-weekly-display"
+                  >{{ allocation.is_cumulative ? 'Yes' : 'No' }}</span
+                >
+              </td>
               <td>
                 <input
                   v-if="isEditable(allocation)"
@@ -194,7 +211,7 @@
             class="ec-budget-table__add-row"
             :data-testid="`add-allocation-row-${category.id}`"
           >
-            <td :colspan="8">
+            <td :colspan="9">
               <button
                 class="ec-budget-table__add-link"
                 :data-testid="`add-allocation-btn-${category.id}`"
@@ -234,6 +251,7 @@
           <th></th>
           <th></th>
           <th></th>
+          <th></th>
           <th v-if="store.isEditMode"></th>
         </tr>
         <tr class="total-row" data-testid="total-row">
@@ -255,6 +273,7 @@
           <th class="ec-budget-table__amount-cell">
             <EcMoneyDisplay :model-value="grandTotals.remaining" emphasis="total" />
           </th>
+          <th></th>
           <th></th>
           <th></th>
           <th></th>
@@ -352,7 +371,9 @@ function toggleDeleted(allocation: AllocationData) {
 }
 
 function addAllocation(category: AllocationCategoryData) {
-  if (!store.budget) return;
+  if (!store.budget) {
+    return;
+  }
   const newAllocation: AllocationData = {
     id: 0,
     name: '',
@@ -430,6 +451,9 @@ function addAllocation(category: AllocationCategoryData) {
   width: 10%;
 }
 .fixed-col {
+  width: 8%;
+}
+.weekly-col {
   width: 8%;
 }
 .action-col {

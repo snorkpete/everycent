@@ -186,12 +186,8 @@ Spec files for stores, components, and pages should mock `apiGateway` — the ac
 
 ```typescript
 // ✅ Correct — mock apiGateway (the system boundary), use real api modules and stores
-import apiGateway from '../../api/api-gateway';
+// apiGateway is already mocked for every spec in src/test/setup.ts.
 import { buildApiGatewayMock } from '../../test/buildApiGatewayMock';
-
-vi.mock('../../api/api-gateway', () => ({
-  default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn(), patch: vi.fn() },
-}));
 
 const mockApiGateway = buildApiGatewayMock();
 
@@ -223,9 +219,11 @@ vi.mock('./someStore', () => ({
 
 The `buildApiGatewayMock` helper at `src/test/buildApiGatewayMock.ts` is currently a prototype — the codebase still has many spec files using the old "mock the API module" pattern, and a follow-up task is tracked to convert them. New spec files should use the boundary pattern from the start.
 
-**API spec files are an exception by definition.** A spec for `someApi.spec.ts` exists to test the api module itself, so it mocks `apiGateway` directly without using the helper — see `institutionApi.spec.ts` for the canonical pattern.
+**`apiGateway` is mocked globally** in `src/test/setup.ts`, so specs don't add their own `vi.mock`. Only `api-gateway.spec.ts` uses the real gateway, via `vi.unmock`.
 
-**Composables that bridge external services** (e.g. `useNotifications` wraps PrimeVue toast) still need mocking because they depend on providers not available in unit tests. The boundary rule is about HTTP, not about every dependency.
+**API spec files are an exception by definition.** A spec for `someApi.spec.ts` exists to test the api module itself, so it asserts on the mocked `apiGateway` directly without using the helper — see `institutionApi.spec.ts` for the canonical pattern.
+
+**Composables that bridge external services** (e.g. `useNotifications` wraps PrimeVue toast) still need mocking because they depend on providers not available in unit tests. The boundary rule is about HTTP, not about every dependency. `useNotifications` is mocked globally in `src/test/setup.ts`: assert on `mockNotifications` from `src/test/mockNotifications.ts`, e.g. `expect(mockNotifications.error).toHaveBeenCalledWith('Failed to save')`.
 
 ## Testing: Assert on Rendered Output
 
