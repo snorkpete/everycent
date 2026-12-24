@@ -80,6 +80,36 @@ describe('budgetStore', () => {
     });
   });
 
+  describe('current budget', () => {
+    it('loads the current budget id', async () => {
+      vi.mocked(budgetApi.getCurrentBudgetId).mockResolvedValue(213);
+      const store = useBudgetStore();
+
+      await store.fetchCurrentBudgetId();
+
+      expect(store.currentBudgetId).toBe(213);
+    });
+
+    it('knows when the loaded budget is the current one', async () => {
+      vi.mocked(budgetApi.getCurrentBudgetId).mockResolvedValue(213);
+      const store = useBudgetStore();
+      store.budget = sampleBudget;
+
+      expect(store.isCurrentBudget).toBe(false);
+      await store.fetchCurrentBudgetId();
+      expect(store.isCurrentBudget).toBe(true);
+    });
+
+    it('is not current when no budget is loaded', async () => {
+      vi.mocked(budgetApi.getCurrentBudgetId).mockResolvedValue(213);
+      const store = useBudgetStore();
+
+      await store.fetchCurrentBudgetId();
+
+      expect(store.isCurrentBudget).toBe(false);
+    });
+  });
+
   describe('fetch', () => {
     it('loads budget and allocation categories in parallel', async () => {
       vi.mocked(budgetApi.get).mockResolvedValue(sampleBudget);
