@@ -7,28 +7,9 @@ import { useHeadingStore } from '../toolbar/headingStore';
 import apiGateway from '../../api/api-gateway';
 import { buildApiGatewayMock } from '../../test/buildApiGatewayMock';
 import { buildBankAccount } from '../../test/factories';
-
-vi.mock('../../api/api-gateway', () => ({
-  default: {
-    get: vi.fn(),
-    post: vi.fn(),
-    put: vi.fn(),
-    delete: vi.fn(),
-    patch: vi.fn(),
-  },
-}));
+import { mockNotifications } from '../../test/mockNotifications';
 
 const mockApiGateway = buildApiGatewayMock();
-
-const mockNotifyError = vi.fn();
-const mockNotifySuccess = vi.fn();
-vi.mock('../notifications/useNotifications', () => ({
-  useNotifications: () => ({
-    error: mockNotifyError,
-    success: mockNotifySuccess,
-    info: vi.fn(),
-  }),
-}));
 
 const openAccount = buildBankAccount({ id: 1, name: 'Savings Account', status: 'open' });
 const closedAccount = buildBankAccount({ id: 2, name: 'Old Account', status: 'closed' });
@@ -245,7 +226,7 @@ describe('BankAccountsPage', () => {
       await flushPromises();
 
       expect(dialog.props('visible')).toBe(false);
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Bank account saved');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Bank account saved');
     });
 
     it('keeps the dialog open and shows an error toast when save fails', async () => {
@@ -259,14 +240,14 @@ describe('BankAccountsPage', () => {
       await flushPromises();
 
       expect(dialog.props('visible')).toBe(true);
-      expect(mockNotifyError).toHaveBeenCalledWith('Server error');
+      expect(mockNotifications.error).toHaveBeenCalledWith('Server error');
     });
 
     it('does not show an error toast on a clean mount', async () => {
       createWrapper(pinia);
       await flushPromises();
 
-      expect(mockNotifyError).not.toHaveBeenCalled();
+      expect(mockNotifications.error).not.toHaveBeenCalled();
     });
   });
 });

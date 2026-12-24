@@ -13,6 +13,7 @@ import { buildAllocation } from '../../test/factories/allocationFactory';
 import { buildSettings } from '../../test/factories/settingsFactory';
 import { buildPromptApiMock } from '../../test/buildPromptApiMock';
 import Menu from 'primevue/menu';
+import { mockNotifications } from '../../test/mockNotifications';
 
 // Selectors
 const EDIT_BTN = '[data-testid="edit-btn"]';
@@ -27,17 +28,6 @@ const CALCULATOR_TOGGLE_BTN = '[data-testid="calculator-toggle-btn"]';
 const mockSetHeading = vi.fn();
 vi.mock('../toolbar/headingStore', () => ({
   useHeadingStore: () => ({ setHeading: mockSetHeading }),
-}));
-
-const mockNotifyError = vi.fn();
-const mockNotifySuccess = vi.fn();
-const mockNotifyInfo = vi.fn();
-vi.mock('../notifications/useNotifications', () => ({
-  useNotifications: () => ({
-    error: mockNotifyError,
-    success: mockNotifySuccess,
-    info: mockNotifyInfo,
-  }),
 }));
 
 const mockPush = vi.fn();
@@ -474,7 +464,7 @@ describe('TransactionsPage', () => {
       await wrapper.find(SAVE_BTN).trigger('click');
       await flushPromises();
 
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Transactions saved');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Transactions saved');
     });
 
     it('shows an error notification if save fails', async () => {
@@ -495,7 +485,7 @@ describe('TransactionsPage', () => {
       await wrapper.find(SAVE_BTN).trigger('click');
       await flushPromises();
 
-      expect(mockNotifyError).toHaveBeenCalled();
+      expect(mockNotifications.error).toHaveBeenCalled();
     });
   });
 

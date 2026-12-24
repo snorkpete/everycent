@@ -15,6 +15,7 @@ import {
   buildSettings,
   buildBankAccount,
 } from '../../test/factories';
+import { mockNotifications } from '../../test/mockNotifications';
 
 // Selectors
 const BACK_BTN = '[data-testid="back-btn"]';
@@ -29,16 +30,6 @@ vi.mock('./budgetApi');
 vi.mock('../allocation-categories/allocationCategoryApi');
 vi.mock('../settings/settingsApi');
 vi.mock('../bank-accounts/bankAccountApi');
-
-const mockNotifyError = vi.fn();
-const mockNotifySuccess = vi.fn();
-vi.mock('../notifications/useNotifications', () => ({
-  useNotifications: () => ({
-    error: mockNotifyError,
-    success: mockNotifySuccess,
-    info: vi.fn(),
-  }),
-}));
 
 const mockPush = vi.fn();
 vi.mock('vue-router', () => ({
@@ -233,7 +224,7 @@ describe('BudgetPage', () => {
       await wrapper.find(SAVE_BTN).trigger('click');
       await flushPromises();
 
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Budget saved');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Budget saved');
     });
 
     it('shows an error notification if save fails', async () => {
@@ -247,7 +238,7 @@ describe('BudgetPage', () => {
       await wrapper.find(SAVE_BTN).trigger('click');
       await flushPromises();
 
-      expect(mockNotifyError).toHaveBeenCalledWith('Server error');
+      expect(mockNotifications.error).toHaveBeenCalledWith('Server error');
     });
   });
 });

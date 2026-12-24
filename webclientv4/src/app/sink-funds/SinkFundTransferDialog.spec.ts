@@ -12,6 +12,7 @@ import type {
   SinkFundTransferFormData,
 } from './sinkFund.types';
 import { DialogStub } from '../../test/stubs';
+import { mockNotifications } from '../../test/mockNotifications';
 
 // Selectors
 const SAVE_BTN = '[data-testid="save-btn"]';
@@ -46,16 +47,6 @@ const mockStore = reactive({
 
 vi.mock('./sinkFundStore', () => ({
   useSinkFundStore: () => mockStore,
-}));
-
-const mockNotifyError = vi.fn();
-const mockNotifySuccess = vi.fn();
-vi.mock('../notifications/useNotifications', () => ({
-  useNotifications: () => ({
-    error: mockNotifyError,
-    success: mockNotifySuccess,
-    info: vi.fn(),
-  }),
 }));
 
 function createWrapper(
@@ -240,7 +231,7 @@ describe('SinkFundTransferDialog', () => {
       await wrapper.find(SAVE_BTN).trigger('click');
       await flushPromises();
 
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Transfer complete.');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Transfer complete.');
     });
 
     it('refreshes the sink fund detail', async () => {
@@ -302,7 +293,7 @@ describe('SinkFundTransferDialog', () => {
       await wrapper.find(SAVE_BTN).trigger('click');
       await flushPromises();
 
-      expect(mockNotifyError).toHaveBeenCalledWith('Transfer failed: Server error');
+      expect(mockNotifications.error).toHaveBeenCalledWith('Transfer failed: Server error');
     });
 
     it('does not close the dialog on failure', async () => {

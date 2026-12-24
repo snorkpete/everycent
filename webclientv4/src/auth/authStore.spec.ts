@@ -5,14 +5,6 @@ import apiGateway from '../api/api-gateway';
 
 // Mock at the gateway layer, not authApi — this keeps the real authApi in the
 // path so the store is tested against the same code it runs in production.
-vi.mock('../api/api-gateway', () => ({
-  default: {
-    post: vi.fn(),
-    get: vi.fn(),
-    delete: vi.fn(),
-  },
-}));
-
 describe('authStore', () => {
   beforeEach(() => {
     setActivePinia(createPinia());

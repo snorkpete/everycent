@@ -7,6 +7,7 @@ import type { VueWrapper } from '@vue/test-utils';
 import BudgetsPage from './BudgetsPage.vue';
 import { buildBudget } from '../../test/factories';
 import type { BudgetData } from './budget.types';
+import { mockNotifications } from '../../test/mockNotifications';
 
 // Selectors
 const ADD_BTN = '[data-testid="add-budget-btn"]';
@@ -17,16 +18,6 @@ const BUDGET_ROW = '[data-testid="budget-row"]';
 const mockSetHeading = vi.fn();
 vi.mock('../toolbar/headingStore', () => ({
   useHeadingStore: () => ({ setHeading: mockSetHeading }),
-}));
-
-const mockNotifyError = vi.fn();
-const mockNotifySuccess = vi.fn();
-vi.mock('../notifications/useNotifications', () => ({
-  useNotifications: () => ({
-    error: mockNotifyError,
-    success: mockNotifySuccess,
-    info: vi.fn(),
-  }),
 }));
 
 const mockPush = vi.fn();
@@ -222,7 +213,7 @@ describe('BudgetsPage', () => {
       await flushPromises();
 
       expect(budgetApi.copy).toHaveBeenCalledWith(budget1.id);
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Budget copied');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Budget copied');
     });
 
     it('shows error notification when copy fails', async () => {
@@ -235,7 +226,7 @@ describe('BudgetsPage', () => {
       await lastConfirmCall.accept!();
       await flushPromises();
 
-      expect(mockNotifyError).toHaveBeenCalledWith('Server error');
+      expect(mockNotifications.error).toHaveBeenCalledWith('Server error');
     });
   });
 
@@ -267,7 +258,7 @@ describe('BudgetsPage', () => {
       await flushPromises();
 
       expect(budgetApi.close).toHaveBeenCalledWith(budget2.id);
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Budget closed');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Budget closed');
     });
 
     it('shows error notification when close fails', async () => {
@@ -280,7 +271,7 @@ describe('BudgetsPage', () => {
       await lastConfirmCall.accept!();
       await flushPromises();
 
-      expect(mockNotifyError).toHaveBeenCalledWith('Server error');
+      expect(mockNotifications.error).toHaveBeenCalledWith('Server error');
     });
   });
 
@@ -310,7 +301,7 @@ describe('BudgetsPage', () => {
       await flushPromises();
 
       expect(budgetApi.reopenLast).toHaveBeenCalled();
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Last budget re-opened');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Last budget re-opened');
     });
 
     it('shows error notification when reopen fails', async () => {
@@ -323,7 +314,7 @@ describe('BudgetsPage', () => {
       await lastConfirmCall.accept!();
       await flushPromises();
 
-      expect(mockNotifyError).toHaveBeenCalledWith('Server error');
+      expect(mockNotifications.error).toHaveBeenCalledWith('Server error');
     });
   });
 
@@ -358,7 +349,7 @@ describe('BudgetsPage', () => {
       await flushPromises();
 
       expect(budgetApi.create).toHaveBeenCalledWith({ start_date: '2025-04-01' });
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Budget created');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Budget created');
     });
 
     it('shows error notification when add fails', async () => {
@@ -374,7 +365,7 @@ describe('BudgetsPage', () => {
       await dialog.vm.$emit('save', '2025-04-01');
       await flushPromises();
 
-      expect(mockNotifyError).toHaveBeenCalledWith('Server error');
+      expect(mockNotifications.error).toHaveBeenCalledWith('Server error');
     });
   });
 

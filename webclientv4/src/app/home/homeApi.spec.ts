@@ -2,12 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import apiGateway from '../../api/api-gateway';
 import { homeApi } from './homeApi';
 
-vi.mock('../../api/api-gateway', () => ({
-  default: {
-    get: vi.fn(),
-  },
-}));
-
 describe('homeApi', () => {
   beforeEach(() => {
     vi.clearAllMocks();

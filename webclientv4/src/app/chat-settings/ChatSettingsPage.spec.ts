@@ -9,6 +9,7 @@ import { useLlmModelStore } from '../llm-models/llmModelStore';
 import { chatSettingsApi } from './chatSettingsApi';
 import { llmModelApi } from '../llm-models/llmModelApi';
 import { buildChatSettings } from '../../test/factories';
+import { mockNotifications } from '../../test/mockNotifications';
 
 vi.mock('./chatSettingsApi', () => ({
   chatSettingsApi: {
@@ -21,16 +22,6 @@ vi.mock('../llm-models/llmModelApi', () => ({
   llmModelApi: {
     getAll: vi.fn(),
   },
-}));
-
-const mockNotifyError = vi.fn();
-const mockNotifySuccess = vi.fn();
-vi.mock('../notifications/useNotifications', () => ({
-  useNotifications: () => ({
-    error: mockNotifyError,
-    success: mockNotifySuccess,
-    info: vi.fn(),
-  }),
 }));
 
 const configuredSettings = buildChatSettings({
@@ -180,7 +171,7 @@ describe('ChatSettingsPage', () => {
       await flushPromises();
 
       expect(wrapper.find('[data-testid="edit-btn"]').exists()).toBe(true);
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Chat settings saved');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Chat settings saved');
     });
 
     it('stays in edit mode and shows an error toast when save fails', async () => {
@@ -193,7 +184,7 @@ describe('ChatSettingsPage', () => {
       await flushPromises();
 
       expect(wrapper.find('[data-testid="save-btn"]').exists()).toBe(true);
-      expect(mockNotifyError).toHaveBeenCalledWith('Server error');
+      expect(mockNotifications.error).toHaveBeenCalledWith('Server error');
     });
   });
 
