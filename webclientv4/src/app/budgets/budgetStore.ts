@@ -1,4 +1,4 @@
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import { budgetApi } from './budgetApi';
 import { allocationCategoryApi } from '../allocation-categories/allocationCategoryApi';
@@ -11,6 +11,18 @@ export const useBudgetStore = defineStore('budget', () => {
   const allocationCategories = ref<AllocationCategoryData[]>([]);
   const isEditMode = ref(false);
   const error = ref<string | null>(null);
+  const currentBudgetId = ref<number | null>(null);
+
+  // True when the loaded budget is the one Budget.current points at.
+  const isCurrentBudget = computed(
+    () => budget.value?.id !== undefined && budget.value.id === currentBudgetId.value,
+  );
+
+  // Doesn't touch `error`: knowing the current budget only decides whether the
+  // page offers the weekly pacing link, so a failure here isn't a page error.
+  async function fetchCurrentBudgetId() {
+    currentBudgetId.value = await budgetApi.getCurrentBudgetId();
+  }
 
   async function fetch(budgetId: number) {
     error.value = null;
@@ -78,7 +90,10 @@ export const useBudgetStore = defineStore('budget', () => {
     allocationCategories,
     isEditMode,
     error,
+    currentBudgetId,
+    isCurrentBudget,
     fetch,
+    fetchCurrentBudgetId,
     save,
     enterEditMode,
     exitEditMode,
