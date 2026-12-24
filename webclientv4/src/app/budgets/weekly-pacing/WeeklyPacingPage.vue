@@ -1,12 +1,15 @@
 <template>
   <EcPageLayout page-name="weekly-pacing">
-    <template #toolbar-left>
+    <template v-if="isMobile" #toolbar>
+      <WeeklyPacingToolbarMobile v-model:mode="mode" :budget-href="budgetHref" />
+    </template>
+    <template v-if="!isMobile" #toolbar-left>
       <a :href="budgetHref" class="back-link" data-testid="back-to-budget-link">
         <i class="pi pi-arrow-left" aria-hidden="true"></i>
         Back to Budget
       </a>
     </template>
-    <template #toolbar-right>
+    <template v-if="!isMobile" #toolbar-right>
       <WeeklyPacingModeToggle v-model="mode" />
     </template>
 
@@ -34,13 +37,16 @@ import { computed, onMounted, ref } from 'vue';
 import EcPageLayout from '../../shared/layout/EcPageLayout.vue';
 import EcStatusMessage from '../../shared/layout/EcStatusMessage.vue';
 import EcEmptyState from '../../shared/layout/EcEmptyState.vue';
+import { useResponsive } from '../../shared/composables/useResponsive';
 import { useHeadingStore } from '../../toolbar/headingStore';
 import { useNotifications } from '../../notifications/useNotifications';
 import { useWeeklyPacingStore } from './weeklyPacingStore';
 import { PacingMode } from './weeklyPacing.types';
 import WeeklyPacingBudgetView from './WeeklyPacingBudgetView.vue';
 import WeeklyPacingModeToggle from './WeeklyPacingModeToggle.vue';
+import WeeklyPacingToolbarMobile from './WeeklyPacingToolbarMobile.vue';
 
+const { isMobile } = useResponsive();
 const store = useWeeklyPacingStore();
 const headingStore = useHeadingStore();
 const notifications = useNotifications();
