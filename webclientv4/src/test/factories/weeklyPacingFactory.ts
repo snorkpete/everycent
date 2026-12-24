@@ -1,7 +1,11 @@
+import { calculateWeeklyPacing } from '../../app/budgets/weekly-pacing/calculateWeeklyPacing';
+import { groupByCategory } from '../../app/budgets/weekly-pacing/weeklyPacingSelectors';
 import {
+  PacingMode,
   WeekStatus,
   WeekTiming,
   type BudgetWeekData,
+  type PacingGroup,
   type WeekPacing,
   type WeeklyAllocationData,
   type WeeklyBudgetData,
@@ -51,4 +55,23 @@ export function buildWeekPacing(overrides?: Partial<WeekPacing>): WeekPacing {
     timing: WeekTiming.Past,
     ...overrides,
   };
+}
+
+// Two categories of pacing rows, as the pacing lists receive them. Today is
+// Tue 1 Dec (week 2), in even-split mode: Groceries spent 10.00 in week 1 and
+// 50.00 in week 2; Takeaway spent nothing.
+export function buildPacingGroups(): PacingGroup[] {
+  const pacing = calculateWeeklyPacing({
+    weeks: buildBudgetWeeks(),
+    allocations: [
+      buildWeeklyAllocation({ id: 1, name: 'Groceries', spent_by_week: [1000, 5000, 0, 0, 0] }),
+      buildWeeklyAllocation({ id: 2, name: 'Takeaway', allocation_category_id: 20 }),
+    ],
+    today: '2026-12-01',
+    mode: PacingMode.EvenSplit,
+  });
+  return groupByCategory(pacing, [
+    { id: 10, name: 'Food - Groceries' },
+    { id: 20, name: 'Food - Eating Out' },
+  ]);
 }
