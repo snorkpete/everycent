@@ -137,9 +137,12 @@ export const useTransactionStore = defineStore('transactions', () => {
 
     // Only suggest for unallocated, non-deleted transactions. Own-account transfers are
     // left out: they're one-off budget moves, not a pattern.
-    const candidates = transactions.value.flatMap((tx, index) =>
-      !tx.allocation_id && !tx.deleted && tx.description && !tx.transfer_account_id
-        ? [{ index, description: tx.description }]
+    const candidates = transactions.value.flatMap((transaction, index) =>
+      !transaction.allocation_id &&
+      !transaction.deleted &&
+      transaction.description &&
+      !transaction.transfer_account_id
+        ? [{ index, description: transaction.description }]
         : [],
     );
 
