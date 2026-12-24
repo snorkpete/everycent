@@ -190,7 +190,7 @@ function confirmReopenLast() {
 
 async function onCopy(budget: BudgetData) {
   try {
-    await store.copyBudget(budget.id!);
+    await store.copyBudget(budget.id);
     notifications.success('Budget copied');
   } catch {
     notifications.error(store.error ?? 'Failed to copy budget');
@@ -199,7 +199,7 @@ async function onCopy(budget: BudgetData) {
 
 async function onClose(budget: BudgetData) {
   try {
-    await store.closeBudget(budget.id!);
+    await store.closeBudget(budget.id);
     notifications.success('Budget closed');
   } catch {
     notifications.error(store.error ?? 'Failed to close budget');

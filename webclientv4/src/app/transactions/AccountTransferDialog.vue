@@ -277,7 +277,7 @@ async function onFromAccountChange() {
 
   if (fromAccount.value?.is_sink_fund) {
     sinkFundAllocationsFrom.value = await transactionApi.getSinkFundAllocations(
-      fromAccount.value.id!,
+      fromAccount.value.id,
     );
   }
 }
@@ -288,7 +288,7 @@ async function onToAccountChange() {
   sinkFundAllocationsTo.value = [];
 
   if (toAccount.value?.is_sink_fund) {
-    sinkFundAllocationsTo.value = await transactionApi.getSinkFundAllocations(toAccount.value.id!);
+    sinkFundAllocationsTo.value = await transactionApi.getSinkFundAllocations(toAccount.value.id);
   }
 }
 

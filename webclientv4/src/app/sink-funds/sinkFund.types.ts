@@ -1,3 +1,5 @@
+// id stays optional: the edit grid adds unsaved rows to the same list as saved ones,
+// and the whole list is saved together.
 export interface SinkFundAllocationData {
   id?: number;
   name?: string;
@@ -14,8 +16,9 @@ export interface SinkFundAllocationData {
   unsaved?: boolean;
 }
 
+/** A sink fund account as the server returns it. */
 export interface SinkFundData {
-  id?: number;
+  id: number;
   name?: string;
   account_type?: string;
   account_type_description?: string;

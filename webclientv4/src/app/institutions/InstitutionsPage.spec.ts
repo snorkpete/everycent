@@ -142,7 +142,7 @@ describe('InstitutionsPage', () => {
 
       const dialog = wrapper.findComponent({ name: 'InstitutionEditDialog' });
       expect(dialog.props('visible')).toBe(true);
-      expect(dialog.props('institution')).toEqual({});
+      expect(dialog.props('institution')).toEqual({ name: '' });
     });
 
     it('opens the dialog in edit mode', async () => {

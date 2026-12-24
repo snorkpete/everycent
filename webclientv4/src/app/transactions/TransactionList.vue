@@ -203,15 +203,15 @@ const allocationHeaderName = computed(() => {
 
 const allocationItems = computed((): ListItem[] => [
   { id: 0, name: '' },
-  ...store.allocations
-    .filter((a) => a.id != null && a.name != null)
-    .map((a) => ({ ...a, id: a.id!, name: a.name! })),
+  ...store.allocations.flatMap((a) =>
+    a.id != null && a.name != null ? [{ ...a, id: a.id, name: a.name }] : [],
+  ),
 ]);
 
 const sinkFundAllocationItems = computed((): ListItem[] =>
-  store.sinkFundAllocations
-    .filter((a) => a.id != null && a.name != null)
-    .map((a) => ({ ...a, id: a.id!, name: a.name! })),
+  store.sinkFundAllocations.flatMap((a) =>
+    a.id != null && a.name != null ? [{ ...a, id: a.id, name: a.name }] : [],
+  ),
 );
 
 const allDeleted = computed(

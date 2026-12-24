@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { setActivePinia, createPinia } from 'pinia';
 import { useInstitutionStore } from './institutionStore';
 import { institutionApi } from './institutionApi';
+import { buildInstitution } from '../../test/factories/institutionFactory';
 
 vi.mock('./institutionApi', () => ({
   institutionApi: {
@@ -120,7 +121,7 @@ describe('institutionStore', () => {
       let loadingDuringSave = false;
       vi.mocked(institutionApi.update).mockImplementation(async () => {
         loadingDuringSave = useInstitutionStore().loading;
-        return { id: 3 };
+        return buildInstitution({ id: 3 });
       });
       vi.mocked(institutionApi.getAll).mockResolvedValue([]);
 

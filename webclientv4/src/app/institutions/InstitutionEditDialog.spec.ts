@@ -4,11 +4,11 @@ import { mount } from '@vue/test-utils';
 import PrimeVue from 'primevue/config';
 import EcTextField from '../shared/form/text-field/EcTextField.vue';
 import InstitutionEditDialog from './InstitutionEditDialog.vue';
-import type { InstitutionData } from './institution.types';
+import type { InstitutionData, NewInstitutionData } from './institution.types';
 import { DialogStub } from '../../test/stubs';
 
 const existingInstitution: InstitutionData = { id: 1, name: 'First Bank' };
-const newInstitution: InstitutionData = {};
+const newInstitution: NewInstitutionData = { name: '' };
 
 function createWrapper(props: Record<string, unknown> = {}) {
   return mount(InstitutionEditDialog, {

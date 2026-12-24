@@ -5,6 +5,7 @@ import PrimeVue from 'primevue/config';
 import WeeklyPacingBudgetView from './WeeklyPacingBudgetView.vue';
 import { PacingMode } from './weeklyPacing.types';
 import { buildWeeklyAllocation, buildWeeklyBudget } from '../../../test/factories';
+import { buildAllocationCategory } from '../../../test/factories';
 
 const isMobile = ref(false);
 vi.mock('../../shared/composables/useResponsive', () => ({
@@ -22,13 +23,13 @@ function createWrapper(): VueWrapper {
     props: {
       budget: buildWeeklyBudget({
         allocations: [
-          buildWeeklyAllocation({ id: 1, name: 'Groceries' }),
+          buildWeeklyAllocation(buildAllocationCategory({ id: 1, name: 'Groceries' })),
           buildWeeklyAllocation({ id: 2, name: 'Takeaway', allocation_category_id: 20 }),
         ],
       }),
       categories: [
-        { id: 10, name: 'Food - Groceries' },
-        { id: 20, name: 'Food - Eating Out' },
+        buildAllocationCategory({ id: 10, name: 'Food - Groceries' }),
+        buildAllocationCategory({ id: 20, name: 'Food - Eating Out' }),
       ],
       mode: PacingMode.Rolling,
     },

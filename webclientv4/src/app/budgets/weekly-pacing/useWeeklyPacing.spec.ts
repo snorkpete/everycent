@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import { useWeeklyPacing } from './useWeeklyPacing';
 import { PacingMode } from './weeklyPacing.types';
 import { buildWeeklyAllocation, buildWeeklyBudget } from '../../../test/factories';
+import { buildAllocationCategory } from '../../../test/factories';
 
 // The calculations themselves are tested in calculateWeeklyPacing.spec.ts and
 // weeklyPacingSelectors.spec.ts; these tests check the wiring stays reactive.
@@ -14,7 +15,7 @@ function setup() {
   );
   const mode = ref<PacingMode>(PacingMode.Rolling);
   const today = ref('2026-12-20');
-  const categories = ref([{ id: 10, name: 'Food' }]);
+  const categories = ref([buildAllocationCategory({ id: 10, name: 'Food' })]);
   const result = useWeeklyPacing({ budget, categories, mode, today });
   return { ...result, budget, mode, today, categories };
 }
@@ -50,7 +51,7 @@ describe('useWeeklyPacing', () => {
 
   it('regroups rows when the categories load', () => {
     const { groups, categories } = setup();
-    categories.value = [{ id: 99, name: 'Other' }];
+    categories.value = [buildAllocationCategory({ id: 99, name: 'Other' })];
 
     expect(groups.value).toEqual([]);
   });

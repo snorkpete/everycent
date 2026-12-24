@@ -3,9 +3,10 @@ import { computed, ref, type ComputedRef, type Ref } from 'vue';
 import { useAllocationGrouping, type AllocationGroupingOptions } from './useAllocationGrouping';
 import type { AllocationData } from '../transactions/transaction.types';
 import type { AllocationCategoryData } from '../allocation-categories/allocationCategory.types';
+import { buildAllocationCategory } from '../../test/factories';
 
-const essentials: AllocationCategoryData = { id: 10, name: 'Essentials' };
-const lifestyle: AllocationCategoryData = { id: 20, name: 'Lifestyle' };
+const essentials: AllocationCategoryData = buildAllocationCategory({ id: 10, name: 'Essentials' });
+const lifestyle: AllocationCategoryData = buildAllocationCategory({ id: 20, name: 'Lifestyle' });
 
 function buildAllocations(): AllocationData[] {
   return [

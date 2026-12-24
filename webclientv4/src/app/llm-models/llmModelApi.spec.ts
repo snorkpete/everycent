@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { llmModelApi } from './llmModelApi';
 import apiGateway from '../../api/api-gateway';
+import { buildLlmModel } from '../../test/factories';
 
 describe('llmModelApi', () => {
   beforeEach(() => {
@@ -28,7 +29,11 @@ describe('llmModelApi', () => {
 
   describe('create', () => {
     it('posts to /llm_models with wrapped payload', async () => {
-      const model = { name: 'claude-sonnet-4-5', provider: 'anthropic' };
+      const model = {
+        name: 'claude-sonnet-4-5',
+        provider: 'anthropic',
+        url: 'https://api.example.com',
+      };
       vi.mocked(apiGateway.post).mockResolvedValue({ data: { id: 1, ...model } });
 
       await llmModelApi.create(model);
@@ -37,7 +42,11 @@ describe('llmModelApi', () => {
     });
 
     it('returns the response data', async () => {
-      const model = { name: 'claude-sonnet-4-5', provider: 'anthropic' };
+      const model = {
+        name: 'claude-sonnet-4-5',
+        provider: 'anthropic',
+        url: 'https://api.example.com',
+      };
       const created = { id: 1, ...model };
       vi.mocked(apiGateway.post).mockResolvedValue({ data: created });
 
@@ -49,7 +58,7 @@ describe('llmModelApi', () => {
 
   describe('update', () => {
     it('puts to /llm_models/:id with wrapped payload', async () => {
-      const model = { id: 3, name: 'claude-opus-4-5', provider: 'anthropic' };
+      const model = buildLlmModel({ id: 3, name: 'claude-opus-4-5', provider: 'anthropic' });
       vi.mocked(apiGateway.put).mockResolvedValue({ data: model });
 
       await llmModelApi.update(model);
@@ -58,7 +67,7 @@ describe('llmModelApi', () => {
     });
 
     it('returns the response data', async () => {
-      const model = { id: 3, name: 'claude-opus-4-5', provider: 'anthropic' };
+      const model = buildLlmModel({ id: 3, name: 'claude-opus-4-5', provider: 'anthropic' });
       vi.mocked(apiGateway.put).mockResolvedValue({ data: model });
 
       const result = await llmModelApi.update(model);

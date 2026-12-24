@@ -106,15 +106,11 @@ function toFormData(s: SettingsData): SettingsFormData {
 const formData = reactive<SettingsFormData>(toFormData({}));
 
 const bankAccountItems = computed<ListItem[]>(() =>
-  store.bankAccounts
-    .filter((a): a is { id: number; name: string } => a.id != null && a.name != null)
-    .map((a) => ({ id: a.id, name: a.name })),
+  store.bankAccounts.map((a) => ({ id: a.id, name: a.name })),
 );
 
 const allocationCategoryItems = computed<ListItem[]>(() =>
-  store.allocationCategories
-    .filter((c): c is { id: number; name: string } => c.id != null && c.name != null)
-    .map((c) => ({ id: c.id, name: c.name })),
+  store.allocationCategories.map((c) => ({ id: c.id, name: c.name })),
 );
 
 const familyTypeItems: ListItem[] = [

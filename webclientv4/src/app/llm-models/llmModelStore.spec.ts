@@ -3,6 +3,7 @@ import { setActivePinia, createPinia } from 'pinia';
 import { useLlmModelStore } from './llmModelStore';
 import apiGateway from '../../api/api-gateway';
 import { buildApiGatewayMock } from '../../test/buildApiGatewayMock';
+import { buildLlmModel } from '../../test/factories';
 
 const mockApiGateway = buildApiGatewayMock();
 
@@ -73,7 +74,11 @@ describe('llmModelStore', () => {
 
   describe('save', () => {
     it('creates a new model when no id is present', async () => {
-      const newModel = { name: 'claude-haiku-4-5', provider: 'anthropic' };
+      const newModel = {
+        name: 'claude-haiku-4-5',
+        provider: 'anthropic',
+        url: 'https://api.example.com',
+      };
       mockApiGateway.post('/llm_models', { id: 1, ...newModel });
 
       const store = useLlmModelStore();
@@ -84,7 +89,7 @@ describe('llmModelStore', () => {
     });
 
     it('updates an existing model when id is present', async () => {
-      const model = { id: 5, name: 'claude-opus-4-5', provider: 'anthropic' };
+      const model = buildLlmModel({ id: 5, name: 'claude-opus-4-5', provider: 'anthropic' });
       mockApiGateway.put('/llm_models/5', model);
 
       const store = useLlmModelStore();
@@ -99,7 +104,7 @@ describe('llmModelStore', () => {
 
       const store = useLlmModelStore();
       await expect(
-        store.save({ id: 5, name: 'claude-opus-4-5', provider: 'anthropic' }),
+        store.save(buildLlmModel({ id: 5, name: 'claude-opus-4-5', provider: 'anthropic' })),
       ).rejects.toThrow('Server error');
 
       expect(store.error).toBe('Server error');
@@ -109,7 +114,9 @@ describe('llmModelStore', () => {
       vi.mocked(apiGateway.put).mockRejectedValueOnce('unexpected');
 
       const store = useLlmModelStore();
-      await store.save({ id: 5, name: 'claude-opus-4-5', provider: 'anthropic' }).catch(() => {});
+      await store
+        .save(buildLlmModel({ id: 5, name: 'claude-opus-4-5', provider: 'anthropic' }))
+        .catch(() => {});
 
       expect(store.error).toBe('Failed to save LLM model');
     });
@@ -122,7 +129,7 @@ describe('llmModelStore', () => {
       });
 
       const store = useLlmModelStore();
-      await store.save({ id: 5, name: 'claude-opus-4-5', provider: 'anthropic' });
+      await store.save(buildLlmModel({ id: 5, name: 'claude-opus-4-5', provider: 'anthropic' }));
 
       expect(loadingDuringSave).toBe(true);
       expect(store.loading).toBe(false);
@@ -132,18 +139,20 @@ describe('llmModelStore', () => {
       mockApiGateway.rejectPut('/llm_models/5', new Error('fail'));
 
       const store = useLlmModelStore();
-      await store.save({ id: 5, name: 'claude-opus-4-5', provider: 'anthropic' }).catch(() => {});
+      await store
+        .save(buildLlmModel({ id: 5, name: 'claude-opus-4-5', provider: 'anthropic' }))
+        .catch(() => {});
 
       expect(store.loading).toBe(false);
     });
 
     it('refreshes models after save', async () => {
-      const refreshed = [{ id: 5, name: 'claude-opus-4-5', provider: 'anthropic' }];
+      const refreshed = [buildLlmModel({ id: 5, name: 'claude-opus-4-5', provider: 'anthropic' })];
       mockApiGateway.put('/llm_models/5', refreshed[0]);
       mockApiGateway.get('/llm_models', refreshed);
 
       const store = useLlmModelStore();
-      await store.save({ id: 5, name: 'claude-opus-4-5', provider: 'anthropic' });
+      await store.save(buildLlmModel({ id: 5, name: 'claude-opus-4-5', provider: 'anthropic' }));
 
       expect(store.models).toEqual(refreshed);
     });

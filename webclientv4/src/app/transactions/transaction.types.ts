@@ -5,6 +5,7 @@ import type { SinkFundAllocationData } from '../sink-funds/sinkFund.types';
 export type { BudgetData } from '../budgets/budget.types';
 export type { SinkFundAllocationData } from '../sink-funds/sinkFund.types';
 
+// id stays optional: the budget editor adds unsaved allocations to the same list as saved ones.
 export interface AllocationData {
   id?: number;
   name?: string;
@@ -28,6 +29,8 @@ export interface AllocationData {
   deleted?: boolean;
 }
 
+// id stays optional: the transactions grid and file import produce unsaved rows alongside
+// saved ones, and the whole list is saved together.
 export interface TransactionData {
   selected?: boolean;
   id?: number;

@@ -1,5 +1,5 @@
 import apiGateway from '../../api/api-gateway';
-import type { BankAccountData, AccountTransferData } from './bankAccount.types';
+import type { BankAccountData, NewBankAccountData, AccountTransferData } from './bankAccount.types';
 
 export const bankAccountApi = {
   getAll: () =>
@@ -7,10 +7,10 @@ export const bankAccountApi = {
       .get<BankAccountData[]>('/bank_accounts', { params: { include_closed: true } })
       .then((r) => r.data),
 
-  create: (account: BankAccountData) =>
+  create: (account: NewBankAccountData) =>
     apiGateway.post<BankAccountData>('/bank_accounts', account).then((r) => r.data),
 
-  update: (account: BankAccountData & { id: number }) =>
+  update: (account: BankAccountData) =>
     apiGateway.put<BankAccountData>(`/bank_accounts/${account.id}`, account).then((r) => r.data),
 
   // Open accounts, sorted by account_category_order (current accounts first,

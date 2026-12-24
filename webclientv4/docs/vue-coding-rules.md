@@ -117,6 +117,16 @@ Rules:
 
 When the form representation differs from the API type, define a separate `FormData` type. Number fields bound to `EcTextField` must be strings in the form type — convert on save.
 
+## API Types vs `NewXxxData`
+
+An entity's API type (`BankAccountData`) describes what the server returns, so `id` and the fields the server validates are **required**. The add/edit flow (page → edit dialog → `store.save` → `api.create`) uses a separate type where `id` is optional:
+
+```ts
+export type NewBankAccountData = Omit<BankAccountData, 'id'> & { id?: number };
+```
+
+Don't make `id` optional on the API type to serve a create form — every reader then needs `id != null` guards or `id!`. Exception: grid types whose list mixes unsaved rows with saved ones (`TransactionData`, `AllocationData`, `IncomeData`, `SinkFundAllocationData`) keep `id` optional, with a comment saying why.
+
 ## EcMoneyField
 
 Uses native `<input>` instead of PrimeVue InputText/InputNumber — the cents-conversion model (store integers, display formatted) didn't fit PrimeVue's number model. Key behaviour:

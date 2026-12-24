@@ -88,7 +88,7 @@ import ToggleSwitch from 'primevue/toggleswitch';
 import EcFormDialog from '../shared/form/form-dialog/EcFormDialog.vue';
 import EcTextField from '../shared/form/text-field/EcTextField.vue';
 import EcListField from '../shared/form/list-field/EcListField.vue';
-import type { LlmModelData } from './llmModel.types';
+import type { NewLlmModelData } from './llmModel.types';
 
 interface LlmModelFormData {
   provider: string;
@@ -113,20 +113,20 @@ const providerItems = [
 
 const { visible, model, initialEditMode } = defineProps<{
   visible: boolean;
-  model: LlmModelData;
+  model: NewLlmModelData;
   initialEditMode: boolean;
 }>();
 
 const emit = defineEmits<{
   'update:visible': [value: boolean];
-  save: [model: LlmModelData];
+  save: [model: NewLlmModelData];
 }>();
 
-function toFormData(source: LlmModelData): LlmModelFormData {
+function toFormData(source: NewLlmModelData): LlmModelFormData {
   return {
-    provider: source.provider ?? '',
-    name: source.name ?? '',
-    url: source.url ?? '',
+    provider: source.provider,
+    name: source.name,
+    url: source.url,
     display_name: source.display_name ?? '',
     input_token_cost: source.input_token_cost != null ? String(source.input_token_cost) : '',
     output_token_cost: source.output_token_cost != null ? String(source.output_token_cost) : '',
@@ -140,7 +140,7 @@ function toFormData(source: LlmModelData): LlmModelFormData {
   };
 }
 
-function toApiData(form: LlmModelFormData): LlmModelData {
+function toApiData(form: LlmModelFormData): NewLlmModelData {
   return {
     provider: form.provider,
     name: form.name,
@@ -169,11 +169,7 @@ watch(
 );
 
 function saveChanges() {
-  const apiData = toApiData(formData);
-  if (model.id) {
-    apiData.id = model.id;
-  }
-  emit('save', apiData);
+  emit('save', { ...toApiData(formData), id: model.id });
 }
 
 function cancel() {

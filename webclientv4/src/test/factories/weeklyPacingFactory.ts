@@ -10,6 +10,7 @@ import {
   type WeeklyAllocationData,
   type WeeklyBudgetData,
 } from '../../app/budgets/weekly-pacing/weeklyPacing.types';
+import { buildAllocationCategory } from './allocationFactory';
 
 // A 30-day budget, Wed 25 Nov – Thu 24 Dec 2026, split into Sat–Fri weeks.
 export function buildBudgetWeeks(): BudgetWeekData[] {
@@ -71,7 +72,7 @@ export function buildPacingGroups(): PacingGroup[] {
     mode: PacingMode.EvenSplit,
   });
   return groupByCategory(pacing, [
-    { id: 10, name: 'Food - Groceries' },
-    { id: 20, name: 'Food - Eating Out' },
+    buildAllocationCategory({ id: 10, name: 'Food - Groceries' }),
+    buildAllocationCategory({ id: 20, name: 'Food - Eating Out' }),
   ]);
 }

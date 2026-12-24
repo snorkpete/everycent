@@ -8,6 +8,7 @@ import {
 } from './weeklyPacingSelectors';
 import { PacingMode, WeekTiming, type WeeklyAllocationData } from './weeklyPacing.types';
 import { buildBudgetWeeks, buildWeeklyAllocation } from '../../../test/factories';
+import { buildAllocationCategory } from '../../../test/factories';
 
 // Weeks of the test budget: Wed 25 Nov – Thu 24 Dec 2026, Saturday to Friday.
 const weeks = buildBudgetWeeks();
@@ -69,9 +70,9 @@ describe('groupByCategory', () => {
       buildWeeklyAllocation({ id: 2, name: 'Takeaway', allocation_category_id: 10 }),
     ]);
     const categories = [
-      { id: 10, name: 'Eating Out' },
-      { id: 30, name: 'Housing' },
-      { id: 20, name: 'Groceries' },
+      buildAllocationCategory({ id: 10, name: 'Eating Out' }),
+      buildAllocationCategory({ id: 30, name: 'Housing' }),
+      buildAllocationCategory({ id: 20, name: 'Groceries' }),
     ];
 
     const groups = groupByCategory(pacing, categories);

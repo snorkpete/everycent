@@ -29,19 +29,18 @@ import EcListField from '../shared/form/list-field/EcListField.vue';
 import {
   BUDGET_ROLES,
   BUDGET_ROLE_LABELS,
-  type AllocationCategoryData,
-  type BudgetRole,
+  type NewAllocationCategoryData,
 } from './allocationCategory.types';
 
 const { visible, allocationCategory, initialEditMode } = defineProps<{
   visible: boolean;
-  allocationCategory: AllocationCategoryData;
+  allocationCategory: NewAllocationCategoryData;
   initialEditMode: boolean;
 }>();
 
 const emit = defineEmits<{
   'update:visible': [value: boolean];
-  save: [category: AllocationCategoryData];
+  save: [category: NewAllocationCategoryData];
 }>();
 
 const roleItems = BUDGET_ROLES.map((role) => ({
@@ -49,11 +48,11 @@ const roleItems = BUDGET_ROLES.map((role) => ({
   name: BUDGET_ROLE_LABELS[role],
 }));
 
-function toFormData(category: AllocationCategoryData) {
+function toFormData(category: NewAllocationCategoryData) {
   return {
     id: category.id,
-    name: category.name ?? '',
-    budget_role: category.budget_role ?? 'spending',
+    name: category.name,
+    budget_role: category.budget_role,
   };
 }
 
@@ -72,7 +71,7 @@ function saveChanges() {
   emit('save', {
     id: formData.id,
     name: formData.name,
-    budget_role: formData.budget_role as BudgetRole,
+    budget_role: formData.budget_role,
   });
 }
 

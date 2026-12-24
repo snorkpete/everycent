@@ -11,7 +11,7 @@
             >{{ category.name }}</a
           >
           <span class="role-badge" :data-testid="`role-badge-${category.id}`">{{
-            roleBadgeLabel(String(category.budget_role ?? 'spending'))
+            roleBadgeLabel(category.budget_role)
           }}</span>
         </span>
         <Button
@@ -49,20 +49,21 @@ import AllocationCategoryEditDialog from './AllocationCategoryEditDialog.vue';
 import {
   BUDGET_ROLE_LABELS,
   type AllocationCategoryData,
+  type NewAllocationCategoryData,
   type BudgetRole,
 } from './allocationCategory.types';
 
 const store = useAllocationCategoryStore();
 
-function roleBadgeLabel(role: string): string {
-  return (BUDGET_ROLE_LABELS[role as BudgetRole] ?? role).toLowerCase();
+function roleBadgeLabel(role: BudgetRole): string {
+  return BUDGET_ROLE_LABELS[role].toLowerCase();
 }
 
 const headingStore = useHeadingStore();
 const notifications = useNotifications();
 
 const dialogVisible = ref(false);
-const selectedCategory = ref<AllocationCategoryData>({});
+const selectedCategory = ref<NewAllocationCategoryData>({ name: '', budget_role: 'spending' });
 const dialogEditMode = ref(false);
 
 onMounted(() => {
@@ -81,12 +82,12 @@ function editCategory(category: AllocationCategoryData) {
 }
 
 function addCategory() {
-  selectedCategory.value = {};
+  selectedCategory.value = { name: '', budget_role: 'spending' };
   dialogEditMode.value = true;
   dialogVisible.value = true;
 }
 
-async function onSave(category: AllocationCategoryData) {
+async function onSave(category: NewAllocationCategoryData) {
   try {
     await store.save(category);
     notifications.success('Allocation category saved');

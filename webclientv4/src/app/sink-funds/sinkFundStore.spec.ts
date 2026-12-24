@@ -249,9 +249,9 @@ describe('sinkFundStore', () => {
       expect(sinkFundApi.get).toHaveBeenCalledWith(fund.id);
     });
 
-    it('does nothing if sinkFund has no id', async () => {
+    it('does nothing if no sink fund is loaded', async () => {
       const store = useSinkFundStore();
-      store.sinkFund = { name: 'No id fund' };
+      store.sinkFund = null;
       store.enterEditMode();
       await store.cancelEdit();
 

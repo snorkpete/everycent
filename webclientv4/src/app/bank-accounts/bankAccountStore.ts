@@ -2,7 +2,7 @@ import { ref } from 'vue';
 import { defineStore } from 'pinia';
 import { bankAccountApi } from './bankAccountApi';
 import { institutionApi } from '../institutions/institutionApi';
-import type { BankAccountData } from './bankAccount.types';
+import type { BankAccountData, NewBankAccountData } from './bankAccount.types';
 import type { InstitutionData } from '../institutions/institution.types';
 
 export const useBankAccountStore = defineStore('bankAccounts', () => {
@@ -30,11 +30,12 @@ export const useBankAccountStore = defineStore('bankAccounts', () => {
     }
   }
 
-  async function save(account: BankAccountData) {
+  async function save(account: NewBankAccountData) {
     error.value = null;
     try {
-      if (account.id) {
-        await bankAccountApi.update(account as BankAccountData & { id: number });
+      const { id } = account;
+      if (id != null) {
+        await bankAccountApi.update({ ...account, id });
       } else {
         await bankAccountApi.create(account);
       }

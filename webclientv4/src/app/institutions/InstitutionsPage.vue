@@ -47,14 +47,14 @@ import { useHeadingStore } from '../toolbar/headingStore';
 import { useInstitutionStore } from './institutionStore';
 import { useNotifications } from '../notifications/useNotifications';
 import InstitutionEditDialog from './InstitutionEditDialog.vue';
-import type { InstitutionData } from './institution.types';
+import type { InstitutionData, NewInstitutionData } from './institution.types';
 
 const store = useInstitutionStore();
 const headingStore = useHeadingStore();
 const notifications = useNotifications();
 
 const dialogVisible = ref(false);
-const selectedInstitution = ref<InstitutionData>({});
+const selectedInstitution = ref<NewInstitutionData>({ name: '' });
 const dialogEditMode = ref(false);
 
 onMounted(() => {
@@ -73,12 +73,12 @@ function editInstitution(institution: InstitutionData) {
 }
 
 function addInstitution() {
-  selectedInstitution.value = {};
+  selectedInstitution.value = { name: '' };
   dialogEditMode.value = true;
   dialogVisible.value = true;
 }
 
-async function onSave(institution: InstitutionData) {
+async function onSave(institution: NewInstitutionData) {
   try {
     await store.save(institution);
     notifications.success('Institution saved');

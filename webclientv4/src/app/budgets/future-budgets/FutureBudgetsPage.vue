@@ -143,12 +143,12 @@
                 >
                   {{ allocName }}
                   <i
-                    v-if="category.id != null && isFixedInAllBudgets(category.id, allocName)"
+                    v-if="isFixedInAllBudgets(category.id, allocName)"
                     v-tooltip="'Fixed in all budgets'"
                     class="pi pi-lock ec-budget-table__fixed-icon fixed-icon--all"
                   ></i>
                   <i
-                    v-else-if="category.id != null && isFixedInSomeBudgets(category.id, allocName)"
+                    v-else-if="isFixedInSomeBudgets(category.id, allocName)"
                     v-tooltip="'Fixed in some budgets'"
                     class="pi pi-lock-open ec-budget-table__fixed-icon fixed-icon--some"
                   ></i>
@@ -312,9 +312,6 @@ function incomeAmountFor(name: string, budget: FutureBudgetData): number {
 }
 
 function categoryTotalFor(category: AllocationCategoryData, budget: FutureBudgetData): number {
-  if (category.id == null) {
-    return 0;
-  }
   const categoryData = store.allocationDisplayData[category.id];
   if (!categoryData) {
     return 0;
@@ -326,16 +323,13 @@ function categoryTotalFor(category: AllocationCategoryData, budget: FutureBudget
 }
 
 function allocationNamesFor(category: AllocationCategoryData): string[] {
-  if (category.id == null) {
-    return [];
-  }
   const allNames = Object.keys(store.allocationDisplayData[category.id] ?? {}).sort((a, b) =>
     a.localeCompare(b),
   );
   if (!variableOnly.value) {
     return allNames;
   }
-  return allNames.filter((name) => !isFixedInAllBudgets(category.id!, name));
+  return allNames.filter((name) => !isFixedInAllBudgets(category.id, name));
 }
 
 function isFixedInAllBudgets(categoryId: number, allocName: string): boolean {
@@ -358,9 +352,6 @@ function isFixedInSomeBudgets(categoryId: number, allocName: string): boolean {
 }
 
 function fixedTotalForCategory(category: AllocationCategoryData, budget: FutureBudgetData): number {
-  if (category.id == null) {
-    return 0;
-  }
   const categoryData = store.allocationDisplayData[category.id];
   if (!categoryData) {
     return 0;
@@ -375,9 +366,6 @@ function fixedTotalForCategory(category: AllocationCategoryData, budget: FutureB
 }
 
 function hasFixedAllocationsInCategory(category: AllocationCategoryData): boolean {
-  if (category.id == null) {
-    return false;
-  }
   const categoryData = store.allocationDisplayData[category.id];
   if (!categoryData) {
     return false;
@@ -399,9 +387,6 @@ function allocationAmountFor(
   allocName: string,
   budget: FutureBudgetData,
 ): number {
-  if (category.id == null) {
-    return 0;
-  }
   return store.allocationDisplayData[category.id]?.[allocName]?.[budget.id]?.amount ?? 0;
 }
 
@@ -416,8 +401,7 @@ function openIncomeDialog(name: string) {
 function openAllocationDialog(category: AllocationCategoryData, allocName: string) {
   dialogType.value = 'allocation';
   dialogName.value = allocName;
-  dialogAmountsPerBudget.value =
-    category.id != null ? (store.allocationDisplayData[category.id]?.[allocName] ?? {}) : {};
+  dialogAmountsPerBudget.value = store.allocationDisplayData[category.id]?.[allocName] ?? {};
   dialogCategoryId.value = category.id;
   dialogVisible.value = true;
 }

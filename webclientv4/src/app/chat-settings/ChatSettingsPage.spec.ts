@@ -9,6 +9,7 @@ import { useLlmModelStore } from '../llm-models/llmModelStore';
 import { chatSettingsApi } from './chatSettingsApi';
 import { llmModelApi } from '../llm-models/llmModelApi';
 import { buildChatSettings } from '../../test/factories';
+import { buildLlmModel } from '../../test/factories';
 import { mockNotifications } from '../../test/mockNotifications';
 
 vi.mock('./chatSettingsApi', () => ({
@@ -39,14 +40,14 @@ const configuredSettings = buildChatSettings({
 });
 
 const registeredModels = [
-  {
+  buildLlmModel({
     id: 1,
     provider: 'anthropic',
     name: 'claude-sonnet-4-6',
     display_name: 'Claude Sonnet',
     active: true,
-  },
-  { id: 2, provider: 'ollama', name: 'qwen3:14b', display_name: '', active: true },
+  }),
+  buildLlmModel({ id: 2, provider: 'ollama', name: 'qwen3:14b', display_name: '', active: true }),
 ];
 
 function createWrapper(pinia: Pinia): VueWrapper {

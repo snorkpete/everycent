@@ -1,7 +1,8 @@
 import type { InstitutionData } from '../institutions/institution.types';
 
+/** A bank account as the server returns it: always saved, so always has an id. */
 export interface BankAccountData {
-  id?: number;
+  id: number;
   name: string;
   account_type?: string;
   account_type_description?: string;
@@ -32,6 +33,9 @@ export interface BankAccountData {
   asset_bank_account_id?: number | null;
   institution?: InstitutionData;
 }
+
+/** An account being created or edited: a new one has no id yet. */
+export type NewBankAccountData = Omit<BankAccountData, 'id'> & { id?: number };
 
 export interface AccountTransferData {
   from: number;

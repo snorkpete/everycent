@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { setActivePinia, createPinia } from 'pinia';
 import { useAllocationCategoryStore } from './allocationCategoryStore';
 import { allocationCategoryApi } from './allocationCategoryApi';
+import { buildAllocationCategory } from '../../test/factories';
+import type { NewAllocationCategoryData } from './allocationCategory.types';
 
 vi.mock('./allocationCategoryApi', () => ({
   allocationCategoryApi: {
@@ -19,7 +21,7 @@ describe('allocationCategoryStore', () => {
 
   describe('fetchAll', () => {
     it('fetches and stores allocation categories', async () => {
-      const categories = [{ id: 1, name: 'Groceries' }];
+      const categories = [buildAllocationCategory({ id: 1, name: 'Groceries' })];
       vi.mocked(allocationCategoryApi.getAll).mockResolvedValue(categories);
 
       const store = useAllocationCategoryStore();
@@ -60,7 +62,10 @@ describe('allocationCategoryStore', () => {
 
   describe('save', () => {
     it('creates a new category when no id is present', async () => {
-      const newCategory = { name: 'New Category' };
+      const newCategory: NewAllocationCategoryData = {
+        name: 'New Category',
+        budget_role: 'spending',
+      };
       vi.mocked(allocationCategoryApi.create).mockResolvedValue({ id: 1, ...newCategory });
       vi.mocked(allocationCategoryApi.getAll).mockResolvedValue([]);
 
@@ -72,7 +77,7 @@ describe('allocationCategoryStore', () => {
     });
 
     it('updates an existing category when id is present', async () => {
-      const category = { id: 3, name: 'Updated Category' };
+      const category = buildAllocationCategory({ id: 3, name: 'Updated Category' });
       vi.mocked(allocationCategoryApi.update).mockResolvedValue(category);
       vi.mocked(allocationCategoryApi.getAll).mockResolvedValue([]);
 
@@ -87,7 +92,9 @@ describe('allocationCategoryStore', () => {
       vi.mocked(allocationCategoryApi.update).mockRejectedValue(new Error('Server error'));
 
       const store = useAllocationCategoryStore();
-      await expect(store.save({ id: 3, name: 'Category' })).rejects.toThrow('Server error');
+      await expect(
+        store.save(buildAllocationCategory({ id: 3, name: 'Category' })),
+      ).rejects.toThrow('Server error');
 
       expect(store.error).toBe('Server error');
     });
@@ -96,18 +103,18 @@ describe('allocationCategoryStore', () => {
       vi.mocked(allocationCategoryApi.update).mockRejectedValue('unexpected');
 
       const store = useAllocationCategoryStore();
-      await store.save({ id: 3, name: 'Category' }).catch(() => {});
+      await store.save(buildAllocationCategory({ id: 3, name: 'Category' })).catch(() => {});
 
       expect(store.error).toBe('Failed to save allocation category');
     });
 
     it('refreshes allocation categories after save', async () => {
-      const refreshed = [{ id: 3, name: 'Updated Category' }];
+      const refreshed = [buildAllocationCategory({ id: 3, name: 'Updated Category' })];
       vi.mocked(allocationCategoryApi.update).mockResolvedValue(refreshed[0]);
       vi.mocked(allocationCategoryApi.getAll).mockResolvedValue(refreshed);
 
       const store = useAllocationCategoryStore();
-      await store.save({ id: 3, name: 'Updated Category' });
+      await store.save(buildAllocationCategory({ id: 3, name: 'Updated Category' }));
 
       expect(store.allocationCategories).toEqual(refreshed);
     });
