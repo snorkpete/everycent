@@ -8,51 +8,44 @@ shared_examples_for "CumulativeAllocation" do
     end
 
     it "has a flag that determines if allocation is cumulative or not" do
-      @allocation = Allocation.new
-      expect(@allocation.is_cumulative).to eq false
-
-      allocation = Allocation.new is_cumulative: true
-      expect(allocation.is_cumulative).to eq true
+      expect(Allocation.new.is_cumulative).to eq false
+      expect(Allocation.new(is_cumulative: true).is_cumulative).to eq true
     end
 
-    it "divides the the amount proportionally among the days of the month, even for the first week" do
-      expect(@allocation.amount_for_week(1)).to eq 600
-    end
+    describe "#spent_by_week" do
+      def add_transaction(date, withdrawal: 0, deposit: 0)
+        create(:transaction, allocation: @allocation, transaction_date: date,
+                             withdrawal_amount: withdrawal, deposit_amount: deposit)
+      end
 
-    it "divides the the amount proportionally among the days of the month" do
-      expect(@allocation.amount_for_week(2)).to eq 1400
-    end
-
-    it "handles fractions by rounding down" do
-      allocation = create(:allocation, budget: @budget, is_cumulative: true, amount: 1000)
-      expect(allocation.amount_for_week(2)).to eq 225
-    end
-
-    describe "#spent" do
       before do
-        @week_one_transaction_1 = create(:transaction, allocation: @allocation, transaction_date: Date.new(2019, 12, 25), withdrawal_amount: 100, deposit_amount: 0)
-        @week_one_transaction_2 = create(:transaction, allocation: @allocation, transaction_date: Date.new(2019, 12, 26), withdrawal_amount: 150, deposit_amount: 0)
-        @week_one_transaction_3 = create(:transaction, allocation: @allocation, transaction_date: Date.new(2019, 12, 27), withdrawal_amount: 200, deposit_amount: 0)
-        @week_two_transaction_1 = create(:transaction, allocation: @allocation, transaction_date: Date.new(2019, 12, 28), withdrawal_amount: 300, deposit_amount: 0)
-        @week_two_transaction_2 = create(:transaction, allocation: @allocation, transaction_date: Date.new(2019, 12, 29), withdrawal_amount: 400, deposit_amount: 0)
+        add_transaction(Date.new(2019, 12, 25), withdrawal: 100)
+        add_transaction(Date.new(2019, 12, 26), withdrawal: 150)
+        add_transaction(Date.new(2019, 12, 27), withdrawal: 200)
+        add_transaction(Date.new(2019, 12, 28), withdrawal: 300)
+        add_transaction(Date.new(2019, 12, 29), withdrawal: 400)
+        add_transaction(Date.new(2020, 1, 24), withdrawal: 50)
       end
 
-      it "sums transactions for week one" do
-        expect(@allocation.spent_for_week(1)).to eq(450)
+      it "sums withdrawals into the budget week each transaction falls in" do
+        expect(@allocation.spent_by_week).to eq [450, 700, 0, 0, 50]
       end
 
-      it "sums transactions for week two" do
-        expect(@allocation.spent_for_week(2)).to eq(700)
+      it "nets deposits against withdrawals" do
+        add_transaction(Date.new(2019, 12, 30), deposit: 250)
+        expect(@allocation.spent_by_week).to eq [450, 450, 0, 0, 50]
       end
 
-      it "sums transactions for week three" do
-        expect(@allocation.spent_for_week(3)).to eq(0)
+      it "ignores transactions dated outside the budget period" do
+        add_transaction(Date.new(2019, 12, 24), withdrawal: 999)
+        add_transaction(Date.new(2020, 1, 25), withdrawal: 999)
+        expect(@allocation.spent_by_week).to eq [450, 700, 0, 0, 50]
       end
 
-      it "sums transactions for week four" do
-        expect(@allocation.spent_for_week(4)).to eq(0)
+      it "accepts an explicit list of weeks" do
+        weeks = [{ start_date: Date.new(2019, 12, 25), end_date: Date.new(2019, 12, 31) }]
+        expect(@allocation.spent_by_week(weeks)).to eq [1150]
       end
     end
   end
 end
-
