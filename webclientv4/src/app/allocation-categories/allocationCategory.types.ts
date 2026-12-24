@@ -16,9 +16,13 @@ export const BUDGET_ROLE_LABELS: Record<BudgetRole, string> = {
   event: 'Event',
 };
 
+/** An allocation category as the server returns it. */
 export interface AllocationCategoryData {
-  id?: number;
-  name?: string;
+  id: number;
+  name: string;
   percentage?: number;
   budget_role?: BudgetRole;
 }
+
+/** A category being created or edited: a new one has no id yet. */
+export type NewAllocationCategoryData = Omit<AllocationCategoryData, 'id'> & { id?: number };

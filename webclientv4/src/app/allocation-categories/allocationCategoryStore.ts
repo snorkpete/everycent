@@ -1,7 +1,7 @@
 import { ref } from 'vue';
 import { defineStore } from 'pinia';
 import { allocationCategoryApi } from './allocationCategoryApi';
-import type { AllocationCategoryData } from './allocationCategory.types';
+import type { AllocationCategoryData, NewAllocationCategoryData } from './allocationCategory.types';
 
 export const useAllocationCategoryStore = defineStore('allocationCategories', () => {
   const allocationCategories = ref<AllocationCategoryData[]>([]);
@@ -16,11 +16,12 @@ export const useAllocationCategoryStore = defineStore('allocationCategories', ()
     }
   }
 
-  async function save(category: AllocationCategoryData) {
+  async function save(category: NewAllocationCategoryData) {
     error.value = null;
     try {
-      if (category.id) {
-        await allocationCategoryApi.update(category as AllocationCategoryData & { id: number });
+      const { id } = category;
+      if (id != null) {
+        await allocationCategoryApi.update({ ...category, id });
       } else {
         await allocationCategoryApi.create(category);
       }
