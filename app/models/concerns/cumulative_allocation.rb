@@ -1,25 +1,14 @@
 module CumulativeAllocation
   extend ActiveSupport::Concern
 
-  module ClassMethods
-
-  end
-
-  def amount_for_week(week_no)
-    (budget.weighting_for_week(week_no) * amount.to_f).floor
-  end
-
-  def spent_for_week(week_no)
-    start_date = budget.start_date_for_week(week_no)
-    end_date = budget.end_date_for_week(week_no)
-
-    transactions_for_week = transactions.to_a.select do |transaction|
-      transaction.transaction_date >= start_date && transaction.transaction_date <= end_date
+  # Net spend (withdrawals minus deposits, in cents) for each of the given weeks,
+  # matched by transaction date. Iterates the transactions association in Ruby,
+  # so preload it (includes(:transactions)) when calling this for many allocations.
+  def spent_by_week(weeks = budget.weeks)
+    weeks.map do |week|
+      transactions
+        .select { |transaction| transaction.transaction_date.between?(week[:start_date], week[:end_date]) }
+        .sum { |transaction| transaction.withdrawal_amount.to_i - transaction.deposit_amount.to_i }
     end
-
-    transactions_for_week.sum do |transaction|
-      transaction.withdrawal_amount - transaction.deposit_amount
-    end
-
   end
 end
