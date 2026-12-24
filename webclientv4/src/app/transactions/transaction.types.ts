@@ -49,5 +49,7 @@ export interface TransactionData {
   deleted?: boolean;
   newlyImported?: boolean;
   camt_imported?: boolean;
+  // The other household account when this is a transfer between two of our own accounts.
+  transfer_account_id?: number | null;
   auto_match_type?: MatchType;
 }

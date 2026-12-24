@@ -22,6 +22,7 @@
 #  household_id            :bigint
 #  payee_id                :integer
 #  sink_fund_allocation_id :integer
+#  transfer_account_id     :bigint
 #
 # Indexes
 #
@@ -31,10 +32,12 @@
 #  index_transactions_on_budget_id                     (budget_id)
 #  index_transactions_on_household_id                  (household_id)
 #  index_transactions_on_transaction_date              (transaction_date)
+#  index_transactions_on_transfer_account_id           (transfer_account_id)
 #
 # Foreign Keys
 #
 #  fk_rails_...  (household_id => households.id) ON UPDATE => cascade
+#  fk_rails_...  (transfer_account_id => bank_accounts.id) ON DELETE => nullify
 #
 
 class Transaction < ApplicationRecord
@@ -45,6 +48,10 @@ class Transaction < ApplicationRecord
   belongs_to :bank_account
   belongs_to :sink_fund_allocation, optional: true
   belongs_to :budget, optional: true
+  # The other household account in a transfer between two of our own accounts.
+  belongs_to :transfer_account, class_name: 'BankAccount', optional: true
+
+  validate :transfer_account_in_household, if: :transfer_account_id?
 
   before_save :check_status
   before_save :assign_budget_id
@@ -99,7 +106,7 @@ class Transaction < ApplicationRecord
         params[:transactions].each do |transaction_params|
           transaction_params[:bank_account_id] = params[:bank_account_id]
 
-          Transaction.create(transaction_params.except(:id))
+          Transaction.create!(transaction_params.except(:id))
         end
       end
 
@@ -168,6 +175,18 @@ class Transaction < ApplicationRecord
     # clear so before_save :assign_budget_id recomputes for the new date
     new_transaction.budget_id = nil
     new_transaction
+  end
+
+  def transfer?
+    transfer_account_id.present?
+  end
+
+  # Compares households explicitly: with no tenant set (console, rake), the association
+  # isn't tenant-scoped, so it would happily load another household's account.
+  def transfer_account_in_household
+    return if transfer_account&.household_id == household_id
+
+    errors.add(:transfer_account, "must be one of this household's accounts")
   end
 
   def net_amount

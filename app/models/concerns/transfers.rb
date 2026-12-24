@@ -42,6 +42,7 @@ module Transfers
       status: 'paid',
       allocation_id: params[:from_allocation],
       sink_fund_allocation_id: params[:from_sink_fund_allocation],
+      transfer_account: to_account,
       )
     transactions << from_transaction
 
@@ -53,6 +54,7 @@ module Transfers
         status: 'paid',
         allocation_id: params[:to_allocation],
         sink_fund_allocation_id: params[:to_sink_fund_allocation],
+        transfer_account: self,
     )
     to_account.transactions << to_transaction
 

@@ -65,7 +65,7 @@ class TransactionsController < ApplicationController
     )
     result = service.call
     render json: result
-  rescue ImportValidation::ValidationError => e
+  rescue ImportValidation::ValidationError, ActiveRecord::RecordInvalid => e
     render json: { error: e.message }, status: :unprocessable_entity
   rescue ActiveRecord::RecordNotFound => e
     render json: { error: e.message }, status: :not_found
@@ -74,6 +74,8 @@ class TransactionsController < ApplicationController
   def create
     @transactions = Transaction.update_with_params(transaction_params)
     respond_with(@transactions, TransactionSerializer)
+  rescue ActiveRecord::RecordInvalid => e
+    render json: { error: e.message }, status: :unprocessable_entity
   end
 
   def update_all
@@ -87,7 +89,8 @@ class TransactionsController < ApplicationController
     params.permit(:budget_id, :bank_account_id, :transactions => [
       :id, :description, :bank_ref, :bank_account_id, :transaction_date,
       :withdrawal_amount, :deposit_amount,
-      :allocation_id, :sink_fund_allocation_id, :status, :brought_forward_status, :camt_imported])
+      :allocation_id, :sink_fund_allocation_id, :status, :brought_forward_status, :camt_imported,
+      :transfer_account_id])
   end
 
   # HTTP security boundary: what Rails strong params accepts from the request.
@@ -101,7 +104,7 @@ class TransactionsController < ApplicationController
       bank_accounts: [
         :bank_account_id,
         :iban,
-        { transactions: [:transaction_date, :description, :withdrawal_amount, :deposit_amount, :bank_ref, :status, :deleted, :camt_imported, :allocation_id] }
+        { transactions: [:transaction_date, :description, :withdrawal_amount, :deposit_amount, :bank_ref, :status, :deleted, :camt_imported, :allocation_id, :transfer_account_id] }
       ]
     )
   end
@@ -112,7 +115,7 @@ class TransactionsController < ApplicationController
       bank_accounts: [
         :bank_account_id,
         :iban,
-        { transactions: [:transaction_date, :description, :withdrawal_amount, :deposit_amount, :bank_ref, :status] }
+        { transactions: [:transaction_date, :description, :withdrawal_amount, :deposit_amount, :bank_ref, :status, :transfer_account_id] }
       ]
     )
   end

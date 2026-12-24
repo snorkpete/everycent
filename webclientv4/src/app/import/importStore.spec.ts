@@ -447,6 +447,7 @@ describe('importStore', () => {
               description: 'Test',
               status: 'paid',
               import_status: 'new',
+              transfer_account_id: 11,
             },
             {
               bank_ref: 'REF002',
@@ -489,6 +490,17 @@ describe('importStore', () => {
       expect(payload.bank_accounts[0].transactions[1].bank_ref).toBe('REF002');
       expect(payload.bank_accounts[0].transactions[1].deleted).toBe(false);
       expect(payload.bank_accounts[0].transactions[1].camt_imported).toBe(true);
+    });
+
+    it('sends the transfer account, or null when there is none', async () => {
+      vi.mocked(importApi.save).mockResolvedValue({ bank_accounts: [] });
+
+      const store = setupStoreForSave();
+      await store.saveImport();
+
+      const payload = vi.mocked(importApi.save).mock.calls[0][0];
+      expect(payload.bank_accounts[0].transactions[0].transfer_account_id).toBe(11);
+      expect(payload.bank_accounts[0].transactions[1].transfer_account_id).toBeNull();
     });
 
     it('sets phase to saved on success', async () => {
@@ -631,6 +643,34 @@ describe('importStore', () => {
       await store.autoAllocate();
 
       expect(budgetApi.autoAllocate).toHaveBeenCalled();
+    });
+
+    it('leaves own-account transfers out of the suggestions', async () => {
+      const store = useImportStore();
+      mockSettings.primary_budget_account_id = 10;
+      store.selectedBudget = { id: 1, name: 'Jan 2025', status: 'open' };
+      store.bankAccounts = [{ id: 10, name: 'Checking', is_credit_card: false }];
+      store.previewAccounts = [
+        {
+          bank_account_id: 10,
+          current_balance: 0,
+          net: 0,
+          projected_balance: 0,
+          transactions: [
+            {
+              description: 'Transfer to Rainy Day Fund',
+              import_status: 'new',
+              transfer_account_id: 11,
+            },
+            { description: 'Groceries', import_status: 'new' },
+          ],
+        },
+      ];
+      vi.mocked(budgetApi.autoAllocate).mockResolvedValue({ suggestions: [] });
+
+      await store.autoAllocate();
+
+      expect(budgetApi.autoAllocate).toHaveBeenCalledWith(1, ['Groceries']);
     });
 
     it('skips accounts that are not primary or credit card', async () => {

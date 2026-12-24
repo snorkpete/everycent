@@ -73,6 +73,10 @@ shared_examples_for "Transfers" do
       it "belongs to the correct household" do
         expect(@from_transaction.household_id).to eq @from_account.household_id
       end
+
+      it "names the receiving account as its transfer account" do
+        expect(@from_transaction.transfer_account).to eq @to_account
+      end
     end
 
 
@@ -109,6 +113,10 @@ shared_examples_for "Transfers" do
 
       it "belongs to the correct household" do
         expect(@to_transaction.household_id).to eq @from_account.household_id
+      end
+
+      it "names the sending account as its transfer account" do
+        expect(@to_transaction.transfer_account).to eq @from_account
       end
     end
 

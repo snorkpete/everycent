@@ -39,6 +39,7 @@ table in the schema.
 | `status` | `paid` / `unpaid`. **Credit-card settlement state only**: a CC withdrawal defaults to `unpaid`, everything else to `paid`. `unpaid` = a CC charge not yet covered by a payment. |
 | `brought_forward_status` | Tags synthetic carry-forward rows. Values: `brought_forward` (copied originals), `added` (the copies), `adjustment` (the balancing entry). See [brought-forward](/concepts/brought-forward.md). |
 | `is_manual_adjustment` | Marks the single balance-reconciliation row. See [manual balance adjustment](/concepts/manual-balance-adjustment.md). Default false. |
+| `transfer_account_id` | → bank account. `optional`. The **other household account** when money moves between two of our own accounts; `Transaction#transfer?` is its presence. Set by CAMT import (counterparty IBAN matched to `account_no`) and by in-app [transfers](/concepts/transfer.md) on both legs. [Auto-allocation](/concepts/auto-allocation.md) ignores these rows. Validated to belong to the household; nullified if that account is deleted. |
 | `camt_imported` | Provenance flag: true if the row came via the CAMT backend importer (definitive IDs) vs. manual/copy-paste. Mostly UI-informational. See [transaction import](/concepts/transaction-import.md). |
 | `payee_id` | **DEAD (D6)** — FK at the abandoned normalized [payees](/tables/payees.md) table. |
 | `payee_code` | **DEAD-but-quarantined (D-Trinidad)** — Trinidad artifact with TT-only data; held for salvage pending analysis. Unused in NL. See [payees](/tables/payees.md). |

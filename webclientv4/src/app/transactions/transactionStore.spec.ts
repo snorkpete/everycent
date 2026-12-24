@@ -864,6 +864,23 @@ describe('transactionStore', () => {
       expect(budgetApi.autoAllocate).toHaveBeenCalled();
     });
 
+    it('leaves own-account transfers out of the suggestions', async () => {
+      const store = useTransactionStore();
+      mockSettings.primary_budget_account_id = 1;
+      store.selectedBankAccount = { id: 1, name: 'Checking', is_credit_card: false };
+      store.selectedBudget = { id: 10, name: 'Jan 2025' };
+      store.isEditMode = true;
+      store.transactions = [
+        { id: 0, description: 'Transfer to Rainy Day Fund', transfer_account_id: 2 },
+        { id: 1, description: 'Groceries' },
+      ];
+      vi.mocked(budgetApi.autoAllocate).mockResolvedValue({ suggestions: [] });
+
+      await store.autoAllocate();
+
+      expect(budgetApi.autoAllocate).toHaveBeenCalledWith(10, ['Groceries']);
+    });
+
     it('calls the API when account is a credit card', async () => {
       const store = useTransactionStore();
       mockSettings.primary_budget_account_id = 1;

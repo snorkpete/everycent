@@ -79,11 +79,26 @@ describe('buildPreviewPayload', () => {
               deposit_amount: 0,
               bank_ref: 'REF001',
               status: 'paid',
+              transfer_account_id: null,
             },
           ],
         },
       ],
     });
+  });
+
+  it('passes on the transfer account of an own-account transfer', () => {
+    const accounts: CamtAccountResult[] = [
+      {
+        iban: 'NL01ABNA0123456789',
+        bankAccountId: 10,
+        transactions: [{ description: 'Transfer to Rainy Day Fund', transfer_account_id: 11 }],
+      },
+    ];
+
+    const result = buildPreviewPayload(1, accounts);
+
+    expect(result.bank_accounts[0].transactions[0].transfer_account_id).toBe(11);
   });
 
   it('filters out accounts with no bankAccountId', () => {

@@ -194,6 +194,7 @@ export const useImportStore = defineStore('import', () => {
             camt_imported: t.camt_imported ?? true,
             deleted: t.deleted ?? false,
             allocation_id: t.allocation_id ?? null,
+            transfer_account_id: t.transfer_account_id ?? null,
           })),
         })),
       };
@@ -228,7 +229,8 @@ export const useImportStore = defineStore('import', () => {
       return;
     }
 
-    // Collect descriptions from all new, non-deleted transactions across eligible accounts
+    // Collect descriptions from all new, non-deleted transactions across eligible accounts.
+    // Own-account transfers are left out: they're one-off budget moves, not a pattern.
     const descriptionsWithPositions: {
       accountIndex: number;
       txIndex: number;
@@ -241,7 +243,12 @@ export const useImportStore = defineStore('import', () => {
       }
       for (let ti = 0; ti < account.transactions.length; ti++) {
         const tx = account.transactions[ti];
-        if (tx.import_status === 'new' && !tx.deleted && tx.description) {
+        if (
+          tx.import_status === 'new' &&
+          !tx.deleted &&
+          tx.description &&
+          !tx.transfer_account_id
+        ) {
           descriptionsWithPositions.push({
             accountIndex: ai,
             txIndex: ti,

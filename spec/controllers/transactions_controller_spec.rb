@@ -61,6 +61,33 @@ RSpec.describe TransactionsController, :type => :controller do
 
   end
 
+  describe '#create' do
+    before :each do
+      user = create(:user, household: @household)
+      auth_request(user)
+    end
+
+    it "returns 422 and keeps the existing rows when a transfer account isn't the household's" do
+      budget = create(:budget, household: @household, start_date: Date.new(2026, 3, 1))
+      bank_account = create(:bank_account, household: @household)
+      create(:transaction, bank_account: bank_account, description: 'existing', transaction_date: '2026-03-10')
+      other_household = create(:household)
+      foreign_account = ActsAsTenant.with_tenant(other_household) { create(:bank_account, household: other_household) }
+
+      post :create, params: {
+        budget_id: budget.id,
+        bank_account_id: bank_account.id,
+        transactions: [
+          { description: 'edited', transaction_date: '2026-03-10', withdrawal_amount: 100,
+            deposit_amount: 0, transfer_account_id: foreign_account.id }
+        ]
+      }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(Transaction.where(bank_account: bank_account).pluck(:description)).to eq ['existing']
+    end
+  end
+
   describe '#import_preview' do
     let(:budget) { create(:budget, household: @household, start_date: Date.new(2026, 3, 1)) }
     let(:bank_account) do
@@ -108,6 +135,34 @@ RSpec.describe TransactionsController, :type => :controller do
       expect(ba["net"]).to eq(-500)
       expect(ba["projected_balance"]).to eq(49500)
       expect(ba["transactions"].first["import_status"]).to eq("new")
+    end
+
+    it 'passes the transfer account back so the save can store it' do
+      other_account = create(:bank_account, household: @household)
+
+      post :import_preview, params: {
+        budget_id: budget.id,
+        bank_accounts: [
+          {
+            bank_account_id: bank_account.id,
+            iban: "NL00ABNA0000000001",
+            transactions: [
+              {
+                transaction_date: "2026-03-15",
+                description: "Transfer to Rainy Day Fund",
+                withdrawal_amount: 500,
+                deposit_amount: 0,
+                bank_ref: "REF-TRANSFER",
+                status: "paid",
+                transfer_account_id: other_account.id
+              }
+            ]
+          }
+        ]
+      }, as: :json
+
+      transaction = JSON.parse(response.body)["bank_accounts"].first["transactions"].first
+      expect(transaction["transfer_account_id"]).to eq(other_account.id)
     end
 
     it 'returns 404 for non-existent budget' do
@@ -403,6 +458,36 @@ RSpec.describe TransactionsController, :type => :controller do
       expect(response).to have_http_status(:success)
     end
 
+    it "returns 422 when a transfer account isn't one of the household's accounts" do
+      other_household = create(:household)
+      foreign_account = ActsAsTenant.with_tenant(other_household) { create(:bank_account, household: other_household) }
+
+      post :import_save, params: {
+        budget_id: budget.id,
+        bank_accounts: [
+          {
+            bank_account_id: bank_account.id,
+            iban: "NL00ABNA0000000001",
+            transactions: [
+              {
+                transaction_date: "2026-03-15",
+                description: "Transfer to somewhere",
+                withdrawal_amount: 500,
+                deposit_amount: 0,
+                bank_ref: "SAVE-FOREIGN",
+                status: "paid",
+                transfer_account_id: foreign_account.id
+              }
+            ]
+          }
+        ]
+      }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(JSON.parse(response.body)["error"]).to include("Transfer account")
+      expect(Transaction.find_by(bank_ref: "SAVE-FOREIGN")).to be_nil
+    end
+
     it 'returns 422 for IBAN mismatch' do
       post :import_save, params: {
         budget_id: budget.id,
@@ -536,8 +621,10 @@ RSpec.describe TransactionsController, :type => :controller do
       end
     end
 
-    context 'preserves camt_imported and bank_ref on re-save' do
-      it 'retains camt_imported and bank_ref when transactions are saved via the regular endpoint' do
+    context 'preserves camt_imported, bank_ref and transfer_account_id on re-save' do
+      it 'retains them when transactions are saved via the regular endpoint' do
+        other_account = create(:bank_account, household: @household)
+
         # Step 1: Import a CAMT transaction
         post :import_save, params: {
           budget_id: budget.id,
@@ -553,7 +640,8 @@ RSpec.describe TransactionsController, :type => :controller do
                   deposit_amount: 0,
                   bank_ref: "CAMT-REF-001",
                   status: "paid",
-                  camt_imported: true
+                  camt_imported: true,
+                  transfer_account_id: other_account.id
                 }
               ]
             }
@@ -562,6 +650,7 @@ RSpec.describe TransactionsController, :type => :controller do
 
         imported_txn = Transaction.find_by(bank_ref: "CAMT-REF-001")
         expect(imported_txn.camt_imported).to be true
+        expect(imported_txn.transfer_account_id).to eq(other_account.id)
 
         # Step 2: Re-save via the regular transactions endpoint (as the Transactions screen does)
         post :create, params: {
@@ -576,7 +665,8 @@ RSpec.describe TransactionsController, :type => :controller do
               withdrawal_amount: 500,
               deposit_amount: 0,
               status: "paid",
-              camt_imported: true
+              camt_imported: true,
+              transfer_account_id: other_account.id
             }
           ]
         }
@@ -586,6 +676,7 @@ RSpec.describe TransactionsController, :type => :controller do
         expect(resaved_txn).to be_present
         expect(resaved_txn.bank_ref).to eq("CAMT-REF-001")
         expect(resaved_txn.camt_imported).to be true
+        expect(resaved_txn.transfer_account_id).to eq(other_account.id)
       end
     end
 
