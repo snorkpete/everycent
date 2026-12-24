@@ -226,7 +226,9 @@ function toggleDeleteAll() {
 }
 
 function autoAllocationClass(transaction: TransactionData) {
-  if (!transaction.auto_match_type) return {};
+  if (!transaction.auto_match_type) {
+    return {};
+  }
   return {
     'allocation-cell--exact': transaction.auto_match_type === 'exact',
     'allocation-cell--contains': transaction.auto_match_type === 'contains',

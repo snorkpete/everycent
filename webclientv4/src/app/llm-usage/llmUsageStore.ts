@@ -42,7 +42,9 @@ export const useLlmUsageStore = defineStore('llmUsage', () => {
     ]);
 
     // Discard stale responses from superseded fetch calls.
-    if (sequence !== fetchSequence) return;
+    if (sequence !== fetchSequence) {
+      return;
+    }
 
     if (recordsResult.status === 'fulfilled') {
       records.value = recordsResult.value.records;

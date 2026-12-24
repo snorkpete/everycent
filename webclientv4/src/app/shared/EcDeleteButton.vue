@@ -14,7 +14,11 @@
 import { computed } from 'vue';
 import Button from 'primevue/button';
 
-const { deleted = false, itemLabel = '', testIdPrefix = '' } = defineProps<{
+const {
+  deleted = false,
+  itemLabel = '',
+  testIdPrefix = '',
+} = defineProps<{
   deleted?: boolean | null;
   itemLabel?: string;
   testIdPrefix?: string;
@@ -31,7 +35,9 @@ const tooltipText = computed(() =>
 );
 
 const testId = computed(() => {
-  if (!testIdPrefix) return undefined;
+  if (!testIdPrefix) {
+    return undefined;
+  }
   return isDeleted.value ? `${testIdPrefix}-restore-btn` : `${testIdPrefix}-delete-btn`;
 });
 </script>

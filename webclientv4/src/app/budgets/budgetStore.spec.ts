@@ -193,7 +193,6 @@ describe('budgetStore', () => {
 
       expect(budgetApi.save).not.toHaveBeenCalled();
     });
-
   });
 
   describe('enterEditMode', () => {

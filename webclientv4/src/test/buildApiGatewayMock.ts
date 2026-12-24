@@ -71,7 +71,9 @@ export function buildApiGatewayMock(): ApiGatewayMock {
           new Error(`Unexpected ${method.toUpperCase()} ${url} — no mock configured`),
         );
       }
-      if (route.kind === 'reject') return Promise.reject(route.error);
+      if (route.kind === 'reject') {
+        return Promise.reject(route.error);
+      }
       return Promise.resolve({ data: route.data });
     });
   }
@@ -95,7 +97,9 @@ export function buildApiGatewayMock(): ApiGatewayMock {
     rejectDelete: setReject('delete'),
     rejectPatch: setReject('patch'),
     reset() {
-      for (const m of methods) routes[m].clear();
+      for (const m of methods) {
+        routes[m].clear();
+      }
     },
   };
 }

@@ -64,7 +64,9 @@ export function useAllocationGrouping(
 
   function fixedAllocations(category: AllocationCategoryData): AllocationData[] {
     const fixed = visibleForCategory(category, true);
-    if (isFixedDetailVisible.value || fixed.length === 0) return fixed;
+    if (isFixedDetailVisible.value || fixed.length === 0) {
+      return fixed;
+    }
 
     // Collapsed mode: return a single synthetic row representing all fixed allocations
     const totals = totalsForCategory(category, true);

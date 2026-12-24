@@ -37,13 +37,19 @@ const props = defineProps<{
 }>();
 
 const resolvedActiveIcon = computed(() => {
-  if (props.activeIcon) return props.activeIcon;
-  if (props.variant) return VARIANT_ICONS[props.variant].activeIcon;
+  if (props.activeIcon) {
+    return props.activeIcon;
+  }
+  if (props.variant) {
+    return VARIANT_ICONS[props.variant].activeIcon;
+  }
   return '';
 });
 
 const resolvedInactiveIcon = computed(() => {
-  if (props.inactiveIcon) return props.inactiveIcon;
+  if (props.inactiveIcon) {
+    return props.inactiveIcon;
+  }
   if (props.variant) {
     const preset = VARIANT_ICONS[props.variant];
     return 'inactiveIcon' in preset ? preset.inactiveIcon : undefined;

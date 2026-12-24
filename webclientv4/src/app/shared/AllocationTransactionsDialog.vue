@@ -89,22 +89,32 @@ let latestRequest = 0;
 watch(
   () => props.visible,
   async (isVisible) => {
-    if (!isVisible) return;
+    if (!isVisible) {
+      return;
+    }
     const requestId = ++latestRequest;
     isMultiple.value = !!props.allocations;
     sections.value = [];
     error.value = false;
     loading.value = false;
-    if (!hasTarget()) return;
+    if (!hasTarget()) {
+      return;
+    }
     loading.value = true;
     try {
       const loaded = await loadSections();
-      if (requestId !== latestRequest) return;
+      if (requestId !== latestRequest) {
+        return;
+      }
       sections.value = loaded;
     } catch {
-      if (requestId === latestRequest) error.value = true;
+      if (requestId === latestRequest) {
+        error.value = true;
+      }
     } finally {
-      if (requestId === latestRequest) loading.value = false;
+      if (requestId === latestRequest) {
+        loading.value = false;
+      }
     }
   },
 );

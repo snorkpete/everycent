@@ -124,6 +124,5 @@ describe('settingsStore', () => {
 
       expect(store.error).toBe('Failed to save settings');
     });
-
   });
 });

@@ -52,7 +52,9 @@ const budgetLink = computed(() => {
 watch(
   () => store.bankAccounts,
   (accounts) => {
-    if (initialised.value || accounts.length === 0) return;
+    if (initialised.value || accounts.length === 0) {
+      return;
+    }
 
     const queryBudgetId = route.query.budget_id ? Number(route.query.budget_id) : null;
     const queryBankAccountId = route.query.bank_account_id
@@ -76,7 +78,9 @@ watch(
 watch(
   () => route.query,
   (query) => {
-    if (!initialised.value || store.bankAccounts.length === 0) return;
+    if (!initialised.value || store.bankAccounts.length === 0) {
+      return;
+    }
 
     const queryBudgetId = query.budget_id ? Number(query.budget_id) : null;
     const queryBankAccountId = query.bank_account_id ? Number(query.bank_account_id) : null;

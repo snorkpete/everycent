@@ -8,7 +8,12 @@
     @update:visible="$emit('update:visible', $event)"
     @save="save"
   >
-    <EcDateField v-model="startDate" label="Start Date" :edit-mode="true" data-testid="start-date-picker" />
+    <EcDateField
+      v-model="startDate"
+      label="Start Date"
+      :edit-mode="true"
+      data-testid="start-date-picker"
+    />
   </EcFormDialog>
 </template>
 

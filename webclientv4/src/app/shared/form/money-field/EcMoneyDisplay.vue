@@ -44,7 +44,9 @@ const {
 }>();
 
 const formattedValue = computed(() => {
-  if (dashIfZero && (modelValue ?? 0) === 0) return '—';
+  if (dashIfZero && (modelValue ?? 0) === 0) {
+    return '—';
+  }
   return centsToDollars(modelValue);
 });
 
@@ -52,7 +54,9 @@ const emphasisClass = computed(() => `emphasis-${emphasis}`);
 
 const highlightClasses = computed(() => {
   const value = modelValue ?? 0;
-  if (highlightMode === HighlightMode.None) return {};
+  if (highlightMode === HighlightMode.None) {
+    return {};
+  }
 
   if (highlightMode === HighlightMode.Income) {
     return { income: true };

@@ -40,7 +40,9 @@ const mockStore = reactive({
   loading: false,
   error: null as string | null,
   addIncome(income: IncomeData) {
-    if (!this.budget) return;
+    if (!this.budget) {
+      return;
+    }
     this.budget.incomes.push(income);
   },
 });

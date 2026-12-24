@@ -151,9 +151,13 @@ export const useImportStore = defineStore('import', () => {
 
   function toggleDeleteTransaction(accountIndex: number, transactionIndex: number) {
     const account = previewAccounts.value[accountIndex];
-    if (!account) return;
+    if (!account) {
+      return;
+    }
     const transaction = account.transactions[transactionIndex];
-    if (!transaction) return;
+    if (!transaction) {
+      return;
+    }
     transaction.deleted = !transaction.deleted;
   }
 
@@ -213,7 +217,9 @@ export const useImportStore = defineStore('import', () => {
   }
 
   async function autoAllocate() {
-    if (!selectedBudget.value?.id || previewAccounts.value.length === 0) return;
+    if (!selectedBudget.value?.id || previewAccounts.value.length === 0) {
+      return;
+    }
 
     // Collect descriptions from all new, non-deleted transactions across eligible accounts
     const descriptionsWithPositions: {
@@ -223,7 +229,9 @@ export const useImportStore = defineStore('import', () => {
     }[] = [];
     for (let ai = 0; ai < previewAccounts.value.length; ai++) {
       const account = previewAccounts.value[ai];
-      if (!isAccountAutoAllocateEligible(account.bank_account_id)) continue;
+      if (!isAccountAutoAllocateEligible(account.bank_account_id)) {
+        continue;
+      }
       for (let ti = 0; ti < account.transactions.length; ti++) {
         const tx = account.transactions[ti];
         if (tx.import_status === 'new' && !tx.deleted && tx.description) {
@@ -236,7 +244,9 @@ export const useImportStore = defineStore('import', () => {
       }
     }
 
-    if (descriptionsWithPositions.length === 0) return;
+    if (descriptionsWithPositions.length === 0) {
+      return;
+    }
 
     const descriptions = descriptionsWithPositions.map((d) => d.description);
     const response = await budgetApi.autoAllocate(selectedBudget.value.id, descriptions);
@@ -244,7 +254,9 @@ export const useImportStore = defineStore('import', () => {
     // Apply suggestions back to transactions by position
     for (let i = 0; i < response.suggestions.length; i++) {
       const suggestion = response.suggestions[i];
-      if (!suggestion) continue;
+      if (!suggestion) {
+        continue;
+      }
 
       const pos = descriptionsWithPositions[i];
       const tx = previewAccounts.value[pos.accountIndex].transactions[pos.txIndex];

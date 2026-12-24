@@ -96,7 +96,9 @@ const mockStore = reactive({
   exitEditMode: vi.fn(),
   cancelEdit: vi.fn(),
   addAllocation(allocation: AllocationData) {
-    if (!this.budget) return;
+    if (!this.budget) {
+      return;
+    }
     this.budget.allocations.push(allocation);
   },
 });
@@ -133,9 +135,13 @@ async function createWrapperWithFixedCollapsed(): Promise<VueWrapper> {
 function findRowByName(wrapper: VueWrapper, name: string) {
   return wrapper.findAll(ALLOCATION_ROW).find((r) => {
     // Check text content (view mode) and input values (edit mode)
-    if (r.text().includes(name)) return true;
+    if (r.text().includes(name)) {
+      return true;
+    }
     const nameInput = r.find(NAME_INPUT);
-    if (nameInput.exists() && (nameInput.element as HTMLInputElement).value === name) return true;
+    if (nameInput.exists() && (nameInput.element as HTMLInputElement).value === name) {
+      return true;
+    }
     return false;
   });
 }

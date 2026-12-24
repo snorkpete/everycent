@@ -98,7 +98,9 @@ defineEmits<{
 const expandedId = ref<number | null>(null);
 
 function toggleExpanded(id: number | undefined) {
-  if (id == null) return;
+  if (id == null) {
+    return;
+  }
   expandedId.value = expandedId.value === id ? null : id;
 }
 </script>

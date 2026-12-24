@@ -33,7 +33,9 @@ export function useBudgetSummary() {
   const discretionaryTotal = computed(() => totalIncome.value - totalAllocations.value);
 
   const perPersonAmount = computed(() => {
-    if (familyType.value === 'single') return discretionaryTotal.value;
+    if (familyType.value === 'single') {
+      return discretionaryTotal.value;
+    }
     return Math.floor(discretionaryTotal.value / 2);
   });
 

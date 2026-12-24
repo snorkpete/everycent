@@ -49,10 +49,14 @@ interface StatementHeader {
 function findStatementHeader(lines: string[], fallbackYear: number): StatementHeader {
   for (const line of lines) {
     const match = line.match(PERIOD_PATTERN);
-    if (!match) continue;
+    if (!match) {
+      continue;
+    }
     const [, day, monthName, year] = match;
     const month = monthFromName(monthName);
-    if (month === undefined) continue;
+    if (month === undefined) {
+      continue;
+    }
     return {
       year: parseInt(year, 10),
       periodEnd: new Date(parseInt(year, 10), month, parseInt(day, 10)),
@@ -67,7 +71,9 @@ function findStatementHeader(lines: string[], fallbackYear: number): StatementHe
 // spanning New Year (and dates just outside the period) get the right year
 function inferYear(month: number, day: number, header: StatementHeader): number {
   const { year, periodEnd } = header;
-  if (!periodEnd) return year;
+  if (!periodEnd) {
+    return year;
+  }
   const distance = (y: number) => Math.abs(new Date(y, month, day).getTime() - periodEnd.getTime());
   return [year - 1, year, year + 1].reduce((best, y) => (distance(y) < distance(best) ? y : best));
 }
@@ -82,10 +88,14 @@ interface DateParts {
 // so lines like "12 USD" aren't mistaken for dates
 function parseDateParts(line: string): DateParts | null {
   const match = line.match(DATE_PATTERN);
-  if (!match) return null;
+  if (!match) {
+    return null;
+  }
   const [, day, monthAbbr, year] = match;
   const month = monthFromName(monthAbbr);
-  if (month === undefined) return null;
+  if (month === undefined) {
+    return null;
+  }
   return { day: parseInt(day, 10), month, year: year ? parseInt(year, 10) : undefined };
 }
 
@@ -99,7 +109,9 @@ function parseAmount(line: string): number | null {
   const cleaned = line.trim().replaceAll('.', '');
   // After removing dots (thousands sep), re-add the comma pattern
   const match = cleaned.match(/^([+-]\s*)?€\s*(\d+),(\d{2})$/);
-  if (!match) return null;
+  if (!match) {
+    return null;
+  }
   const [, sign, whole, decimal] = match;
   const amount = parseInt(whole, 10) * 100 + parseInt(decimal, 10);
   return sign && sign.trim().startsWith('-') ? -amount : amount;
@@ -124,7 +136,9 @@ export function abnAmroCreditCard2026Importer(
   startDate: string,
   endDate: string,
 ): TransactionData[] {
-  if (!input) return [];
+  if (!input) {
+    return [];
+  }
 
   const start = parseLocalDate(startDate);
   const end = parseLocalDate(endDate);
@@ -188,7 +202,9 @@ function extractRawTransactions(lines: string[], header: StatementHeader): RawTr
         if (AMOUNT_LABEL.test(lines[j])) {
           // The actual amount is on the next non-empty line
           j++;
-          while (j < lines.length && lines[j].trim() === '') j++;
+          while (j < lines.length && lines[j].trim() === '') {
+            j++;
+          }
           if (j < lines.length) {
             amount = parseAmount(lines[j]);
           }

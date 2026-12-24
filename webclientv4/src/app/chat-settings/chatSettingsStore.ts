@@ -19,7 +19,9 @@ export const useChatSettingsStore = defineStore('chatSettings', () => {
   const chatEnabled = computed(() => settings.value.chat_enabled);
 
   async function fetch() {
-    if (loaded.value) return;
+    if (loaded.value) {
+      return;
+    }
     error.value = null;
     try {
       settings.value = await chatSettingsApi.get();
