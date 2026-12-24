@@ -124,6 +124,12 @@ Uses native `<input>` instead of PrimeVue InputText/InputNumber — the cents-co
 - Reformats display on `blur`
 - `highlightMode?: 'positive' | 'zero'` — controls which sign gets colour treatment (default: negatives red)
 
+## EcItemList
+
+Generic over its items (`T extends { id?: number }`), so the `#item` slot hands each page its own type and no `as XxxData` casts are needed. Rows are keyed by `item.id`.
+
+**May revert:** it used to take a `keyField` prop. It was dropped because every caller passed `"id"` and a typed generic key can't be exercised from Vue Test Utils without a cast. Bring it back if a list ever needs a key other than `id`.
+
 ## Naming
 
 Use explicit variable names. Avoid abbreviations — `bankAccount` not `ba`, `allocation` not `alloc`, `transaction` not `tx`. The only acceptable short names are universally understood loop variables like `i`, `e` (in catch blocks), or single-letter callbacks in `.map(x => ...)` where the context is immediately obvious.

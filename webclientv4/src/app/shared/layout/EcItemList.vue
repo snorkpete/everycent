@@ -32,6 +32,8 @@ const {
   actionsPosition?: 'top' | 'bottom';
 }>();
 
+// Types the slots so each page's #item slot receives its own item type (T) instead of
+// an untyped record — this is what lets pages drop their `as XxxData` casts.
 defineSlots<{
   item(props: { item: T }): unknown;
   controls?(): unknown;

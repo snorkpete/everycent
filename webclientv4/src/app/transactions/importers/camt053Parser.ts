@@ -1,4 +1,5 @@
 import type { TransactionData } from '../transaction.types';
+import { normalizeIban } from '../../shared/util/normalizeIban';
 
 // -- Public interfaces --------------------------------------------------------
 
@@ -153,8 +154,8 @@ function findAccountByIban(
   bankAccounts: CamtBankAccount[],
   iban: string,
 ): CamtBankAccount | undefined {
-  const normalizedIban = iban.replace(/\s/g, '');
-  return bankAccounts.find((ba) => ba.accountNo.replace(/\s/g, '') === normalizedIban);
+  const normalizedIban = normalizeIban(iban);
+  return bankAccounts.find((ba) => normalizeIban(ba.accountNo) === normalizedIban);
 }
 
 // -- Amount conversion --------------------------------------------------------

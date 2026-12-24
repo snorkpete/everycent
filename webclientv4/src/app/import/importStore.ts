@@ -94,14 +94,14 @@ export const useImportStore = defineStore('import', () => {
 
       const parseResult = await parseCamt053Zip({
         file,
-        bankAccounts: bankAccounts.value.flatMap((ba) =>
-          ba.id != null && ba.account_no != null
+        bankAccounts: bankAccounts.value.flatMap((bankAccount) =>
+          bankAccount.id != null && bankAccount.account_no != null
             ? [
                 {
-                  id: ba.id,
-                  accountNo: ba.account_no,
-                  accountType: ba.account_type ?? '',
-                  name: ba.name,
+                  id: bankAccount.id,
+                  accountNo: bankAccount.account_no,
+                  accountType: bankAccount.account_type ?? '',
+                  name: bankAccount.name,
                 },
               ]
             : [],

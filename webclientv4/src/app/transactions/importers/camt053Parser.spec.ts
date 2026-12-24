@@ -728,6 +728,13 @@ describe('camt053Parser', () => {
           expect(description).toBe('Transfer to Rainy Day Fund');
         });
 
+        it('matches the counterparty IBAN ignoring letter case', () => {
+          const description = parseTransfer(
+            transferEntry({ cdtDbt: 'DBIT', counterpartyIban: 'nl44abna0555666777' }),
+          );
+          expect(description).toBe('Transfer to Rainy Day Fund');
+        });
+
         it('keeps the bank party name when the counterparty is not a household account', () => {
           const description = parseTransfer(
             transferEntry({
