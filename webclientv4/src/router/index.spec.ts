@@ -175,6 +175,7 @@ describe('router', () => {
       ['/chat/models', 'Model Registry - EveryCent'],
       ['/chat/usage', 'Usage Log - EveryCent'],
       ['/budgets/future', 'Future Budgets - EveryCent'],
+      ['/budgets/weekly', 'Weekly Pacing - EveryCent'],
       ['/budgets', 'Budgets - EveryCent'],
       ['/budgets/123', 'Budget - EveryCent'],
       ['/transactions', 'Transactions - EveryCent'],

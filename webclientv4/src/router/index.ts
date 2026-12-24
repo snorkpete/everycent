@@ -79,6 +79,12 @@ const router = createRouter({
       meta: { title: 'Future Budgets' },
     },
     {
+      path: '/budgets/weekly',
+      name: 'weekly-pacing',
+      component: () => import('../app/budgets/weekly-pacing/WeeklyPacingPage.vue'),
+      meta: { title: 'Weekly Pacing' },
+    },
+    {
       path: '/budgets',
       name: 'budgets',
       component: () => import('../app/budgets/BudgetsPage.vue'),
