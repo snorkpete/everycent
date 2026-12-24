@@ -222,11 +222,15 @@ onMounted(() => {
 
 // Mobile: initialise selectors from URL or defaults once metadata loads
 function initMobileSearch() {
-  if (!isMobile.value) return;
+  if (!isMobile.value) {
+    return;
+  }
   const unwatch = watch(
     () => store.bankAccounts,
     (accounts) => {
-      if (searchState.value.initialised || accounts.length === 0) return;
+      if (searchState.value.initialised || accounts.length === 0) {
+        return;
+      }
 
       const queryBudgetId = route.query.budget_id ? Number(route.query.budget_id) : null;
       const queryBankAccountId = route.query.bank_account_id
@@ -273,7 +277,9 @@ function fetchMobileTransactions() {
 }
 
 watch(showCalculatorColumn, (visible) => {
-  if (!visible) store.clearSelections();
+  if (!visible) {
+    store.clearSelections();
+  }
 });
 
 function onFetch(params: { budgetId: number; bankAccountId: number }) {
@@ -312,7 +318,9 @@ function onImport(transactions: TransactionData[]) {
 }
 
 function onTransferred() {
-  if (!store.selectedBudget?.id || !store.selectedBankAccount?.id) return;
+  if (!store.selectedBudget?.id || !store.selectedBankAccount?.id) {
+    return;
+  }
   store.fetch({
     budgetId: store.selectedBudget.id,
     bankAccountId: store.selectedBankAccount.id,

@@ -9,7 +9,12 @@
           placeholder="Select Category"
           data-testid="category-filter"
         />
-        <Select v-model="fromYear" :options="yearOptions" placeholder="From" data-testid="from-year" />
+        <Select
+          v-model="fromYear"
+          :options="yearOptions"
+          placeholder="From"
+          data-testid="from-year"
+        />
         <span class="year-separator">to</span>
         <Select v-model="toYear" :options="yearOptions" placeholder="To" data-testid="to-year" />
       </div>
@@ -31,12 +36,20 @@
                 </Column>
                 <Column field="budgeted" header="Budgeted" class="col-money">
                   <template #body="{ data: row }">
-                    <EcMoneyDisplay :model-value="row.budgeted" :emphasis="Emphasis.Item" :highlight-mode="HighlightMode.None" />
+                    <EcMoneyDisplay
+                      :model-value="row.budgeted"
+                      :emphasis="Emphasis.Item"
+                      :highlight-mode="HighlightMode.None"
+                    />
                   </template>
                 </Column>
                 <Column field="spent" header="Spent" class="col-money">
                   <template #body="{ data: row }">
-                    <EcMoneyDisplay :model-value="row.spent" :emphasis="Emphasis.Item" :highlight-mode="HighlightMode.None" />
+                    <EcMoneyDisplay
+                      :model-value="row.spent"
+                      :emphasis="Emphasis.Item"
+                      :highlight-mode="HighlightMode.None"
+                    />
                   </template>
                 </Column>
                 <Column field="diff" header="Diff" class="col-money">
@@ -195,7 +208,9 @@ const chartOptions = computed(() => ({
       rotateAlways: false,
       formatter: (label: string) => {
         const period = chartPeriods.value.find((p) => formatPeriod(p) === label);
-        if (!period) return label;
+        if (!period) {
+          return label;
+        }
         return isJanuary(period) ? label : '';
       },
     },

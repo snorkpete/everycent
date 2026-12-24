@@ -31,11 +31,9 @@
           />
         </span>
         <span class="account-meta">
-          <span
-            v-if="(account as BankAccountData).institution?.name"
-            class="institution-name"
-            >{{ (account as BankAccountData).institution?.name }}</span
-          >
+          <span v-if="(account as BankAccountData).institution?.name" class="institution-name">{{
+            (account as BankAccountData).institution?.name
+          }}</span>
           <Tag
             v-if="account.account_category"
             :value="categoryLabel(account.account_category as string)"

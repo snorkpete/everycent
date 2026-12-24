@@ -81,7 +81,9 @@ export async function aiTransactionImporter(
   { signal, onProgress }: AiImportOptions = {},
 ): Promise<AiImportResult> {
   const result: AiImportResult = { transactions: [], skippedCount: 0, invalidCount: 0 };
-  if (!input.trim()) return result;
+  if (!input.trim()) {
+    return result;
+  }
 
   const start = parseLocalDate(startDate);
   const end = parseLocalDate(endDate);
@@ -122,7 +124,9 @@ function buildPrompt(text: string, startDate: string, endDate: string): string {
 async function splitToFit(text: string, session: LanguageModelSession): Promise<string[]> {
   const maxTokens = Math.floor(session.promptAndReplyTokenBudget * INPUT_SHARE_OF_TOKEN_BUDGET);
   const tokens = await session.countTokens(text);
-  if (tokens <= maxTokens) return [text];
+  if (tokens <= maxTokens) {
+    return [text];
+  }
 
   // Measuring every candidate part would be slow, so convert the budget to characters
   const maxChars = Math.max(1, Math.floor(text.length * (maxTokens / tokens)));

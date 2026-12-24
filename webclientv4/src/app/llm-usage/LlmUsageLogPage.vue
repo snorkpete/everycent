@@ -135,7 +135,9 @@ const startDateValue = computed(() => isoToDate(store.startDate));
 const endDateValue = computed(() => isoToDate(store.endDate));
 
 function isoToDate(iso: string | null): Date | null {
-  if (!iso) return null;
+  if (!iso) {
+    return null;
+  }
   const [year = 0, month = 1, day = 1] = iso.split('-').map(Number);
   return new Date(year, month - 1, day);
 }
@@ -156,14 +158,20 @@ function onEndDateChange(date: Date | null) {
 }
 
 function formatCost(decimalCents: number | undefined): string {
-  if (decimalCents === undefined) return '—';
+  if (decimalCents === undefined) {
+    return '—';
+  }
   return `$${(decimalCents / 100).toFixed(4)}`;
 }
 
 function formatCreatedAt(createdAt: string | undefined): string {
-  if (!createdAt) return '—';
+  if (!createdAt) {
+    return '—';
+  }
   const date = new Date(createdAt);
-  if (isNaN(date.getTime())) return createdAt;
+  if (isNaN(date.getTime())) {
+    return createdAt;
+  }
   const day = String(date.getDate()).padStart(2, '0');
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const year = date.getFullYear();

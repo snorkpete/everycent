@@ -1,7 +1,9 @@
 import type { TransactionData } from '../transaction.types';
 
 function convertInputToLines(input: string | null): string[] {
-  if (!input) return [];
+  if (!input) {
+    return [];
+  }
   return input.split(/[\n]/);
 }
 
@@ -30,7 +32,9 @@ function convertGroupToTransaction(
   startDate: string,
   endDate: string,
 ): TransactionData {
-  if (group.length !== 4) return {};
+  if (group.length !== 4) {
+    return {};
+  }
 
   const monthAndDay = group[0];
   const yearAndLine1Description = group[1];
@@ -38,7 +42,9 @@ function convertGroupToTransaction(
   const amountAndBalance = group[3];
 
   const yearAndDescMatch = yearAndLine1Description.match(/^(\d{4})\s+(.*)$/);
-  if (!yearAndDescMatch || yearAndDescMatch.length !== 3) return {};
+  if (!yearAndDescMatch || yearAndDescMatch.length !== 3) {
+    return {};
+  }
 
   const year = yearAndDescMatch[1];
   const line1Description = yearAndDescMatch[2];

@@ -38,8 +38,12 @@ export async function parseCamt053Zip(input: CamtParserInput): Promise<CamtParse
 
   const xmlStrings: string[] = [];
   for (const [filename, file] of Object.entries(zip.files)) {
-    if (file.dir) continue;
-    if (!filename.toLowerCase().endsWith('.xml')) continue;
+    if (file.dir) {
+      continue;
+    }
+    if (!filename.toLowerCase().endsWith('.xml')) {
+      continue;
+    }
     const content = await file.async('string');
     xmlStrings.push(content);
   }
@@ -91,7 +95,9 @@ export function parseCamt053Xml(
         const bankRef = getTextContent(ntry, 'AcctSvcrRef') ?? '';
 
         // Deduplicate by AcctSvcrRef
-        if (ibanEntries.has(bankRef)) continue;
+        if (ibanEntries.has(bankRef)) {
+          continue;
+        }
 
         const amountStr = getTextContent(ntry, 'Amt') ?? '0';
         const cdtDbtInd = getTextContent(ntry, 'CdtDbtInd') ?? '';
@@ -173,10 +179,14 @@ function extractDescription(ntry: Element): string {
   const txDtls = ntry.getElementsByTagName('TxDtls');
   if (txDtls.length > 0) {
     const creditorName = getTextContent(txDtls[0], 'Cdtr>Nm');
-    if (creditorName) return creditorName;
+    if (creditorName) {
+      return creditorName;
+    }
 
     const debtorName = getTextContent(txDtls[0], 'Dbtr>Nm');
-    if (debtorName) return debtorName;
+    if (debtorName) {
+      return debtorName;
+    }
   }
 
   // Fallback: extract /NAME/ from AddtlNtryInf
@@ -216,9 +226,13 @@ function getTextContent(parent: Element, path: string): string | undefined {
   let current: Element | null = parent;
 
   for (const tag of parts) {
-    if (!current) return undefined;
+    if (!current) {
+      return undefined;
+    }
     const children: HTMLCollectionOf<Element> = current.getElementsByTagName(tag);
-    if (children.length === 0) return undefined;
+    if (children.length === 0) {
+      return undefined;
+    }
     current = children[0];
   }
 
@@ -243,12 +257,18 @@ function getDirectChildTextContent(
       break;
     }
   }
-  if (!target) return undefined;
+  if (!target) {
+    return undefined;
+  }
 
   for (const tag of rest) {
-    if (!target) return undefined;
+    if (!target) {
+      return undefined;
+    }
     const children: HTMLCollectionOf<Element> = target.getElementsByTagName(tag);
-    if (children.length === 0) return undefined;
+    if (children.length === 0) {
+      return undefined;
+    }
     target = children[0];
   }
 

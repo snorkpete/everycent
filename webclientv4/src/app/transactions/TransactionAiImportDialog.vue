@@ -117,7 +117,9 @@ watch(
  */
 async function runImport() {
   const budget = store.selectedBudget;
-  if (!budget?.start_date || !budget.end_date) return;
+  if (!budget?.start_date || !budget.end_date) {
+    return;
+  }
   const { start_date: startDate, end_date: endDate } = budget;
   abortController = new AbortController();
   const { signal } = abortController;

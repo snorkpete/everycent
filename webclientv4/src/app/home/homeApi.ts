@@ -12,7 +12,9 @@ export const homeApi = {
   // distinct "no transactions yet" state.
   getLastTransactionDate: (): Promise<string | null> =>
     apiGateway.get<LastUpdateResponse>('/transactions/last_update').then((r) => {
-      if (r.data.id == null) return null;
+      if (r.data.id == null) {
+        return null;
+      }
       return r.data.transaction_date ?? null;
     }),
 };

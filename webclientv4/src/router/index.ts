@@ -175,7 +175,9 @@ const router = createRouter({
 });
 
 router.beforeEach(async (to) => {
-  if (to.name === 'login') return true;
+  if (to.name === 'login') {
+    return true;
+  }
 
   const authStore = useAuthStore();
   const isLoggedIn = await authStore.checkSession();

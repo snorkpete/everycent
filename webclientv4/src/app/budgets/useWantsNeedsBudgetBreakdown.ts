@@ -21,17 +21,23 @@ export function useWantsNeedsBudgetBreakdown(
   const wantsAmount = computed(() => totalIncome.value - needsAmount.value - savingsAmount.value);
 
   const needsPercentage = computed(() => {
-    if (totalIncome.value === 0) return 0;
+    if (totalIncome.value === 0) {
+      return 0;
+    }
     return Math.round((needsAmount.value / totalIncome.value) * 100);
   });
 
   const savingsPercentage = computed(() => {
-    if (totalIncome.value === 0) return 0;
+    if (totalIncome.value === 0) {
+      return 0;
+    }
     return Math.round((savingsAmount.value / totalIncome.value) * 100);
   });
 
   const wantsPercentage = computed(() => {
-    if (totalIncome.value === 0) return 0;
+    if (totalIncome.value === 0) {
+      return 0;
+    }
     return 100 - needsPercentage.value - savingsPercentage.value;
   });
 

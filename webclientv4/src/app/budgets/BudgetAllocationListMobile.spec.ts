@@ -57,9 +57,13 @@ async function createWrapperWithFixedCollapsed(): Promise<VueWrapper> {
 
 function findRowByName(wrapper: VueWrapper, name: string) {
   return wrapper.findAll(ALLOCATION_ROW).find((r) => {
-    if (r.text().includes(name)) return true;
+    if (r.text().includes(name)) {
+      return true;
+    }
     const nameInput = r.find(NAME_INPUT);
-    if (nameInput.exists() && (nameInput.element as HTMLInputElement).value === name) return true;
+    if (nameInput.exists() && (nameInput.element as HTMLInputElement).value === name) {
+      return true;
+    }
     return false;
   });
 }

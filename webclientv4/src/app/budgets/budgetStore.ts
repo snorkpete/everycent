@@ -28,7 +28,9 @@ export const useBudgetStore = defineStore('budget', () => {
   }
 
   async function save() {
-    if (!budget.value) return;
+    if (!budget.value) {
+      return;
+    }
 
     error.value = null;
     try {
@@ -50,17 +52,23 @@ export const useBudgetStore = defineStore('budget', () => {
   }
 
   function addIncome(income: IncomeData) {
-    if (!budget.value) return;
+    if (!budget.value) {
+      return;
+    }
     budget.value.incomes.push(income);
   }
 
   function addAllocation(allocation: AllocationData) {
-    if (!budget.value) return;
+    if (!budget.value) {
+      return;
+    }
     budget.value.allocations.push(allocation);
   }
 
   async function cancelEdit() {
-    if (!budget.value?.id) return;
+    if (!budget.value?.id) {
+      return;
+    }
     isEditMode.value = false;
     await fetch(budget.value.id);
   }

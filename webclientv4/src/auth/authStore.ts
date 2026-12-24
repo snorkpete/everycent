@@ -44,8 +44,12 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function checkSession(): Promise<boolean> {
-    if (loggedIn.value) return true;
-    if (!hasToken()) return false;
+    if (loggedIn.value) {
+      return true;
+    }
+    if (!hasToken()) {
+      return false;
+    }
 
     try {
       const response = await authApi.validateToken();

@@ -347,7 +347,9 @@ function onBudgetChange(budgetId: number) {
 
 async function onFileSelect(event: { files: File[] }) {
   const file = event.files[0];
-  if (!file) return;
+  if (!file) {
+    return;
+  }
 
   store.resetPreview();
   try {

@@ -219,7 +219,9 @@ function onCardClick(transaction: TransactionData, index: number): void {
 }
 
 function formatShortDate(date: string | null | undefined): string {
-  if (!date) return '';
+  if (!date) {
+    return '';
+  }
   const parts = date.split('-');
   if (parts.length === 3) {
     return `${parts[2]}/${parts[1]}`;

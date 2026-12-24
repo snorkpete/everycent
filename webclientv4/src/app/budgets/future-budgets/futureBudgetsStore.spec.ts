@@ -253,6 +253,5 @@ describe('futureBudgetsStore', () => {
 
       expect(store.error).toBe('Save failed');
     });
-
   });
 });
