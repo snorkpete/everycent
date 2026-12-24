@@ -5,6 +5,7 @@ import { useChatSettingsStore } from '../chat-settings/chatSettingsStore';
 import * as chatAgent from './chatAgent';
 import type { AgentEvent } from './chatAgent';
 import * as conversationTurnApiModule from './conversationTurnApi';
+import { buildLlmModel } from '../../test/factories';
 
 vi.mock('./chatAgent', () => ({
   streamChat: vi.fn(),
@@ -56,11 +57,7 @@ function configureChatSettings(llmModelId: number | null = null) {
     llm_model_id: llmModelId,
     max_tool_iterations: 5,
     extras: {},
-    llm_model: {
-      id: llmModelId ?? undefined,
-      url: 'http://localhost:11434',
-      name: 'test-model',
-    },
+    llm_model: buildLlmModel({ id: llmModelId ?? 1 }),
   };
 }
 

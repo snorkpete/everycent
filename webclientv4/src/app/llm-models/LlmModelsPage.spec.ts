@@ -162,7 +162,7 @@ describe('LlmModelsPage', () => {
 
       const dialog = wrapper.findComponent({ name: 'LlmModelEditDialog' });
       expect(dialog.props('visible')).toBe(true);
-      expect(dialog.props('model')).toEqual({});
+      expect(dialog.props('model')).toEqual({ provider: '', name: '', url: '' });
       expect(dialog.props('initialEditMode')).toBe(true);
     });
   });

@@ -1,7 +1,7 @@
 import { ref } from 'vue';
 import { defineStore } from 'pinia';
 import { llmModelApi } from './llmModelApi';
-import type { LlmModelData } from './llmModel.types';
+import type { LlmModelData, NewLlmModelData } from './llmModel.types';
 
 export const useLlmModelStore = defineStore('llmModels', () => {
   const models = ref<LlmModelData[]>([]);
@@ -20,12 +20,13 @@ export const useLlmModelStore = defineStore('llmModels', () => {
     }
   }
 
-  async function save(model: LlmModelData) {
+  async function save(model: NewLlmModelData) {
     loading.value = true;
     error.value = null;
     try {
-      if (model.id) {
-        await llmModelApi.update(model as LlmModelData & { id: number });
+      const { id } = model;
+      if (id != null) {
+        await llmModelApi.update({ ...model, id });
       } else {
         await llmModelApi.create(model);
       }

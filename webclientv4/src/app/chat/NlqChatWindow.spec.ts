@@ -8,6 +8,7 @@ import NlqChatWindow from './NlqChatWindow.vue';
 import { useChatSettingsStore } from '../chat-settings/chatSettingsStore';
 import * as chatAgent from './chatAgent';
 import type { AgentEvent } from './chatAgent';
+import { buildLlmModel } from '../../test/factories';
 
 vi.mock('./chatAgent', () => ({
   streamChat: vi.fn(),
@@ -47,11 +48,7 @@ function configureChatSettings() {
     llm_model_id: 1,
     max_tool_iterations: 5,
     extras: {},
-    llm_model: {
-      id: 1,
-      url: 'http://localhost:11434',
-      name: 'test-model',
-    },
+    llm_model: buildLlmModel(),
   };
 }
 

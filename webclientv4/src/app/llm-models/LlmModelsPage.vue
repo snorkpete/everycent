@@ -67,7 +67,7 @@ import { useHeadingStore } from '../toolbar/headingStore';
 import { useLlmModelStore } from './llmModelStore';
 import { useNotifications } from '../notifications/useNotifications';
 import LlmModelEditDialog from './LlmModelEditDialog.vue';
-import type { LlmModelData } from './llmModel.types';
+import type { LlmModelData, NewLlmModelData } from './llmModel.types';
 
 const store = useLlmModelStore();
 const headingStore = useHeadingStore();
@@ -75,7 +75,7 @@ const notifications = useNotifications();
 const confirm = useConfirm();
 
 const dialogVisible = ref(false);
-const selectedModel = ref<LlmModelData>({});
+const selectedModel = ref<NewLlmModelData>(emptyModel());
 const dialogEditMode = ref(false);
 
 onMounted(() => {
@@ -87,9 +87,12 @@ function refresh() {
   store.fetchAll();
 }
 
+function emptyModel(): NewLlmModelData {
+  return { provider: '', name: '', url: '' };
+}
+
 function modelDisplayLabel(model: LlmModelData): string {
-  const label = model.display_name || model.name || '';
-  return model.provider ? `${model.provider} / ${label}` : label;
+  return `${model.provider} / ${model.display_name || model.name}`;
 }
 
 function editModel(model: LlmModelData) {
@@ -99,12 +102,12 @@ function editModel(model: LlmModelData) {
 }
 
 function addModel() {
-  selectedModel.value = {};
+  selectedModel.value = emptyModel();
   dialogEditMode.value = true;
   dialogVisible.value = true;
 }
 
-async function onSave(model: LlmModelData) {
+async function onSave(model: NewLlmModelData) {
   try {
     await store.save(model);
     notifications.success('Model saved');
@@ -124,7 +127,6 @@ function confirmDelete(model: LlmModelData) {
 }
 
 async function deleteModel(model: LlmModelData) {
-  if (!model.id) return;
   try {
     await store.destroy(model.id);
     notifications.success('Model deleted');

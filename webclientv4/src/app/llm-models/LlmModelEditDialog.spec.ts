@@ -4,7 +4,7 @@ import { mount } from '@vue/test-utils';
 import PrimeVue from 'primevue/config';
 import LlmModelEditDialog from './LlmModelEditDialog.vue';
 import EcTextField from '../shared/form/text-field/EcTextField.vue';
-import type { LlmModelData } from './llmModel.types';
+import type { LlmModelData, NewLlmModelData } from './llmModel.types';
 import { DialogStub } from '../../test/stubs';
 
 const existingModel: LlmModelData = {
@@ -21,7 +21,7 @@ const existingModel: LlmModelData = {
   active: true,
 };
 
-const newModel: LlmModelData = {};
+const newModel: NewLlmModelData = { provider: '', name: '', url: '' };
 
 function createWrapper(props: Record<string, unknown> = {}): ReturnType<typeof mount> {
   return mount(LlmModelEditDialog, {
