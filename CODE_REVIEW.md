@@ -5,6 +5,7 @@ Read this before making changes, and check your work against it before opening a
 ## Use what's already there
 - **Look for the Rails way first.** Before writing a custom loader, cache or helper, check whether a scope, relation or association does the job. If Rails has no built-in answer, say so in a comment.
 - **Follow the project's existing patterns.** Use `respond_with`, the existing param helpers and the existing names. Don't swap in `render json` or rename something without a reason you can state.
+- **Leave schema comments to annotaterb.** The `== Schema Information` block at the top of models and serializers is generated: never hand-edit, copy or delete it. After a migration, run `bundle exec annotaterb models`. A serializer named after no model (e.g. `weekly_allocation_serializer.rb`) is annotated only if `.annotaterb.yml` lists its pattern. The pre-commit hook runs `annotaterb models --frozen` and fails when a block is stale or missing.
 - **Search for a utility before writing one.** For example, sum a list with `total()` (`webclientv4/src/app/shared/util/total.ts`), not a fresh `reduce`.
 - **Normalize a value in one place.** When the same comparison happens in several spots, give it one helper, e.g. IBANs via `normalizeIban()` (`webclientv4/src/app/shared/util/normalizeIban.ts`). If the server compares the same value, its rule must match (`ImportValidation#normalize_iban`), or the two sides disagree.
 
