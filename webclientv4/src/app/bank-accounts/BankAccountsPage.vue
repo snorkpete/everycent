@@ -87,7 +87,7 @@ import { useHeadingStore } from '../toolbar/headingStore';
 import { useBankAccountStore } from './bankAccountStore';
 import { useNotifications } from '../notifications/useNotifications';
 import BankAccountEditDialog from './BankAccountEditDialog.vue';
-import type { BankAccountData } from './bankAccount.types';
+import type { BankAccountData, BankAccountDraft } from './bankAccount.types';
 
 const store = useBankAccountStore();
 const headingStore = useHeadingStore();
@@ -95,7 +95,7 @@ const notifications = useNotifications();
 
 const showClosed = ref(false);
 const dialogVisible = ref(false);
-const selectedAccount = ref<BankAccountData>({ name: '' });
+const selectedAccount = ref<BankAccountDraft>({ name: '' });
 const dialogEditMode = ref(false);
 
 const visibleAccounts = computed(() =>
@@ -142,7 +142,7 @@ function categorySeverity(category: string): string {
   return severities[category] ?? 'secondary';
 }
 
-async function onSave(account: BankAccountData) {
+async function onSave(account: BankAccountDraft) {
   try {
     await store.save(account);
     notifications.success('Bank account saved');

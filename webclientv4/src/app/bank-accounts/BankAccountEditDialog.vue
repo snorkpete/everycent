@@ -109,12 +109,12 @@ import EcTextField from '../shared/form/text-field/EcTextField.vue';
 import EcListField from '../shared/form/list-field/EcListField.vue';
 import EcMoneyField from '../shared/form/money-field/EcMoneyField.vue';
 import type { ListItem } from '../shared/form/list-field/ec-list-field.types';
-import type { BankAccountData, BankAccountFormData } from './bankAccount.types';
+import type { BankAccountData, BankAccountDraft, BankAccountFormData } from './bankAccount.types';
 import type { InstitutionData } from '../institutions/institution.types';
 
 const props = defineProps<{
   visible: boolean;
-  bankAccount: BankAccountData;
+  bankAccount: BankAccountDraft;
   institutions: InstitutionData[];
   bankAccounts: BankAccountData[];
   initialEditMode: boolean;
@@ -122,10 +122,10 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:visible': [value: boolean];
-  save: [account: BankAccountData];
+  save: [account: BankAccountDraft];
 }>();
 
-function toBankAccountFormData(account: BankAccountData): BankAccountFormData {
+function toBankAccountFormData(account: BankAccountDraft): BankAccountFormData {
   return {
     id: account.id,
     name: account.name,
@@ -169,13 +169,7 @@ const institutionItems = computed<ListItem[]>(() =>
 
 const linkableAssetItems = computed<ListItem[]>(() =>
   props.bankAccounts
-    .filter(
-      (a): a is BankAccountData & { id: number } =>
-        a.account_category === 'asset' &&
-        a.is_cash === false &&
-        a.status === 'open' &&
-        a.id != null,
-    )
+    .filter((a) => a.account_category === 'asset' && a.is_cash === false && a.status === 'open')
     .sort((a, b) => a.name.localeCompare(b.name))
     .map((a) => ({ id: a.id, name: a.name })),
 );
@@ -214,7 +208,7 @@ const statuses: ListItem[] = [
   { id: 'closed', name: 'Closed' },
 ];
 
-function toBankAccountData(form: BankAccountFormData): BankAccountData {
+function toBankAccountDraft(form: BankAccountFormData): BankAccountDraft {
   return {
     id: form.id,
     name: form.name,
@@ -237,7 +231,7 @@ function toBankAccountData(form: BankAccountFormData): BankAccountData {
 }
 
 function saveChanges() {
-  emit('save', toBankAccountData(formData));
+  emit('save', toBankAccountDraft(formData));
 }
 
 function cancel() {
