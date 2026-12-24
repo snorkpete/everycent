@@ -22,6 +22,10 @@ Object.defineProperty(window, 'matchMedia', {
   }),
 });
 
+// jsdom doesn't implement scrollIntoView (used by WeeklyPacingWeekPicker).
+// Specs that assert on it replace this with their own vi.fn().
+Element.prototype.scrollIntoView = () => {};
+
 // Specs never talk to the real server: every spec gets a mocked apiGateway.
 // Set responses with buildApiGatewayMock(). The gateway's own spec opts out
 // with vi.unmock().
