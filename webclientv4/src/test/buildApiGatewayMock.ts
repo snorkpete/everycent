@@ -27,11 +27,7 @@ export interface ApiGatewayMock {
  * unit tests an integration benefit while still keeping I/O stubbed. See
  * docs/vue-coding-rules.md for the full rule.
  *
- * Usage:
- *   vi.mock('../../api/api-gateway', () => ({
- *     default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn(), patch: vi.fn() },
- *   }));
- *
+ * Usage (apiGateway itself is already mocked for every spec in src/test/setup.ts):
  *   const mockApiGateway = buildApiGatewayMock();
  *
  *   beforeEach(() => {

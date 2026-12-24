@@ -4,12 +4,6 @@ import type { PreviewPayload, SavePayload } from './importApi';
 import type { CamtAccountResult } from '../transactions/importers/camt053Parser';
 import apiGateway from '../../api/api-gateway';
 
-vi.mock('../../api/api-gateway', () => ({
-  default: {
-    post: vi.fn(),
-  },
-}));
-
 describe('importApi', () => {
   beforeEach(() => {
     vi.restoreAllMocks();

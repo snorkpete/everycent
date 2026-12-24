@@ -3,13 +3,6 @@ import { mcpToolApi } from './mcpToolApi';
 import apiGateway from '../../api/api-gateway';
 import type { CreateBugReportParams } from './mcpToolApi';
 
-vi.mock('../../api/api-gateway', () => ({
-  default: {
-    get: vi.fn(),
-    post: vi.fn(),
-  },
-}));
-
 describe('mcpToolApi', () => {
   beforeEach(() => {
     vi.clearAllMocks();

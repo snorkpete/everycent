@@ -9,6 +9,7 @@ import { settingsApi } from './settingsApi';
 import { bankAccountApi } from '../bank-accounts/bankAccountApi';
 import { allocationCategoryApi } from '../allocation-categories/allocationCategoryApi';
 import { buildSettings, buildBankAccount, buildAllocationCategory } from '../../test/factories';
+import { mockNotifications } from '../../test/mockNotifications';
 
 vi.mock('./settingsApi', () => ({
   settingsApi: {
@@ -27,16 +28,6 @@ vi.mock('../allocation-categories/allocationCategoryApi', () => ({
   allocationCategoryApi: {
     getAll: vi.fn(),
   },
-}));
-
-const mockNotifyError = vi.fn();
-const mockNotifySuccess = vi.fn();
-vi.mock('../notifications/useNotifications', () => ({
-  useNotifications: () => ({
-    error: mockNotifyError,
-    success: mockNotifySuccess,
-    info: vi.fn(),
-  }),
 }));
 
 const coupleSettings = buildSettings({
@@ -107,7 +98,7 @@ describe('SettingsPage', () => {
       createWrapper(pinia);
       await flushPromises();
 
-      expect(mockNotifyError).not.toHaveBeenCalled();
+      expect(mockNotifications.error).not.toHaveBeenCalled();
     });
 
     it('sets the store error when the API fails on mount', async () => {
@@ -218,7 +209,7 @@ describe('SettingsPage', () => {
       await flushPromises();
 
       expect(wrapper.find('[data-testid="edit-btn"]').exists()).toBe(true);
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Settings saved');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Settings saved');
     });
 
     it('stays in edit mode and shows an error toast when save fails', async () => {
@@ -231,7 +222,7 @@ describe('SettingsPage', () => {
       await flushPromises();
 
       expect(wrapper.find('[data-testid="save-btn"]').exists()).toBe(true);
-      expect(mockNotifyError).toHaveBeenCalledWith('Server error');
+      expect(mockNotifications.error).toHaveBeenCalledWith('Server error');
     });
   });
 

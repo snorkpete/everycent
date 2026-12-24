@@ -2,14 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { allocationCategoryApi } from './allocationCategoryApi';
 import apiGateway from '../../api/api-gateway';
 
-vi.mock('../../api/api-gateway', () => ({
-  default: {
-    get: vi.fn(),
-    post: vi.fn(),
-    put: vi.fn(),
-  },
-}));
-
 describe('allocationCategoryApi', () => {
   beforeEach(() => {
     vi.restoreAllMocks();

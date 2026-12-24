@@ -3,14 +3,6 @@ import { sinkFundApi } from './sinkFundApi';
 import type { SinkFundData, SinkFundTransferData } from './sinkFund.types';
 import apiGateway from '../../api/api-gateway';
 
-vi.mock('../../api/api-gateway', () => ({
-  default: {
-    get: vi.fn(),
-    post: vi.fn(),
-    put: vi.fn(),
-  },
-}));
-
 describe('sinkFundApi', () => {
   beforeEach(() => {
     vi.restoreAllMocks();

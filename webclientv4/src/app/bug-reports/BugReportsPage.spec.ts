@@ -9,26 +9,7 @@ import { useBugReportStore } from './bugReportStore';
 import apiGateway from '../../api/api-gateway';
 import { buildApiGatewayMock } from '../../test/buildApiGatewayMock';
 import { buildBugReport } from '../../test/factories';
-
-vi.mock('../../api/api-gateway', () => ({
-  default: {
-    get: vi.fn(),
-    post: vi.fn(),
-    put: vi.fn(),
-    delete: vi.fn(),
-    patch: vi.fn(),
-  },
-}));
-
-const mockNotifySuccess = vi.fn();
-const mockNotifyError = vi.fn();
-vi.mock('../notifications/useNotifications', () => ({
-  useNotifications: () => ({
-    success: mockNotifySuccess,
-    error: mockNotifyError,
-    info: vi.fn(),
-  }),
-}));
+import { mockNotifications } from '../../test/mockNotifications';
 
 const mockApiGateway = buildApiGatewayMock();
 
@@ -151,7 +132,7 @@ describe('BugReportsPage', () => {
       selects[0]!.vm.$emit('update:modelValue', 'in_progress');
       await flushPromises();
 
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Status updated');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Status updated');
     });
 
     it('shows an error notification when status update fails', async () => {
@@ -164,7 +145,7 @@ describe('BugReportsPage', () => {
       selects[0]!.vm.$emit('update:modelValue', 'in_progress');
       await flushPromises();
 
-      expect(mockNotifyError).toHaveBeenCalledWith('Server error');
+      expect(mockNotifications.error).toHaveBeenCalledWith('Server error');
     });
 
     it('does not show success notification when update fails', async () => {
@@ -177,7 +158,7 @@ describe('BugReportsPage', () => {
       selects[0]!.vm.$emit('update:modelValue', 'in_progress');
       await flushPromises();
 
-      expect(mockNotifySuccess).not.toHaveBeenCalled();
+      expect(mockNotifications.success).not.toHaveBeenCalled();
     });
   });
 

@@ -17,30 +17,11 @@ import {
   buildAllocationCategory,
   buildSettings,
 } from '../../../test/factories';
+import { mockNotifications } from '../../../test/mockNotifications';
 
 const mockSetHeading = vi.fn();
 vi.mock('../../toolbar/headingStore', () => ({
   useHeadingStore: () => ({ setHeading: mockSetHeading }),
-}));
-
-const mockNotifyError = vi.fn();
-const mockNotifySuccess = vi.fn();
-vi.mock('../../notifications/useNotifications', () => ({
-  useNotifications: () => ({
-    error: mockNotifyError,
-    success: mockNotifySuccess,
-    info: vi.fn(),
-  }),
-}));
-
-vi.mock('../../../api/api-gateway', () => ({
-  default: {
-    get: vi.fn(),
-    post: vi.fn(),
-    put: vi.fn(),
-    delete: vi.fn(),
-    patch: vi.fn(),
-  },
 }));
 
 const mockApiGateway = buildApiGatewayMock();
@@ -678,7 +659,7 @@ describe('FutureBudgetsPage', () => {
       await flushPromises();
 
       expect(dialog.props('visible')).toBe(false);
-      expect(mockNotifySuccess).toHaveBeenCalledWith('Changes saved');
+      expect(mockNotifications.success).toHaveBeenCalledWith('Changes saved');
     });
 
     it('keeps dialog open and shows error toast when save fails', async () => {
@@ -693,7 +674,7 @@ describe('FutureBudgetsPage', () => {
       await flushPromises();
 
       expect(dialog.props('visible')).toBe(true);
-      expect(mockNotifyError).toHaveBeenCalled();
+      expect(mockNotifications.error).toHaveBeenCalled();
     });
   });
 });

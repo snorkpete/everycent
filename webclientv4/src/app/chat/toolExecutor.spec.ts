@@ -6,10 +6,6 @@ import { buildApiGatewayMock } from '../../test/buildApiGatewayMock';
 // Mock at the system boundary (apiGateway), not the internal mcpToolApi module —
 // this lets the real mcpToolApi run, so these specs verify the full path from
 // tool name → HTTP URL/params. See docs/vue-coding-rules.md.
-vi.mock('../../api/api-gateway', () => ({
-  default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn(), patch: vi.fn() },
-}));
-
 // Minimal axios-error shape — isAxiosError() only checks `isAxiosError === true`.
 function axiosError(response?: { data?: unknown; status?: number; statusText?: string }) {
   return Object.assign(new Error('Request failed'), { isAxiosError: true, response });

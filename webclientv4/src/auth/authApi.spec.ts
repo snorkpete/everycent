@@ -2,14 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { authApi } from './authApi';
 import apiGateway from '../api/api-gateway';
 
-vi.mock('../api/api-gateway', () => ({
-  default: {
-    post: vi.fn(),
-    get: vi.fn(),
-    delete: vi.fn(),
-  },
-}));
-
 describe('authApi', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
