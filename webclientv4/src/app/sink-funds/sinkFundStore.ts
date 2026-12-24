@@ -105,7 +105,7 @@ export const useSinkFundStore = defineStore('sinkFund', () => {
   }
 
   async function cancelEdit() {
-    if (!sinkFund.value?.id) return;
+    if (!sinkFund.value) return;
     isEditMode.value = false;
     await fetchDetail(sinkFund.value.id);
   }

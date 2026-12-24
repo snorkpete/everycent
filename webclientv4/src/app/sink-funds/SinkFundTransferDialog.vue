@@ -96,9 +96,11 @@ const transferOptions = computed(() => {
   ];
 
   for (const allocation of store.sinkFund?.sink_fund_allocations ?? []) {
+    // Only saved allocations can take part in a transfer.
+    if (allocation.id == null) continue;
     options.push({
       label: `${allocation.name} (${centsToDollars(allocation.current_balance)})`,
-      value: allocation.id!,
+      value: allocation.id,
     });
   }
 

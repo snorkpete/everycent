@@ -3,6 +3,7 @@ import { mount, flushPromises } from '@vue/test-utils';
 import { nextTick, reactive } from 'vue';
 import { setActivePinia, createPinia } from 'pinia';
 import PrimeVue from 'primevue/config';
+import Select from 'primevue/select';
 import type { VueWrapper } from '@vue/test-utils';
 import SinkFundTransferDialog from './SinkFundTransferDialog.vue';
 import { sinkFundApi } from './sinkFundApi';
@@ -97,6 +98,20 @@ describe('SinkFundTransferDialog', () => {
     it('renders From select', () => {
       const wrapper = createWrapper();
       expect(wrapper.find(FROM_SELECT).exists()).toBe(true);
+    });
+
+    it('offers only saved allocations to transfer between', () => {
+      mockStore.sinkFund = {
+        ...sinkFund,
+        sink_fund_allocations: [...allocations, { name: 'Unsaved', unsaved: true }],
+      };
+      const wrapper = createWrapper();
+      const [fromSelect] = wrapper.findAllComponents(Select);
+      const labels = (fromSelect.props('options') ?? []).map(
+        (option: { label: string }) => option.label,
+      );
+      expect(labels.join(' | ')).not.toContain('Unsaved');
+      expect(labels).toHaveLength(allocations.length + 1);
     });
 
     it('renders To select', () => {

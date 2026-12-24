@@ -7,8 +7,9 @@ export interface ToolCallDetail {
   duration_ms: number;
 }
 
+/** A usage record as the server returns it (read-only on the client). */
 export interface LlmUsageRecordData {
-  id?: number;
+  id: number;
   llm_model_id: number;
   usage_category: 'chat' | 'query_embedding' | 'background_embedding';
   conversation_id: string;
