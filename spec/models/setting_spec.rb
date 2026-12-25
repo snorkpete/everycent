@@ -89,15 +89,15 @@ RSpec.describe Setting, type: :model do
       @bank_account = create(:bank_account)
     end
     it "contains all the relevant keys for couples" do
-      Setting.husband = 'Kion'
-      Setting.wife = 'Patrice'
+      Setting.husband = 'John'
+      Setting.wife = 'Jane'
       Setting.primary_budget_account_id = @bank_account.id
       Setting.update_family_type_to_couple
       Setting.single_person = "Ignored"
 
       expect(Setting.as_hash).to eq ({
-          husband: 'Kion',
-          wife: 'Patrice',
+          husband: 'John',
+          wife: 'Jane',
           primary_budget_account_id: @bank_account.id,
           family_type: 'couple',
           default_allocation_category_id_for_special_events: nil
@@ -105,8 +105,8 @@ RSpec.describe Setting, type: :model do
     end
 
     it "contains all the relevant keys for singles" do
-      Setting.husband = 'Kion'
-      Setting.wife = 'Patrice'
+      Setting.husband = 'John'
+      Setting.wife = 'Jane'
       Setting.primary_budget_account_id = @bank_account.id
       Setting.update_family_type_to_single
       Setting.single_person = "Jason"

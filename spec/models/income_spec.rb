@@ -39,12 +39,12 @@ RSpec.describe Income, :type => :model do
       @second = @budget.incomes.create(attributes_for(:income))
       @third  = @budget.incomes.create(attributes_for(:income))
 
-      @single_params = [{"id"=>@first.id, "name"=>"Kion's Salary", "amount"=>15700, "budget_id"=>@budget.id, "bank_account_id"=>@bank_account.id }]
+      @single_params = [{"id"=>@first.id, "name"=>"Primary Salary", "amount"=>15700, "budget_id"=>@budget.id, "bank_account_id"=>@bank_account.id }]
 
-      @two_params = [{"id"=>@first.id, "name"=>"Kion's Salary", "amount"=>15700, "budget_id"=>@budget.id, "bank_account_id"=>@bank_account.id},
+      @two_params = [{"id"=>@first.id, "name"=>"Primary Salary", "amount"=>15700, "budget_id"=>@budget.id, "bank_account_id"=>@bank_account.id},
                     {"id"=>"", "name"=>"Pat's Salary", "amount"=>22000, "budget_id"=>@budget.id, "bank_account_id"=>""}]
 
-      @deleted_params = [{"id"=>@first.id, "name"=>"Kion's Salary", "amount"=>15700, "budget_id"=>@budget.id, "bank_account_id"=>@bank_account.id},
+      @deleted_params = [{"id"=>@first.id, "name"=>"Primary Salary", "amount"=>15700, "budget_id"=>@budget.id, "bank_account_id"=>@bank_account.id},
                          {"id"=>"", "name"=>"Pat's Salary", "amount"=>22000, "budget_id"=>@budget.id, "bank_account_id"=>"2"},
                          {"id"=>@third.id, "name"=>"deleted", "amount"=>30000, "budget_id"=>@budget.id, "bank_account_id"=>"1", "deleted"=>true}]
 
@@ -66,7 +66,7 @@ RSpec.describe Income, :type => :model do
 
     it "updates the attributes of the first income" do
       incomes = Income.update_from_params(@single_params)
-      expect(incomes[0].name).to eq "Kion's Salary"
+      expect(incomes[0].name).to eq "Primary Salary"
     end
 
   end
