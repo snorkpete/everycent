@@ -233,7 +233,7 @@ RSpec.describe Allocation, :type => :model do
                                         "is_standing_order" =>false,
                                       "allocation_category_id" => @allocation_category.id }]
 
-      @two_params = [{"id"=>@first.id, "name"=>"Kion's Salary", "amount"=>15700, "budget_id"=>@budget.id,
+      @two_params = [{"id"=>@first.id, "name"=>"Primary Salary", "amount"=>15700, "budget_id"=>@budget.id,
                       "bank_account_id"=>@bank_account.id, "allocation_category_id" => @allocation_category.id },
                     {"id"=>"", "name"=>"Groceries", "amount"=>22000, "budget_id"=>@budget.id, "bank_account_id"=>"",
                      "allocation_category_id" => @allocation_category.id },

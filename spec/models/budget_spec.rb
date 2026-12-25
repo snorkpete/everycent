@@ -59,7 +59,7 @@ describe Budget, :type => :model do
     describe "incomes" do
       before :each do
         @budget = create(:budget, start_date: '2015-01-23')
-        kion_income = create(:income, budget: @budget, name: "Kion's Salary", amount: 15_000_00)
+        primary_income = create(:income, budget: @budget, name: "Primary Salary", amount: 15_000_00)
         pat_income = create(:income, budget: @budget, name: "Pat's Salary", amount: 20_000_00)
         aidan_income = create(:income, budget: @budget, name: "Dad's Donation", amount: 400_00)
       end
@@ -88,7 +88,7 @@ describe Budget, :type => :model do
   describe "#copy" do
     before :each do
       @budget = create(:budget, start_date: '2015-01-23')
-      @kion_income = create(:income, budget: @budget, name: "Kion's Salary", amount: 15_000_00)
+      @primary_income = create(:income, budget: @budget, name: "Primary Salary", amount: 15_000_00)
       @pat_income = create(:income, budget: @budget, name: "Pat's Salary", amount: 20_000_00)
       @savings = create(:allocation, budget: @budget, name: "Savings", amount: 1_400_00)
       @debt = create(:allocation, budget: @budget, name: "Debt", amount: 6_400_00)
@@ -110,7 +110,7 @@ describe Budget, :type => :model do
     end
 
     it "correctly copies the incomes" do
-      expect(@new_budget.incomes.first.name).to eq "Kion's Salary"
+      expect(@new_budget.incomes.first.name).to eq "Primary Salary"
     end
 
     it "only copies allocations from budget" do

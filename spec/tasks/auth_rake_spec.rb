@@ -33,9 +33,9 @@ RSpec.describe 'auth rake tasks' do
       it 'seeds cypress into its own household and claude into the specified household' do
         expect(Rails.env).not_to eq('production')
 
-        claude_household = ActsAsTenant.without_tenant { Household.create!(name: 'Kion Dev Household') }
+        claude_household = ActsAsTenant.without_tenant { Household.create!(name: 'Demo Dev Household') }
 
-        expect { Rake::Task['auth:seed_dev_users'].invoke('Kion Dev Household') }
+        expect { Rake::Task['auth:seed_dev_users'].invoke('Demo Dev Household') }
           .to output(/Created user: cypress@test\.com.*Created user: claude@everycent\.dev/m).to_stdout
 
         ActsAsTenant.without_tenant do
@@ -55,7 +55,7 @@ RSpec.describe 'auth rake tasks' do
 
       it 'handles existing users without error (idempotent)' do
         cypress_household = ActsAsTenant.without_tenant { Household.create!(name: 'Cypress Test Household') }
-        claude_household = ActsAsTenant.without_tenant { Household.create!(name: 'Kion Dev Household') }
+        claude_household = ActsAsTenant.without_tenant { Household.create!(name: 'Demo Dev Household') }
 
         ActsAsTenant.with_tenant(cypress_household) do
           User.create!(email: 'cypress@test.com', household: cypress_household, provider: 'google', uid: 'cypress@test.com')
@@ -64,7 +64,7 @@ RSpec.describe 'auth rake tasks' do
           User.create!(email: 'claude@everycent.dev', household: claude_household, provider: 'google', uid: 'claude@everycent.dev')
         end
 
-        expect { Rake::Task['auth:seed_dev_users'].invoke('Kion Dev Household') }
+        expect { Rake::Task['auth:seed_dev_users'].invoke('Demo Dev Household') }
           .to output(/Updated user: cypress@test\.com.*Updated user: claude@everycent\.dev/m).to_stdout
       end
 
