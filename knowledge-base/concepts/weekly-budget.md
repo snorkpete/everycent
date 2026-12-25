@@ -8,9 +8,10 @@ description: >-
   How the weekly budget (the Weekly Pacing page) works: why weeks run Saturday to Friday and are
   clipped to the budget's dates (4–6 weeks), why only allocations flagged
   is_cumulative are paced, and how rolling and even-split allowances differ —
-  including the split of facts (backend) from allowance maths (frontend).
+  including the split of facts (backend) from allowance maths (frontend), the
+  alternatives that were rejected, and why it doesn't use with_spent.
 tags: [domain, reporting]
-timestamp: 2026-12-21T00:00:00Z
+timestamp: 2026-12-25T00:00:00Z
 ---
 
 # Weekly Budget
@@ -73,6 +74,39 @@ allocation at a time to allow it.
 - Even split allowance for week `k` = `amount × days_k ÷ total days`.
 - Week status: **planned** (future), **over** (spent > allowance), **used up**
   (rolling only: nothing left and nothing spent), otherwise **within**.
+- Rounding: each allowance is rounded to the cent. Rolling weeks add up to the
+  allocation exactly; even-split weeks can be a cent or two off.
+
+## Page behaviour
+
+- The page opens on the first week that hasn't ended: this week while the budget
+  runs, the last week once it's over.
+- The week summary reads "left" for the current week and "under" for a past week.
+- The link to the page shows only on the current budget. If looking up the
+  current budget fails, the link just doesn't show; no error.
+- With no flagged allocations, the page says to tick **Weekly?** in the budget
+  editor.
+- The mode toggle starts on Rolling and isn't remembered between visits.
+
+## Decisions and rejected alternatives
+
+| Question | Chosen | Rejected, and why |
+|---|---|---|
+| Which allocations | Opt-in `is_cumulative` | Every variable (`!is_fixed_amount`) allocation: one-offs are variable too (see Context) |
+| How to pace | Per calendar week | Spend vs. days elapsed in the month: treats a weekend day like a weekday |
+| How many weeks | Worked out from the dates, 4–6 | A fixed 5: a Friday-start budget needs 6, and fixing 5 stretches the last week to 9 days |
+| Where allowances are computed | Frontend, from facts | Backend sending both modes: more data, a request per change, and rework once the mode moves onto allocations |
+| Mode | One page-level toggle | Per allocation (groceries suit even split, eating out rolling): deferred, not ruled out |
+| Layout | One week at a time, with a week picker | An all-weeks grid (allocations × weeks): both were mocked up, and the one-week view read better |
+| Which budget | Current only | Any budget, or a history view: the page is for steering the month in progress |
+
+**Why it doesn't use `with_spent`.** The `Allocation.with_spent` scope (the
+budget page's N+1 fix) adds one spent total per allocation. This page needs spend
+split by week, which one total can't give. The endpoint instead preloads the
+flagged allocations' transactions in one query and splits them by week in Ruby:
+2 queries for 5 flagged allocations, measured, and the count doesn't grow with the
+number of allocations. If transaction volume ever matters, the next step is one
+query grouping spend by allocation and date.
 
 ## Not yet done
 
@@ -80,3 +114,9 @@ allocation at a time to allow it.
 - Extra weight for weekend days: short first/last weeks that are mostly weekend
   get too small a share, and an allocation spent only on one day of the week
   (e.g. a Saturday treat) gets an allowance in a first week that has no Saturday.
+- Rolling gets harsh late in the month: an allocation that's well over shows a
+  tiny allowance. An option is to show how far over the month it is instead.
+- Wording when a week's allowance is zero but money was spent ("13.20 spent of
+  0.00").
+- A history view of past months. Its one known use: measuring how much heavier
+  weekend spending really is, to tune the weekend weighting.
