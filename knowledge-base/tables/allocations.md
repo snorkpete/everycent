@@ -29,10 +29,6 @@ against the sum of categorized transactions.
 
 The model declares `acts_as_tenant :household`.
 
-> **Note:** the schema annotation comment on this model is **stale** — it omits
-> `allocation_class`, `is_fixed_amount`, `is_cumulative`, and `special_event_id`.
-> Trust the live database / this concept, not the annotation header.
-
 ## Schema
 
 | Column | Meaning |

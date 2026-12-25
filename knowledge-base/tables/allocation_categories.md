@@ -23,10 +23,6 @@ Each [allocation](/tables/allocations.md) belongs to exactly one category
 (`Allocation belongs_to :allocation_category`, required). The model declares
 `acts_as_tenant :household`.
 
-> The model's schema-annotation comment is **stale** — it omits `budget_role`
-> (present in `schema.rb` as `default: "spending", null: false`). Trust the live
-> DB / this concept.
-
 ## Schema
 
 | Column | Meaning |
