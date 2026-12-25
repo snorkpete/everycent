@@ -1,12 +1,16 @@
 ---
-name: session-handoff
-description: Use in a Claude Code cloud session (CLAUDE_CODE_REMOTE=true) to write a full handoff of the session for the user's second brain, rebuilt from the transcript on disk so nothing lost to compaction is missed. Fires on /session-handoff, "write the handoff", "summarize the session for my second brain", or when the user agrees it's a good stopping point.
+name: session-recap
+description: Use in a Claude Code cloud session (CLAUDE_CODE_REMOTE=true) to write a dated session recap for the user's second brain, rebuilt from the transcript on disk so nothing lost to compaction is missed. Fires on /session-recap and on loose phrasing that signals the end of a session, such as "session recap", "let's recap", "recap the session", "closing off now" or "wrapping up", and when the user agrees it's a good stopping point.
 version: 1.0.0
 ---
 
-# Session handoff (cloud sessions)
+# Session recap (cloud sessions)
 
-The user keeps a second brain (a knowledge base in its own repo). Locally they turn compaction off and, at a stopping point, ask Claude for a summary that goes to the second brain's inbox, which ingests it and de-duplicates. Cloud sessions compact on their own and their containers are reclaimed without warning, so this skill rebuilds the summary from the full transcript before that happens.
+The user keeps a second brain (a knowledge base in its own repo). Locally they turn compaction off and, at a stopping point, ask Claude for a **session recap**: the raw notes of the session, saved into the second brain's inbox with a date in the name. Processing moves only new, non-duplicate information into the knowledge base, then archives the whole recap file in that repo.
+
+So a recap does two jobs: it lets the next session resume, and it is a dated historical record of what happened when, to check back on later. Call it a session recap, not a handoff.
+
+Cloud sessions compact on their own and their containers are reclaimed without warning, so this skill rebuilds the recap from the full transcript before that happens.
 
 Cloud sessions only. If `CLAUDE_CODE_REMOTE` is not `true`, stop: the user has their own skill for local sessions.
 
@@ -26,13 +30,15 @@ Include:
 
 Skip plain facts the code or the commit history already tells (files changed, line counts per commit, function signatures). Where the repo already holds something (CLAUDE.md, the knowledge base, a PR description), point to it in one line and add only the reasoning and history the repo lacks.
 
-Real data is allowed in the handoff: it goes to the user's private second brain. **Never commit a handoff to this repo**, which is public, and keep real data out of this skill file.
+Real data is allowed in the recap: it goes to the user's private second brain. **Never commit a recap to this repo**, which is public, and keep real data and personal names out of this skill file.
 
 ## Steps
 
 ### 1. Open the document first
 
-Until the second-brain repo is attached to cloud sessions, the handoff is a **Claude Doc**. Create it before doing any research, following the Claude Docs connector's own instructions: the title, then one pending block per section. The user watches it fill.
+**Name it with the date:** `Session recap YYYY-MM-DD: <topic>`, using the date the recap is written. Inside, give the dates the session covered when it spans several days, and date events where the transcript shows when they happened. The dates are what make the archived recap useful as history.
+
+Until the second-brain repo is attached to cloud sessions, the recap is a **Claude Doc**. Create it before doing any research, following the Claude Docs connector's own instructions: the title, then one pending block per section. The user watches it fill.
 
 Default sections. Adapt them to the session: drop a section with nothing in it, add one the session needs.
 1. Where we left off: state at the end, open items as tasks, deferred ideas
@@ -42,9 +48,9 @@ Default sections. Adapt them to the session: drop a section with nothing in it, 
 5. Conventions adopted, and why, including ones said but not yet codified
 6. How the user works
 7. Cloud environment: limits and workarounds
-8. Anything about the second brain or the handoff process itself
+8. Anything about the second brain or the recap process itself
 
-Once the user's second-brain repo is attached, commit the handoff to its inbox instead. Ask the user once which path and format the inbox expects, then record the answer here.
+Once the user's second-brain repo is attached, commit the recap to its inbox instead, keeping the date in the file name. Ask the user once which path and file-name format the inbox expects, then record the answer here.
 
 ### 2. Rebuild the session from the transcript
 
@@ -92,4 +98,4 @@ Fill one section per call so the user can watch. Lead each section with its poin
 
 ### 6. Hand over
 
-Give the link in one line. Say what the handoff does not cover, if anything. Remind the user that it lives outside the repo, so moving it into the second brain is their step until the repo is attached.
+Give the link in one line. Say what the recap does not cover, if anything. Remind the user that it lives outside the repo, so moving it into the second brain's inbox is their step until the repo is attached.

@@ -72,16 +72,17 @@ Every code-quality follow-up must stop the issue recurring. Prefer a determinist
 
 The housekeeper skill isn't available in cloud sessions. Merge there through GitHub with a merge commit, and only when the user has said to merge.
 
-## Session Handoff (cloud sessions only)
+## Session Recap (cloud sessions only)
 
 **Applies only in Claude Code cloud sessions** (`CLAUDE_CODE_REMOTE=true`). Local sessions ignore this section.
 
-A cloud session's container can be reclaimed without warning, and its context compacts on its own, so decisions made in the session can be lost. The user is used to local sessions, where that can't happen, so Claude acts as the reminder:
+A **session recap** is the raw, dated notes of a session, saved to the user's second-brain inbox. It lets the next session resume, and once archived it is a dated record of what happened when. A cloud session's container can be reclaimed without warning, and its context compacts on its own, so the user (used to local sessions, where that can't happen) relies on Claude as the reminder:
 
-- **At a natural stopping point, ask the user once whether it's a good point to write a handoff.** Stopping points: a PR or PR series has merged, or a feature or task is finished; the conversation is about to switch to an unrelated topic; the user signs off or says they're stepping away.
+- **When the user asks for a recap, run the session-recap skill straight away.** The phrasing is loose: "session recap", "let's recap", "closing off now" and the like.
+- **At a natural stopping point, ask once whether it's a good point for a session recap.** Stopping points: a PR or PR series has merged, or a feature or task is finished; the conversation is about to switch to an unrelated topic; the user signs off or says they're stepping away.
 - If the user says no, don't ask again until the next stopping point.
-- If the user says yes, or the session is ending, run the **session-handoff skill**. It rebuilds the session from the transcript on disk and writes the handoff for the user's second brain.
-- The handoff can hold real data because it never enters this repo. Never commit a handoff here, and keep PII out of the skill and this file.
+- Recaps are named with their date: `Session recap YYYY-MM-DD: <topic>`.
+- A recap can hold real data because it never enters this repo. Never commit a recap here, and keep PII out of the skill and this file.
 
 ## Merging
 
