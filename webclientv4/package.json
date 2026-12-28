@@ -50,7 +50,7 @@
     "@types/node": "^24.10.1",
     "@types/pg": "^8.11.10",
     "@vitejs/plugin-vue": "^6.0.1",
-    "@vitest/coverage-v8": "^4.1.11",
+    "@vitest/coverage-v8": "^4.1.12",
     "@vue/eslint-config-prettier": "^10.2.0",
     "@vue/eslint-config-typescript": "^14.6.0",
     "@vue/test-utils": "^2.4.6",
@@ -68,7 +68,10 @@
     "tsx": "^4.19.3",
     "typescript": "~5.9.3",
     "vite": "^7.3.8",
-    "vitest": "^4.1.11",
+    "vitest": "^4.1.12",
     "vue-tsc": "^3.1.4"
+  },
+  "overrides": {
+    "minimatch@^9": "^11.0.28"
   }
 }
