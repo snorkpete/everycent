@@ -1,1 +1,0 @@
-import{b as a}from"./index-2E9yD-Hx.js";const n={getAll:()=>a.get("/institutions").then(t=>t.data),create:t=>a.post("/institutions",t).then(i=>i.data),update:t=>a.put(`/institutions/${t.id}`,t).then(i=>i.data)};export{n as i};

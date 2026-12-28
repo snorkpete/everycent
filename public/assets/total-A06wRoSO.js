@@ -1,0 +1,1 @@
+const d=(o=[],e)=>o.reduce((t,r)=>{if(r.deleted)return t;if(e==="net_amount"){const a=r.deposit_amount??0,u=r.withdrawal_amount??0;return t+(a-u)}const n=r[e];return!n||typeof n!="number"?t:t+n},0);export{d as t};
