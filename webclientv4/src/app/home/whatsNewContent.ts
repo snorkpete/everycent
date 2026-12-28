@@ -12,6 +12,11 @@ export interface Highlight {
 
 export const HIGHLIGHTS: Highlight[] = [
   {
+    title: "Weekly pacing: see how this week's spending is going",
+    body: "For day-to-day spending like groceries or eating out, you can now track the month week by week. In the budget editor, tick Weekly? on the allocations you want to follow, then open Weekly Pacing from the current budget. Each week (Saturday to Friday) shows its allowance, what's been spent and what's left. The toggle at the top sets how allowances work: Rolling (overspending one week shrinks the weeks after it) or Even split (each week gets a fixed share and overspending is just flagged).",
+    date: '2026-12-28',
+  },
+  {
     title: 'Import transactions by pasting them in',
     body: 'On the Transactions page, the Import menu has a new "Import via AI" option. Paste transactions copied from anywhere (a bank website, an email, a PDF) and it turns them into transactions for you to review before saving. It uses the AI model built into Chrome or Edge, so your statement text never leaves the computer. The first time, it may need a few minutes to download the model. If the option is greyed out, the label says why.',
     date: '2026-10-18',
@@ -34,7 +39,8 @@ export const HIGHLIGHTS: Highlight[] = [
 ];
 
 export const NOTEWORTHY: string[] = [
-  'Credit card imports work again with the new statement format (dates without a year), and declined charges are now skipped automatically.',
-  'The import options (Import, Import via AI, Import CAMT) are now grouped under a single Import menu.',
+  "Special event totals are now always up to date: spent and allocated amounts are worked out from the event's allocations instead of being saved separately. Allocations already taken by another event link straight to it.",
+  'Imported transfers between your own accounts now show which account they went to or came from, and are left out of auto-allocate.',
+  'The icons are back on the budget toolbars on mobile.',
   "On a special event, click the eye icon next to an allocation to see the transactions behind what was spent. In the summed view, each budget's transactions are listed separately with a subtotal.",
 ];
